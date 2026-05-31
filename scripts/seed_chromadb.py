@@ -160,13 +160,13 @@ if __name__ == "__main__":
 
     print("\nSeeding ChromaDB...")
 
-    print(f"\n→ {settings.chroma_disposal_collection}")
+    print(f"\n>> {settings.chroma_disposal_collection}")
     seed_disposal_guides()
 
-    print(f"\n→ {settings.chroma_facts_collection}")
+    print(f"\n>> {settings.chroma_facts_collection}")
     seed_passthrough("env_facts.json", settings.chroma_facts_collection)
 
-    print(f"\n→ {settings.chroma_products_collection}")
+    print(f"\n>> {settings.chroma_products_collection}")
     seed_passthrough("product_kb.json", settings.chroma_products_collection)
 
     print("\nDone.")
