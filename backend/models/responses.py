@@ -26,6 +26,7 @@ class ClassificationResult(BaseModel):
     preparation_steps: list[str]
     safety_notes: Optional[str] = None
     special_facility_required: bool
+    natural_response: str = ""
     environmental_fact: Optional[str] = None
     nearby_facilities: Optional[list[Facility]] = None
     input_type: Literal["text", "image", "voice"]
@@ -43,6 +44,8 @@ class BatchClassificationItem(BaseModel):
     confidence: str
     reason: str
     is_hazardous: bool
+    natural_response: str = ""
+    environmental_fact: Optional[str] = None
 
 
 class BatchClassificationResult(BaseModel):

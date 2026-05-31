@@ -106,6 +106,11 @@ def search_facilities(
     if pincode:
         clauses.append("pincode = ?")
         params.append(pincode)
+    # Filter by category inside SQL using a JSON text match; avoids Python-side
+    # filtering after LIMIT which can return fewer results than requested.
+    if category:
+        clauses.append('accepted_categories LIKE ?')
+        params.append(f'%"{category}"%')
 
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     params.append(limit)
@@ -119,12 +124,10 @@ def search_facilities(
     for row in rows:
         facility = dict(row)
         facility["accepted_categories"] = json.loads(facility["accepted_categories"] or "[]")
-        if category and category not in facility["accepted_categories"]:
-            continue
         facility["verified"] = bool(facility["verified"])
         results.append(facility)
 
-    return results[:limit]
+    return results
 
 
 def insert_facility(data: dict):

@@ -1,8 +1,9 @@
 import uuid
+import time
+import threading
 import shutil
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Request
-from fastapi.responses import JSONResponse
 
 from backend.config import get_settings
 from backend.middleware.rate_limit import limiter
@@ -22,9 +23,36 @@ from backend.tools.classify_tool import classify_batch
 settings = get_settings()
 router = APIRouter(prefix="/classify", tags=["classification"])
 
-# In-memory pending store: {pending_id: {identified_item, image_path, input_type}}
+# In-memory pending store: {pending_id: {identified_item, image_path, input_type, _created_at}}
 # Replace with Redis for multi-instance deployments
 _pending: dict[str, dict] = {}
+_pending_lock = threading.Lock()
+_PENDING_TTL = 600  # 10 minutes
+
+
+def _add_pending(pending_id: str, data: dict) -> None:
+    data["_created_at"] = time.monotonic()
+    with _pending_lock:
+        # Lazy sweep: remove expired entries on each new write
+        now = time.monotonic()
+        expired = [k for k, v in _pending.items() if now - v["_created_at"] > _PENDING_TTL]
+        for k in expired:
+            entry = _pending.pop(k)
+            # Best-effort cleanup of orphaned uploaded files
+            for path_key in ("image_path", "audio_path"):
+                if path_key in entry:
+                    Path(entry[path_key]).unlink(missing_ok=True)
+        _pending[pending_id] = data
+
+
+def _pop_pending(pending_id: str) -> dict | None:
+    with _pending_lock:
+        entry = _pending.pop(pending_id, None)
+    if entry is None:
+        return None
+    if time.monotonic() - entry["_created_at"] > _PENDING_TTL:
+        return None  # Treat expired as not found
+    return entry
 
 
 @router.post("/text", response_model=ClassificationResult)
@@ -85,14 +113,14 @@ async def classify_image(
         raise HTTPException(status_code=422, detail=f"Image analysis failed: {str(e)}")
 
     pending_id = str(uuid.uuid4())
-    _pending[pending_id] = {
+    _add_pending(pending_id, {
         "identified_item": identification["identified_item"],
         "image_path": str(image_path),
         "image_preview_url": f"/uploads/{file_id}{ext}",
         "session_id": session_id or new_session_id(),
         "location": location,
         "input_type": "image",
-    }
+    })
 
     return IdentificationPending(
         pending_id=pending_id,
@@ -118,7 +146,7 @@ async def confirm_image(request: Request, body: ConfirmIdentificationRequest):
     - **session_id**: Optional; uses session from step 1 if omitted
     - **location**: City/pincode
     """
-    pending = _pending.pop(body.pending_id, None)
+    pending = _pop_pending(body.pending_id)
     if not pending:
         raise HTTPException(status_code=404, detail="Pending identification not found or expired")
 
@@ -133,7 +161,6 @@ async def confirm_image(request: Request, body: ConfirmIdentificationRequest):
         image_preview_url=pending.get("image_preview_url"),
     )
 
-    # Clean up uploaded file
     Path(pending["image_path"]).unlink(missing_ok=True)
     return ClassificationResult(**result)
 
@@ -172,13 +199,13 @@ async def classify_voice(
         raise HTTPException(status_code=422, detail=f"Audio transcription failed: {str(e)}")
 
     pending_id = str(uuid.uuid4())
-    _pending[pending_id] = {
+    _add_pending(pending_id, {
         "identified_item": transcription,
         "audio_path": str(audio_path),
         "session_id": session_id or new_session_id(),
         "location": location,
         "input_type": "voice",
-    }
+    })
 
     return IdentificationPending(
         pending_id=pending_id,
@@ -199,7 +226,7 @@ async def confirm_voice(request: Request, body: ConfirmIdentificationRequest):
     - **confirmed**: true if transcription is correct
     - **corrected_item**: Provide if confirmed=false
     """
-    pending = _pending.pop(body.pending_id, None)
+    pending = _pop_pending(body.pending_id)
     if not pending:
         raise HTTPException(status_code=404, detail="Pending identification not found or expired")
 
@@ -227,30 +254,46 @@ async def classify_batch_items(request: Request, body: BatchClassifyRequest):
     """
     Classify up to 20 waste items in a single request.
 
-    Returns a summary with hazardous count and per-item results.
+    Runs the full pipeline (classification + RAG/Exa + LLM response) for each item
+    in parallel. Returns a summary with hazardous count and per-item results.
 
     - **items**: List of waste item descriptions (max 20)
     - **session_id**: Optional session ID
     - **location**: City/pincode
     """
+    from concurrent.futures import ThreadPoolExecutor
+
     session_id = body.session_id or new_session_id()
-    results = classify_batch(body.items)
+    location = body.location if body.include_facilities else None
+
+    def _run_one(item_text: str) -> dict:
+        return run_classification(
+            item_text=item_text,
+            session_id=session_id,
+            location=location,
+            input_type="text",
+        )
+
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        results = list(executor.map(_run_one, body.items))
 
     items_out = []
     hazardous_count = 0
-    for item_text, clf in zip(body.items, results):
-        is_haz = clf.get("category") in ("hazardous", "e_waste") or clf.get("hazardous", False)
+    for result in results:
+        is_haz = result.get("category") in ("hazardous", "e_waste")
         if is_haz:
             hazardous_count += 1
         items_out.append({
-            "item": item_text,
-            "category": clf.get("category", "non_recyclable"),
-            "bin_color": clf.get("bin_color", "grey"),
-            "bin_label": clf.get("bin_label", "General Waste"),
-            "recyclable": clf.get("recyclable", False),
-            "confidence": clf.get("confidence", "medium"),
-            "reason": clf.get("reason", ""),
+            "item": result["item"],
+            "category": result.get("category", "non_recyclable"),
+            "bin_color": result.get("bin_color", "grey"),
+            "bin_label": result.get("bin_label", "General Waste"),
+            "recyclable": result.get("recyclable", False),
+            "confidence": result.get("confidence", "medium"),
+            "reason": result.get("reason", ""),
             "is_hazardous": is_haz,
+            "natural_response": result.get("natural_response", ""),
+            "environmental_fact": result.get("environmental_fact"),
         })
 
     return BatchClassificationResult(

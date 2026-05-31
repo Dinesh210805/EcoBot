@@ -3,12 +3,6 @@ fastapi==0.115.5
 uvicorn[standard]==0.32.1
 python-multipart==0.0.12
 
-# LangChain
-langchain==0.3.7
-langchain-groq==0.2.1
-langchain-community==0.3.7
-langchain-core==0.3.19
-
 # LLM APIs
 groq==0.11.0
 google-generativeai==0.8.3

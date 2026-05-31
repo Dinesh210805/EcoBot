@@ -162,7 +162,7 @@ Output:
 
 Validate the dataset:
 ```bash
-python scraping/validate_dataset.py
+python scraping/augment_dataset.py --validate
 ```
 
 ---

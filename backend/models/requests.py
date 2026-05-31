@@ -19,6 +19,7 @@ class BatchClassifyRequest(BaseModel):
     items: list[str] = Field(..., min_length=1, max_length=20, description="List of waste item descriptions")
     session_id: Optional[str] = None
     location: Optional[str] = None
+    include_facilities: bool = Field(default=False, description="Include nearby facilities per item (slower)")
 
     @field_validator("items")
     @classmethod
