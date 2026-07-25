@@ -371,553 +371,529 @@
     "Acrylic Plaques and Awards": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:36",
+      "completed_at": "2026-05-31T18:05:49",
       "variations": 4
     },
     "Aerosol Cans": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:37",
+      "completed_at": "2026-05-31T18:05:50",
       "variations": 4
     },
     "Aluminum Cans": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:39",
+      "completed_at": "2026-05-31T18:05:51",
       "variations": 4
     },
     "Aluminum Foil": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:40",
+      "completed_at": "2026-05-31T18:05:52",
       "variations": 4
     },
     "Automotive Fluids": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:43",
+      "completed_at": "2026-05-31T18:05:54",
       "variations": 4
     },
     "plastic shampoo bottle": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:03",
+      "completed_at": "2026-05-31T18:05:55",
       "variations": 4
     },
     "Books and Magazines": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:45",
+      "completed_at": "2026-05-31T18:05:56",
       "variations": 4
     },
     "car batteries": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:06",
-      "variations": 0
+      "completed_at": "2026-05-31T18:05:57",
+      "variations": 4
     },
     "Cardboard": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:48",
-      "variations": 4
-    },
-    "carpet": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:09",
-      "variations": 4
-    },
-    "cartons": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:11",
-      "variations": 4
-    },
-    "CDs and Tapes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:12",
-      "variations": 4
-    },
-    "cell phone": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:14",
-      "variations": 4
-    },
-    "CFLs": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:56",
-      "variations": 4
-    },
-    "Christmas Trees": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:58",
-      "variations": 4
-    },
-    "Clothing and Accessories": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:18",
-      "variations": 4
-    },
-    "Computer Monitor": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:19",
-      "variations": 4
-    },
-    "Computers": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:06",
-      "variations": 4
-    },
-    "Construction Waste": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:10",
-      "variations": 4
-    },
-    "Cooking Oil": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:12",
-      "variations": 4
-    },
-    "Cookware": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:15",
-      "variations": 4
-    },
-    "Corks": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:16",
-      "variations": 4
-    },
-    "Frozen Food Boxes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:19",
-      "variations": 4
-    },
-    "Furniture": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:21",
-      "variations": 4
-    },
-    "Glass": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:28",
-      "variations": 4
-    },
-    "Household Cleaners": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:31",
-      "variations": 4
-    },
-    "Items Containing Mercury": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:35",
-      "variations": 4
-    },
-    "Large Electronics": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:39",
-      "variations": 4
-    },
-    "LED Light Bulbs": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:44",
-      "variations": 4
-    },
-    "Mattress": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:42",
-      "variations": 0
-    },
-    "Medical Sharps": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:50",
-      "variations": 4
-    },
-    "Motor Oil & Filters": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:53",
-      "variations": 4
-    },
-    "Paint": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:58",
-      "variations": 4
-    },
-    "Paper Bags": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:00",
-      "variations": 4
-    },
-    "Paper Cups": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:03",
-      "variations": 4
-    },
-    "Paper": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:04",
-      "variations": 4
-    },
-    "Paperboard": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:06",
-      "variations": 4
-    },
-    "Pesticide Containers": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:07",
-      "variations": 4
-    },
-    "Phone Books": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:43:56",
-      "variations": 4
-    },
-    "Pillows": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:13",
-      "variations": 4
-    },
-    "Plastic Bags": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:15",
-      "variations": 4
-    },
-    "Plastic Caps & Lids": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:17",
-      "variations": 4
-    },
-    "Plastic Wrap & Film": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:20",
-      "variations": 4
-    },
-    "Rechargeable Batteries": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:23",
-      "variations": 4
-    },
-    "Shredded Paper": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:27",
-      "variations": 4
-    },
-    "Small Appliances": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:29",
-      "variations": 4
-    },
-    "Small Electronics": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:31",
-      "variations": 4
-    },
-    "Steel Cans": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:09",
-      "variations": 0
-    },
-    "Unwanted or Expired Medications": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:39",
-      "variations": 4
-    },
-    "Waxed Cardboard": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:41",
-      "variations": 4
-    },
-    "Fluorescent Tubes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:18",
-      "variations": 4
-    },
-    "Glass Bottles & Jars": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:26",
-      "variations": 4
-    },
-    "Inkjet and Toner Cartridges": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:17",
-      "variations": 4
-    },
-    "Large Appliances": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:37",
-      "variations": 0
-    },
-    "Scrap Metal": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:23",
-      "variations": 0
-    },
-    "Newspaper": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:55",
-      "variations": 4
-    },
-    "Packing Peanuts": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:56",
-      "variations": 4
-    },
-    "Plastic Bottles & Jugs": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:19",
-      "variations": 4
-    },
-    "Shingles": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:26",
-      "variations": 4
-    },
-    "Tires": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:36",
-      "variations": 4
-    },
-    "Gift Cards": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:24",
-      "variations": 4
-    },
-    "Bathroom Products": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:44",
-      "variations": 4
-    },
-    "Car Batteries": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:47",
+      "completed_at": "2026-05-31T18:05:59",
       "variations": 4
     },
     "Carpet": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:50",
+      "completed_at": "2026-05-31T18:06:00",
       "variations": 4
     },
-    "Cartons": {
+    "cartons": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:51",
+      "completed_at": "2026-05-31T18:06:01",
+      "variations": 4
+    },
+    "CDs and Tapes": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:03",
+      "variations": 4
+    },
+    "CFLs": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:05",
+      "variations": 4
+    },
+    "Clothing and Accessories": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:08",
+      "variations": 4
+    },
+    "Computer Monitor": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:10",
+      "variations": 4
+    },
+    "Computers": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:11",
+      "variations": 4
+    },
+    "Construction Waste": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:12",
+      "variations": 4
+    },
+    "Cooking Oil": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:14",
+      "variations": 4
+    },
+    "Cookware": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:15",
+      "variations": 4
+    },
+    "Corks": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:18",
+      "variations": 4
+    },
+    "Frozen Food Boxes": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:19",
+      "variations": 4
+    },
+    "Furniture": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:20",
+      "variations": 4
+    },
+    "Glass": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:21",
+      "variations": 4
+    },
+    "Household Cleaners": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:23",
+      "variations": 4
+    },
+    "Items Containing Mercury": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:24",
+      "variations": 4
+    },
+    "Large Electronics": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:25",
+      "variations": 4
+    },
+    "Mattress": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:28",
+      "variations": 4
+    },
+    "Medical Sharps": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:29",
+      "variations": 4
+    },
+    "Motor Oil & Filters": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:30",
+      "variations": 4
+    },
+    "Paint": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:32",
+      "variations": 4
+    },
+    "Paper Bags": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:33",
+      "variations": 4
+    },
+    "Paper Cups": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:34",
+      "variations": 4
+    },
+    "Paper": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:35",
+      "variations": 4
+    },
+    "Paperboard": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:37",
+      "variations": 4
+    },
+    "Pesticide Containers": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:38",
+      "variations": 4
+    },
+    "Phone Books": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:39",
+      "variations": 4
+    },
+    "Pillows": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:40",
+      "variations": 4
+    },
+    "Plastic Bags": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:42",
+      "variations": 4
+    },
+    "Plastic Caps & Lids": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:43",
+      "variations": 4
+    },
+    "Plastic Wrap & Film": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:44",
+      "variations": 4
+    },
+    "Rechargeable Batteries": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:46",
+      "variations": 4
+    },
+    "Shredded Paper": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:47",
+      "variations": 4
+    },
+    "Small Appliances": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:48",
+      "variations": 4
+    },
+    "Small Electronics": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:49",
+      "variations": 4
+    },
+    "Steel Cans": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:51",
+      "variations": 4
+    },
+    "Unwanted or Expired Medications": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:52",
+      "variations": 4
+    },
+    "Waxed Cardboard": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:53",
+      "variations": 4
+    },
+    "Fluorescent Tubes": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:55",
+      "variations": 4
+    },
+    "Glass Bottles & Jars": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:56",
+      "variations": 4
+    },
+    "Inkjet and Toner Cartridges": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:57",
+      "variations": 4
+    },
+    "Large Appliances": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:06:58",
+      "variations": 4
+    },
+    "Scrap Metal": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:00",
+      "variations": 4
+    },
+    "Packing Peanuts": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:02",
+      "variations": 4
+    },
+    "Plastic Bottles & Jugs": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:03",
+      "variations": 4
+    },
+    "Shingles": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:05",
+      "variations": 4
+    },
+    "Tires": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:06",
+      "variations": 4
+    },
+    "Gift Cards": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:07",
+      "variations": 4
+    },
+    "Bathroom Products": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:07:08",
       "variations": 4
     },
     "CDs & Tapes": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:53",
+      "completed_at": "2026-05-31T18:07:10",
       "variations": 4
     },
     "Cell Phones": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:44:55",
+      "completed_at": "2026-05-31T18:07:11",
       "variations": 4
     },
     "Clothing & Accessories": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:00",
+      "completed_at": "2026-05-31T18:07:12",
       "variations": 4
     },
     "Computer Monitors": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:04",
+      "completed_at": "2026-05-31T18:07:13",
       "variations": 4
     },
     "Ink Cartridges": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:33",
+      "completed_at": "2026-05-31T18:07:14",
       "variations": 4
     },
     "Mattresses": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:48",
-      "variations": 0
+      "completed_at": "2026-05-31T18:07:16",
+      "variations": 4
     },
     "Metal": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:45:51",
-      "variations": 4
-    },
-    "phone books": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:09",
+      "completed_at": "2026-05-31T18:07:17",
       "variations": 4
     },
     "Tin or Steel Cans": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:35",
-      "variations": 0
+      "completed_at": "2026-05-31T18:07:18",
+      "variations": 4
     },
     "agarbatti ash": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:43",
+      "completed_at": "2026-05-31T18:07:19",
       "variations": 4
     },
     "clay diya": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:45",
-      "variations": 0
+      "completed_at": "2026-05-31T18:07:21",
+      "variations": 4
     },
     "steel tiffin box": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:47",
+      "completed_at": "2026-05-31T18:07:22",
       "variations": 4
     },
     "coconut shell": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:49",
-      "variations": 0
+      "completed_at": "2026-05-31T18:07:23",
+      "variations": 4
     },
     "paan wrapper": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:51",
+      "completed_at": "2026-05-31T18:07:24",
       "variations": 4
     },
     "prasad packaging": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:52",
+      "completed_at": "2026-05-31T18:07:25",
       "variations": 4
     },
     "jute bag": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:54",
+      "completed_at": "2026-05-31T18:07:27",
       "variations": 4
     },
     "brass pooja items": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:55",
+      "completed_at": "2026-05-31T18:07:28",
       "variations": 4
     },
     "thermocol packaging": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:46:57",
+      "completed_at": "2026-05-31T18:07:29",
       "variations": 4
     },
     "old saree": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:00",
-      "variations": 0
-    },
-    "newspaper bundle": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:04",
+      "completed_at": "2026-05-31T18:07:31",
       "variations": 4
     },
     "LED bulb": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:06",
+      "completed_at": "2026-05-31T18:07:33",
       "variations": 4
     },
     "expired medicine": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:09",
-      "variations": 4
-    },
-    "earthen pot": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:10",
+      "completed_at": "2026-05-31T18:07:34",
       "variations": 4
     },
     "autorickshaw battery": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:16",
+      "completed_at": "2026-05-31T18:07:37",
       "variations": 4
     },
     "coconut oil pouch": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:19",
+      "completed_at": "2026-05-31T18:07:38",
       "variations": 4
     },
     "sanitary napkin": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:21",
+      "completed_at": "2026-05-31T18:07:39",
       "variations": 4
     },
     "construction rubble": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:47:24",
+      "completed_at": "2026-05-31T18:07:41",
+      "variations": 4
+    },
+    "cell phone": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:15:50",
+      "variations": 4
+    },
+    "LED Light Bulbs": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:15:53",
+      "variations": 4
+    },
+    "Newspaper": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:15:54",
+      "variations": 4
+    },
+    "newspaper bundle": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:15:55",
+      "variations": 4
+    },
+    "earthen pot": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:15:56",
+      "variations": 4
+    },
+    "Christmas Trees": {
+      "status": "completed",
+      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+      "completed_at": "2026-05-31T18:16:13",
       "variations": 4
     }
   }

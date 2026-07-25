@@ -197,8 +197,8 @@ def main() -> None:
     write_jsonl(TEST_FILE, test_entries)
 
     print(f"\nDone!")
-    print(f"  Train: {len(train_entries):,} examples → {TRAIN_FILE}")
-    print(f"  Test:  {len(test_entries):,} examples → {TEST_FILE}")
+    print(f"  Train: {len(train_entries):,} examples -> {TRAIN_FILE}")
+    print(f"  Test:  {len(test_entries):,} examples -> {TEST_FILE}")
 
 
 if __name__ == "__main__":

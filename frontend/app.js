@@ -1,651 +1,483 @@
 'use strict';
 
-/* ── State ──────────────────────────────────────────────── */
+/* ============================================================
+   EcoBot frontend — thin client over the FastAPI /api/v1 API.
+   Same-origin: served by FastAPI, so fetch paths are relative.
+   ============================================================ */
+
+const BASE = '/api/v1';
+
 const state = {
   sessionId: null,
   pendingId: null,
-  pendingLocation: '',
-  currentTab: 'text',
-  imageFile: null,
-  voiceFile: null,
+  pendingKind: null, // 'image' | 'voice'
+  mode: 'text',
+  photoFile: null,
+  voiceBlob: null,
+  recorder: null,
+  chunks: [],
 };
 
-/* ── Constants ──────────────────────────────────────────── */
-const BASE = '/api/v1';
-
-const BIN_EMOJI = { green: '🟢', blue: '🔵', red: '🔴', black: '⚫', grey: '⬜' };
-const BIN_NAMES = { green: 'Green Bin', blue: 'Blue Bin', red: 'Red Bin', black: 'Black Bin', grey: 'Grey Bin' };
-
-const CAT_ICONS = {
-  wet_waste: '🥦', dry_waste: '♻️', hazardous: '☢️',
-  e_waste: '📱', sanitary: '🩺', construction: '🏗️', non_recyclable: '🗑️',
+const BIN_VAR = {
+  green: '--bin-green', blue: '--bin-blue', red: '--bin-red',
+  black: '--bin-black', grey: '--bin-grey',
+};
+const BIN_NAME = {
+  green: 'Green bin', blue: 'Blue bin', red: 'Red bin',
+  black: 'Black bin', grey: 'Grey bin',
+};
+const CAT_ICON = {
+  wet_waste: '🥬', dry_waste: '♻', hazardous: '☣', e_waste: '🔌',
+  sanitary: '🧻', construction: '🧱', non_recyclable: '🗑',
 };
 
-/* ── API Layer ──────────────────────────────────────────── */
+/* ── DOM helper ───────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const escHtml = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* ── API layer ────────────────────────────────────────────── */
 async function apiFetch(path, options = {}) {
-  const isFormData = options.body instanceof FormData;
-  const headers = isFormData ? {} : { 'Content-Type': 'application/json' };
+  const isForm = options.body instanceof FormData;
+  const headers = isForm ? {} : { 'Content-Type': 'application/json' };
   const res = await fetch(BASE + path, { ...options, headers: { ...headers, ...options.headers } });
-  const data = await res.json().catch(() => ({ detail: 'Invalid JSON response' }));
+  const data = await res.json().catch(() => ({ detail: 'Invalid response from server' }));
   if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
   return data;
 }
 
 const api = {
   health: () => apiFetch('/health'),
-  getCategories: () => apiFetch('/categories'),
+  categories: () => apiFetch('/categories'),
   classifyText: (text, sessionId, location) =>
     apiFetch('/classify/text', {
       method: 'POST',
       body: JSON.stringify({ text, session_id: sessionId, location: location || null, include_facilities: true }),
     }),
-  uploadImage: (file, sessionId, location) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    if (sessionId) fd.append('session_id', sessionId);
-    if (location)  fd.append('location', location);
-    return apiFetch('/classify/image', { method: 'POST', body: fd });
-  },
-  confirmImage: (pendingId, confirmed, correctedItem, sessionId, location) =>
-    apiFetch('/classify/image/confirm', {
+  uploadImage: (file, sessionId, location) =>
+    apiFetch('/classify/image', { method: 'POST', body: formData(file, sessionId, location) }),
+  uploadVoice: (file, sessionId, location) =>
+    apiFetch('/classify/voice', { method: 'POST', body: formData(file, sessionId, location) }),
+  confirm: (kind, pendingId, confirmed, corrected, sessionId, location) =>
+    apiFetch(`/classify/${kind}/confirm`, {
       method: 'POST',
-      body: JSON.stringify({ pending_id: pendingId, confirmed, corrected_item: correctedItem || null, session_id: sessionId, location: location || null }),
+      body: JSON.stringify({
+        pending_id: pendingId, confirmed,
+        corrected_item: corrected || null,
+        session_id: sessionId, location: location || null, include_facilities: true,
+      }),
     }),
-  uploadVoice: (file, sessionId, location) => {
-    const fd = new FormData();
-    fd.append('file', file);
-    if (sessionId) fd.append('session_id', sessionId);
-    if (location)  fd.append('location', location);
-    return apiFetch('/classify/voice', { method: 'POST', body: fd });
-  },
-  confirmVoice: (pendingId, confirmed, sessionId, location) =>
-    apiFetch('/classify/voice/confirm', {
+  batch: (items, sessionId, location) =>
+    apiFetch('/classify/batch', {
       method: 'POST',
-      body: JSON.stringify({ pending_id: pendingId, confirmed, session_id: sessionId, location: location || null }),
+      body: JSON.stringify({ items, session_id: sessionId, location: location || null }),
     }),
-  classifyBatch: (items) =>
-    apiFetch('/classify/batch', { method: 'POST', body: JSON.stringify({ items }) }),
   chat: (message, sessionId, location) =>
     apiFetch('/chat', {
       method: 'POST',
       body: JSON.stringify({ message, session_id: sessionId, location: location || null }),
     }),
-  searchFacilities: (city, pincode, category, limit) =>
+  facilities: (city, pincode, category, limit) =>
     apiFetch('/facilities', {
       method: 'POST',
-      body: JSON.stringify({ city: city || null, pincode: pincode || null, category: category || null, limit: limit || 10 }),
+      body: JSON.stringify({ city: city || null, pincode: pincode || null, category: category || null, limit }),
     }),
 };
 
-/* ── Utilities ──────────────────────────────────────────── */
-function showToast(msg, type = 'info') {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
-  toast.className = `toast toast-${type}`;
-  toast.innerHTML = `<span>${icons[type] || 'ℹ'}</span><span>${msg}</span>`;
-  container.appendChild(toast);
-  requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
-  setTimeout(() => {
-    toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 350);
-  }, 4000);
+function formData(file, sessionId, location) {
+  const fd = new FormData();
+  fd.append('file', file);
+  if (sessionId) fd.append('session_id', sessionId);
+  if (location) fd.append('location', location);
+  return fd;
 }
 
-function setButtonLoading(btn, loading, originalHTML) {
-  if (loading) {
-    btn._original = btn.innerHTML;
-    btn.innerHTML = `<span class="spinner spinner-sm"></span>`;
-    btn.disabled = true;
-  } else {
-    btn.innerHTML = originalHTML || btn._original || btn.innerHTML;
-    btn.disabled = false;
-  }
+/* ── Utilities ────────────────────────────────────────────── */
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  $('toast-container').appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 320); }, 3600);
 }
 
-function escHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+function setLoading(btn, on, label) {
+  if (on) { btn._html = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>'; btn.disabled = true; }
+  else { btn.innerHTML = label ?? btn._html ?? btn.innerHTML; btn.disabled = false; }
 }
 
-function updateChatSession() {
-  const input = document.getElementById('chat-message-input');
-  const btn = document.getElementById('chat-send-btn');
-  const notice = document.getElementById('chat-session-notice');
-  const hasSession = !!state.sessionId;
-  input.disabled = !hasSession;
-  btn.disabled = !hasSession;
-  if (notice) notice.classList.toggle('hidden', hasSession);
-  if (hasSession) input.placeholder = 'Ask about disposal, recycling…';
+const getLocation = () => $('location-input').value.trim();
+
+function adoptSession(id) {
+  if (!id) return;
+  state.sessionId = id;
+  const composer = $('followup');
+  composer.hidden = false;
+  $('chat-input').disabled = false;
+  $('chat-send').disabled = false;
 }
 
-/* ── Render Result ──────────────────────────────────────── */
-function renderResult(result) {
-  const empty = document.getElementById('result-empty-state');
-  const content = document.getElementById('result-content');
-  empty.hidden = true;
-  content.hidden = false;
-  content.innerHTML = buildResultHTML(result);
-  if (result.session_id) {
-    state.sessionId = result.session_id;
-    updateChatSession();
-  }
-}
+/* ── Thread rendering ─────────────────────────────────────── */
+const thread = () => $('thread');
 
-function buildResultHTML(r) {
+function appendResult(r) {
   const bin = (r.bin_color || 'grey').toLowerCase();
-  const confClass = `badge-confidence-${r.confidence || 'low'}`;
+  const el = document.createElement('article');
+  el.className = 'result';
+  el.style.setProperty('--bin', `var(${BIN_VAR[bin] || '--bin-grey'})`);
+  el.innerHTML = resultHTML(r, bin);
+  thread().appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  adoptSession(r.session_id);
+}
 
-  let html = `
-    <div class="bin-badge bin-${escHtml(bin)}">
-      <div class="bin-swatch"></div>
-      <div class="bin-info">
-        <span class="bin-item">${escHtml(r.item || 'Unknown Item')}</span>
-        <span class="bin-label">${escHtml(BIN_NAMES[bin] || bin)} · ${escHtml(r.bin_label || r.category || '')}</span>
+function resultHTML(r, bin) {
+  const icon = CAT_ICON[r.category] || '♻';
+  const tags = [
+    r.recyclable ? '<span class="tag yes">Recyclable</span>' : '<span class="tag no">Not recyclable</span>',
+    r.confidence ? `<span class="tag ${r.confidence === 'high' ? 'yes' : 'warn'}">${escHtml(r.confidence)} confidence</span>` : '',
+    r.special_facility_required ? '<span class="tag warn">Special facility</span>' : '',
+  ].join('');
+
+  let body = `<div class="tags">${tags}</div>`;
+  if (r.reason) body += section('Why this bin', `<p class="block-text">${escHtml(r.reason)}</p>`);
+  if (r.preparation_steps?.length) {
+    const steps = r.preparation_steps
+      .map((s, i) => `<li><span class="n">${i + 1}</span><span>${escHtml(s)}</span></li>`).join('');
+    body += section('Prepare it', `<ul class="steps">${steps}</ul>`);
+  }
+  if (r.safety_notes) body += `<div class="note safety">⚠ ${escHtml(r.safety_notes)}</div>`;
+  if (r.environmental_fact) body += `<div class="note env">🌱 ${escHtml(r.environmental_fact)}</div>`;
+  if (r.clarification_question) body += `<div class="note special">${escHtml(r.clarification_question)}</div>`;
+  if (r.nearby_facilities?.length) {
+    body += section('Nearby drop-offs', `<div class="facs">${r.nearby_facilities.slice(0, 3).map(facilityHTML).join('')}</div>`);
+  }
+
+  return `
+    <div class="result-cap">
+      <div class="result-glyph">${icon}</div>
+      <div class="result-cap-text">
+        <div class="result-item">${escHtml(r.item || 'Item')}</div>
+        <div class="result-bin"><b>${escHtml(BIN_NAME[bin] || bin)}</b> · ${escHtml(r.bin_label || r.category || '')}</div>
       </div>
     </div>
-    <div class="badges-row">
-      ${r.recyclable
-        ? `<span class="badge badge-recyclable">♻ Recyclable</span>`
-        : `<span class="badge badge-not-recyclable">✕ Not Recyclable</span>`}
-      <span class="badge ${confClass}">${escHtml(r.confidence || 'unknown')} confidence</span>
-      ${r.category === 'hazardous' || r.category === 'e_waste'
-        ? `<span class="badge badge-hazardous">⚠ Hazardous</span>`
-        : ''}
-      ${r.special_facility_required
-        ? `<span class="badge badge-special">★ Special Facility</span>`
-        : ''}
+    <div class="result-body">${body}</div>`;
+}
+
+const section = (label, inner) => `<div><p class="block-label">${label}</p>${inner}</div>`;
+
+function facilityHTML(f) {
+  const meta = [
+    f.operating_hours ? `🕑 ${escHtml(f.operating_hours)}` : '',
+    f.contact ? `☎ ${escHtml(f.contact)}` : '',
+  ].filter(Boolean).map((m) => `<span>${m}</span>`).join('');
+  return `
+    <div class="fac">
+      <div class="fac-name">${escHtml(f.name || '')}${f.verified ? '<span class="fac-verified">Verified</span>' : ''}</div>
+      <div class="fac-addr">${escHtml(f.address || '')}${f.city ? ', ' + escHtml(f.city) : ''}${f.pincode ? ' · ' + escHtml(f.pincode) : ''}</div>
+      ${meta ? `<div class="fac-meta">${meta}</div>` : ''}
     </div>`;
-
-  if (r.reason) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">Why this bin?</p>
-        <p class="result-text">${escHtml(r.reason)}</p>
-      </div>`;
-  }
-
-  if (r.preparation_steps && r.preparation_steps.length) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">Preparation Steps</p>
-        <div class="prep-steps">
-          ${r.preparation_steps.map((s, i) => `
-            <div class="prep-step">
-              <span class="step-num">${i + 1}</span>
-              <span>${escHtml(s)}</span>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }
-
-  if (r.safety_notes) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">Safety Notes</p>
-        <div class="info-card safety">${escHtml(r.safety_notes)}</div>
-      </div>`;
-  }
-
-  if (r.environmental_fact) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">🌱 Did you know?</p>
-        <div class="info-card env">${escHtml(r.environmental_fact)}</div>
-      </div>`;
-  }
-
-  if (r.clarification_question) {
-    html += `
-      <div class="result-section">
-        <div class="clarification-card">
-          <strong>Clarification needed:</strong> ${escHtml(r.clarification_question)}
-        </div>
-      </div>`;
-  }
-
-  if (r.voice_transcription) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">Transcription</p>
-        <p class="result-text" style="font-family:var(--font-mono);font-size:13px">"${escHtml(r.voice_transcription)}"</p>
-      </div>`;
-  }
-
-  if (r.nearby_facilities && r.nearby_facilities.length) {
-    html += `
-      <div class="result-section">
-        <p class="result-section-title">Nearby Facilities</p>
-        <div class="nearby-list">
-          ${r.nearby_facilities.slice(0, 3).map(f => `
-            <div class="nearby-item">
-              <div class="nearby-name">${escHtml(f.name)}</div>
-              <div class="nearby-addr">${escHtml(f.address || '')}${f.city ? ', ' + escHtml(f.city) : ''}</div>
-            </div>`).join('')}
-        </div>
-      </div>`;
-  }
-
-  return html;
 }
 
-/* ── Render Batch Results ───────────────────────────────── */
-function renderBatchResults(result) {
-  const section = document.getElementById('batch-results-section');
-  const tbody   = document.getElementById('batch-table-body');
-  const summary = document.getElementById('batch-summary');
-  section.hidden = false;
-  summary.innerHTML = `
-    <span class="batch-stat">Total: <strong>${result.total}</strong></span>
-    <span class="batch-stat">Hazardous: <strong style="color:var(--danger)">${result.hazardous_count}</strong></span>`;
-
-  tbody.innerHTML = result.items.map((item, i) => {
-    const bin = (item.bin_color || 'grey').toLowerCase();
-    return `<tr>
-      <td style="color:var(--text-muted)">${i + 1}</td>
-      <td>${escHtml(item.item || '')}</td>
-      <td>${escHtml(item.category || '')}</td>
-      <td><span class="bin-dot bin-${bin}"></span>${escHtml(BIN_NAMES[bin] || bin)}</td>
-      <td>${item.recyclable ? '<span style="color:var(--green-400)">Yes</span>' : '<span style="color:var(--text-muted)">No</span>'}</td>
-      <td><span class="badge badge-confidence-${item.confidence}">${escHtml(item.confidence || '')}</span></td>
-    </tr>`;
-  }).join('');
-
-  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (result.session_id) { state.sessionId = result.session_id; updateChatSession(); }
+function appendBubble(role, text, thinking = false) {
+  const el = document.createElement('div');
+  el.className = `bubble ${role}${thinking ? ' thinking' : ''}`;
+  el.innerHTML = thinking ? '<span class="spinner"></span>' : escHtml(text);
+  thread().appendChild(el);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  return el;
 }
 
-/* ── Render Facilities ──────────────────────────────────── */
-function renderFacilities(result, container) {
-  if (!result.facilities || !result.facilities.length) {
-    container.innerHTML = `<p class="empty-results">No facilities found. Try a different city or category.</p>`;
-    return;
-  }
-  container.innerHTML = `<div class="facilities-grid">
-    ${result.facilities.map(f => `
-      <div class="facility-card">
-        <div class="facility-header">
-          <span class="facility-name">${escHtml(f.name)}</span>
-          ${f.verified ? `<span class="facility-verified">✓ Verified</span>` : ''}
-        </div>
-        <div class="facility-addr">${escHtml(f.address || '')}${f.city ? ', ' + escHtml(f.city) : ''}${f.pincode ? ' - ' + escHtml(f.pincode) : ''}</div>
-        <div class="facility-meta">
-          ${f.operating_hours ? `<div class="facility-row">🕐 ${escHtml(f.operating_hours)}</div>` : ''}
-          ${f.contact        ? `<div class="facility-row">📞 ${escHtml(f.contact)}</div>` : ''}
-        </div>
-        ${f.accepted_categories && f.accepted_categories.length
-          ? `<div class="facility-cats">${f.accepted_categories.map(c => `<span class="facility-cat">${escHtml(c.replace(/_/g, ' '))}</span>`).join('')}</div>`
-          : ''}
-      </div>`).join('')}
-  </div>`;
-}
-
-/* ── Tab Initialization ─────────────────────────────────── */
-function initTabs() {
-  const tabs = document.querySelectorAll('.tab');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      const panelId = `panel-${tab.dataset.tab}`;
-      document.getElementById(panelId)?.classList.add('active');
-      state.currentTab = tab.dataset.tab;
+/* ── Segmented control ────────────────────────────────────── */
+function initSegmented() {
+  const segs = [...document.querySelectorAll('.seg')];
+  const indicator = document.querySelector('.seg-indicator');
+  segs.forEach((seg, i) => {
+    seg.addEventListener('click', () => {
+      segs.forEach((s) => { s.classList.remove('is-active'); s.setAttribute('aria-selected', 'false'); });
+      seg.classList.add('is-active');
+      seg.setAttribute('aria-selected', 'true');
+      indicator.style.transform = `translateX(${i * 100}%)`;
+      state.mode = seg.dataset.mode;
+      document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.dataset.panel !== state.mode; });
+      hideConfirm();
     });
   });
 }
 
-/* ── Health Check ───────────────────────────────────────── */
-function initHealth() {
-  const dot  = document.getElementById('health-dot');
-  const text = document.getElementById('health-text');
-  api.health()
-    .then(data => {
-      const up = data.status === 'ok' || data.status === 'healthy';
-      dot.className = `health-dot ${up ? 'up' : 'down'}`;
-      text.textContent = up ? 'All systems up' : 'Degraded';
-    })
-    .catch(() => {
-      dot.className = 'health-dot down';
-      text.textContent = 'Offline';
-    });
-}
-
-/* ── Text Tab ───────────────────────────────────────────── */
-function initTextTab() {
-  const btn      = document.getElementById('text-submit');
-  const input    = document.getElementById('text-input');
-  const location = document.getElementById('text-location');
-
-  async function classify() {
-    const text = input.value.trim();
-    if (!text) { showToast('Please enter an item to classify', 'warning'); return; }
-    setButtonLoading(btn, true);
-    try {
-      const result = await api.classifyText(text, state.sessionId, location.value.trim());
-      renderResult(result);
-      showToast(`Classified: ${result.item}`, 'success');
-    } catch (err) {
-      showToast(err.message || 'Classification failed', 'error');
-    } finally {
-      setButtonLoading(btn, false);
-    }
-  }
-
-  btn.addEventListener('click', classify);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) classify(); });
-}
-
-/* ── Dropzone Helper ────────────────────────────────────── */
-function makeDropzone(zoneEl, fileInput, onFile) {
-  zoneEl.addEventListener('click', e => { if (e.target.closest('.preview-clear')) return; fileInput.click(); });
-  zoneEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
-  zoneEl.addEventListener('dragover', e => { e.preventDefault(); zoneEl.classList.add('drag-over'); });
-  zoneEl.addEventListener('dragleave', () => zoneEl.classList.remove('drag-over'));
-  zoneEl.addEventListener('drop', e => {
+/* ── Text ─────────────────────────────────────────────────── */
+function initText() {
+  $('text-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    zoneEl.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file) onFile(file);
-  });
-  fileInput.addEventListener('change', () => { if (fileInput.files[0]) onFile(fileInput.files[0]); });
-}
-
-/* ── Image Tab ──────────────────────────────────────────── */
-function initImageTab() {
-  const zone      = document.getElementById('image-dropzone');
-  const fileInput = document.getElementById('image-file-input');
-  const idle      = document.getElementById('image-dropzone-idle');
-  const preview   = document.getElementById('image-dropzone-preview');
-  const thumb     = document.getElementById('image-preview-thumb');
-  const fname     = document.getElementById('image-filename');
-  const clearBtn  = document.getElementById('image-clear');
-  const location  = document.getElementById('image-location');
-  const uploadBtn = document.getElementById('image-upload-btn');
-  const confirmBox    = document.getElementById('image-confirm-box');
-  const confirmQ      = document.getElementById('image-confirm-question');
-  const confirmYes    = document.getElementById('image-confirm-yes');
-  const confirmNo     = document.getElementById('image-confirm-no');
-
-  function setFile(file) {
-    state.imageFile = file;
-    thumb.src = URL.createObjectURL(file);
-    fname.textContent = file.name;
-    idle.hidden = true;
-    preview.hidden = false;
-    confirmBox.hidden = true;
-  }
-
-  function clearFile() {
-    state.imageFile = null;
-    thumb.src = '';
-    idle.hidden = false;
-    preview.hidden = true;
-    confirmBox.hidden = true;
-    fileInput.value = '';
-    state.pendingId = null;
-  }
-
-  makeDropzone(zone, fileInput, setFile);
-  clearBtn.addEventListener('click', clearFile);
-
-  uploadBtn.addEventListener('click', async () => {
-    if (!state.imageFile) { showToast('Please select an image first', 'warning'); return; }
-    setButtonLoading(uploadBtn, true);
+    const input = $('text-input');
+    const text = input.value.trim();
+    if (!text) { toast('Type an item first', 'info'); return; }
+    const btn = e.submitter || $('text-form').querySelector('button');
+    setLoading(btn, true);
     try {
-      const pending = await api.uploadImage(state.imageFile, state.sessionId, location.value.trim());
-      state.pendingId = pending.pending_id;
-      state.pendingLocation = location.value.trim();
-      confirmQ.textContent = pending.confirmation_question || `Identified: "${pending.identified_item}". Classify this?`;
-      confirmBox.hidden = false;
-      showToast('Image identified — please confirm', 'info');
-    } catch (err) {
-      showToast(err.message || 'Image upload failed', 'error');
-    } finally {
-      setButtonLoading(uploadBtn, false);
-    }
-  });
-
-  confirmYes.addEventListener('click', async () => {
-    setButtonLoading(confirmYes, true);
-    try {
-      const result = await api.confirmImage(state.pendingId, true, null, state.sessionId, state.pendingLocation);
-      confirmBox.hidden = true;
-      renderResult(result);
-      showToast(`Classified: ${result.item}`, 'success');
-    } catch (err) {
-      showToast(err.message || 'Confirmation failed', 'error');
-    } finally {
-      setButtonLoading(confirmYes, false);
-    }
-  });
-
-  confirmNo.addEventListener('click', () => {
-    confirmBox.hidden = true;
-    state.pendingId = null;
-    showToast('Classification cancelled', 'info');
+      const r = await api.classifyText(text, state.sessionId, getLocation());
+      appendResult(r);
+      input.value = '';
+    } catch (err) { toast(err.message, 'error'); }
+    finally { setLoading(btn, false, 'Classify'); }
   });
 }
 
-/* ── Voice Tab ──────────────────────────────────────────── */
-function initVoiceTab() {
-  const zone      = document.getElementById('voice-dropzone');
-  const fileInput = document.getElementById('voice-file-input');
-  const idle      = document.getElementById('voice-dropzone-idle');
-  const selected  = document.getElementById('voice-dropzone-selected');
-  const fname     = document.getElementById('voice-file-name');
-  const clearBtn  = document.getElementById('voice-clear');
-  const location  = document.getElementById('voice-location');
-  const uploadBtn = document.getElementById('voice-upload-btn');
-  const confirmBox = document.getElementById('voice-confirm-box');
-  const confirmQ   = document.getElementById('voice-confirm-question');
-  const confirmYes = document.getElementById('voice-confirm-yes');
-  const confirmNo  = document.getElementById('voice-confirm-no');
+/* ── Photo ────────────────────────────────────────────────── */
+function initPhoto() {
+  const drop = $('photo-drop');
+  const input = $('photo-input');
+  const preview = $('photo-preview');
+  const empty = $('photo-empty');
+  const clear = $('photo-clear');
+  const btn = $('photo-btn');
 
-  function setFile(file) {
-    state.voiceFile = file;
-    fname.textContent = file.name;
-    idle.hidden = true;
-    selected.hidden = false;
-    confirmBox.hidden = true;
-  }
+  const setFile = (file) => {
+    if (!file) return;
+    state.photoFile = file;
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false; empty.hidden = true; clear.hidden = false;
+    btn.disabled = false;
+    hideConfirm();
+  };
+  const reset = () => {
+    state.photoFile = null; input.value = '';
+    preview.hidden = true; empty.hidden = false; clear.hidden = true;
+    btn.disabled = true;
+  };
 
-  function clearFile() {
-    state.voiceFile = null;
-    idle.hidden = false;
-    selected.hidden = true;
-    confirmBox.hidden = true;
-    fileInput.value = '';
-    state.pendingId = null;
-  }
-
-  makeDropzone(zone, fileInput, setFile);
-  clearBtn.addEventListener('click', clearFile);
-
-  uploadBtn.addEventListener('click', async () => {
-    if (!state.voiceFile) { showToast('Please select an audio file first', 'warning'); return; }
-    setButtonLoading(uploadBtn, true);
-    try {
-      const pending = await api.uploadVoice(state.voiceFile, state.sessionId, location.value.trim());
-      state.pendingId = pending.pending_id;
-      state.pendingLocation = location.value.trim();
-      const q = pending.confirmation_question || (pending.transcription
-        ? `Heard: "${pending.transcription}". Classify this?`
-        : `Identified: "${pending.identified_item}". Classify this?`);
-      confirmQ.textContent = q;
-      confirmBox.hidden = false;
-      showToast('Audio transcribed — please confirm', 'info');
-    } catch (err) {
-      showToast(err.message || 'Voice upload failed', 'error');
-    } finally {
-      setButtonLoading(uploadBtn, false);
-    }
-  });
-
-  confirmYes.addEventListener('click', async () => {
-    setButtonLoading(confirmYes, true);
-    try {
-      const result = await api.confirmVoice(state.pendingId, true, state.sessionId, state.pendingLocation);
-      confirmBox.hidden = true;
-      renderResult(result);
-      showToast(`Classified: ${result.item}`, 'success');
-    } catch (err) {
-      showToast(err.message || 'Confirmation failed', 'error');
-    } finally {
-      setButtonLoading(confirmYes, false);
-    }
-  });
-
-  confirmNo.addEventListener('click', () => {
-    confirmBox.hidden = true;
-    state.pendingId = null;
-    showToast('Classification cancelled', 'info');
-  });
-}
-
-/* ── Batch Tab ──────────────────────────────────────────── */
-function initBatchTab() {
-  const textarea = document.getElementById('batch-input');
-  const counter  = document.getElementById('batch-counter');
-  const btn      = document.getElementById('batch-submit');
-
-  function updateCounter() {
-    const lines = textarea.value.split('\n').filter(l => l.trim()).length;
-    counter.textContent = `${Math.min(lines, 20)} / 20 items`;
-    counter.style.color = lines > 20 ? 'var(--danger)' : 'var(--text-muted)';
-  }
-
-  textarea.addEventListener('input', updateCounter);
+  input.addEventListener('change', () => setFile(input.files[0]));
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag-over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('drag-over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('drag-over'); setFile(e.dataTransfer.files[0]); });
+  clear.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); reset(); });
 
   btn.addEventListener('click', async () => {
-    const items = textarea.value.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 20);
-    if (!items.length) { showToast('Please enter at least one item', 'warning'); return; }
-    setButtonLoading(btn, true);
+    if (!state.photoFile) return;
+    setLoading(btn, true);
     try {
-      const result = await api.classifyBatch(items);
-      renderBatchResults(result);
-      showToast(`Classified ${result.total} items`, 'success');
+      const p = await api.uploadImage(state.photoFile, state.sessionId, getLocation());
+      showConfirm('image', p.pending_id, p.confirmation_question || `Is this ${p.identified_item}?`);
+    } catch (err) { toast(err.message, 'error'); }
+    finally { setLoading(btn, false, 'Identify'); }
+  });
+}
+
+/* ── Voice (record + upload) ──────────────────────────────── */
+function initVoice() {
+  const recBtn = $('record-btn');
+  const recLabel = $('record-label');
+  const input = $('voice-input');
+  const playback = $('voice-playback');
+  const status = $('voice-status');
+  const btn = $('voice-btn');
+
+  const setBlob = (blob, name) => {
+    state.voiceBlob = blob;
+    if (blob.name === undefined) blob.name = name;
+    playback.src = URL.createObjectURL(blob);
+    playback.hidden = false;
+    btn.disabled = false;
+    hideConfirm();
+  };
+
+  input.addEventListener('change', () => { if (input.files[0]) { setBlob(input.files[0], input.files[0].name); status.hidden = true; } });
+
+  recBtn.addEventListener('click', async () => {
+    if (state.recorder && state.recorder.state === 'recording') { state.recorder.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) { toast('Recording not supported — upload audio instead', 'error'); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      state.chunks = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => state.chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        recBtn.classList.remove('is-recording');
+        recLabel.textContent = 'Record';
+        const blob = new File(state.chunks, 'recording.webm', { type: 'audio/webm' });
+        setBlob(blob, 'recording.webm');
+        status.hidden = true;
+      };
+      state.recorder = rec;
+      rec.start();
+      recBtn.classList.add('is-recording');
+      recLabel.textContent = 'Stop';
+      status.hidden = false; status.textContent = 'Recording… tap Stop when done.';
+    } catch {
+      toast('Microphone access denied', 'error');
+    }
+  });
+
+  btn.addEventListener('click', async () => {
+    if (!state.voiceBlob) return;
+    setLoading(btn, true);
+    try {
+      const p = await api.uploadVoice(state.voiceBlob, state.sessionId, getLocation());
+      const q = p.confirmation_question || (p.transcription ? `I heard: "${p.transcription}". Correct?` : `Is this ${p.identified_item}?`);
+      showConfirm('voice', p.pending_id, q);
+    } catch (err) { toast(err.message, 'error'); }
+    finally { setLoading(btn, false, 'Transcribe'); }
+  });
+}
+
+/* ── Confirm step (shared by photo + voice) ───────────────── */
+function showConfirm(kind, pendingId, question) {
+  state.pendingKind = kind;
+  state.pendingId = pendingId;
+  $('confirm-q').textContent = question;
+  $('correct-row').hidden = true;
+  $('correct-input').value = '';
+  $('confirm-box').hidden = false;
+}
+function hideConfirm() {
+  $('confirm-box').hidden = true;
+  state.pendingId = null;
+  state.pendingKind = null;
+}
+
+async function runConfirm(confirmed, corrected) {
+  const btn = confirmed ? $('confirm-yes') : $('correct-row').querySelector('button');
+  setLoading(btn, true);
+  try {
+    const r = await api.confirm(state.pendingKind, state.pendingId, confirmed, corrected, state.sessionId, getLocation());
+    hideConfirm();
+    appendResult(r);
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(btn, false, confirmed ? "Yes, that's it" : 'Classify'); }
+}
+
+function initConfirm() {
+  $('confirm-yes').addEventListener('click', () => runConfirm(true, null));
+  $('confirm-no').addEventListener('click', () => { $('correct-row').hidden = false; $('correct-input').focus(); });
+  $('correct-row').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = $('correct-input').value.trim();
+    if (!val) { toast('Tell me what it is', 'info'); return; }
+    runConfirm(false, val);
+  });
+}
+
+/* ── Follow-up chat ───────────────────────────────────────── */
+function initChat() {
+  $('followup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('chat-input');
+    const msg = input.value.trim();
+    if (!msg || !state.sessionId) return;
+    appendBubble('user', msg);
+    input.value = '';
+    const thinking = appendBubble('bot', '', true);
+    try {
+      const res = await api.chat(msg, state.sessionId, getLocation());
+      thinking.remove();
+      appendBubble('bot', res.reply || 'No response.');
+      if (res.classification) appendResult(res.classification);
     } catch (err) {
-      showToast(err.message || 'Batch classification failed', 'error');
-    } finally {
-      setButtonLoading(btn, false);
+      thinking.remove();
+      appendBubble('bot', `Sorry — ${err.message}`);
     }
   });
 }
 
-/* ── Chat Tab ───────────────────────────────────────────── */
-function initChatTab() {
-  const input   = document.getElementById('chat-message-input');
-  const sendBtn = document.getElementById('chat-send-btn');
-  const msgs    = document.getElementById('chat-messages');
-
-  function addMsg(role, content) {
-    const bubble = document.createElement('div');
-    bubble.className = `chat-bubble ${role}`;
-    const avatar = role === 'bot' ? '🌿' : '👤';
-    bubble.innerHTML = `
-      <div class="bubble-avatar">${avatar}</div>
-      <div class="bubble-content">${escHtml(content)}</div>`;
-    msgs.appendChild(bubble);
-    msgs.scrollTop = msgs.scrollHeight;
-  }
-
-  async function sendMessage() {
-    const msg = input.value.trim();
-    if (!msg || !state.sessionId) return;
-    addMsg('user', msg);
-    input.value = '';
-    setButtonLoading(sendBtn, true);
-    const thinkingEl = document.createElement('div');
-    thinkingEl.className = 'chat-bubble bot';
-    thinkingEl.innerHTML = `<div class="bubble-avatar">🌿</div><div class="bubble-content"><span class="spinner spinner-sm"></span></div>`;
-    msgs.appendChild(thinkingEl);
-    msgs.scrollTop = msgs.scrollHeight;
+/* ── Batch ────────────────────────────────────────────────── */
+function initBatch() {
+  $('batch-btn').addEventListener('click', async (e) => {
+    const items = $('batch-input').value.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 20);
+    const out = $('batch-out');
+    if (!items.length) { toast('Add at least one item', 'info'); return; }
+    setLoading(e.currentTarget, true);
     try {
-      const res = await api.chat(msg, state.sessionId, null);
-      thinkingEl.remove();
-      addMsg('bot', res.reply || 'No response');
-      if (res.classification) renderResult(res.classification);
-    } catch (err) {
-      thinkingEl.remove();
-      addMsg('bot', `Sorry, I ran into an error: ${err.message}`);
-    } finally {
-      setButtonLoading(sendBtn, false);
-    }
-  }
-
-  sendBtn.addEventListener('click', sendMessage);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
-  updateChatSession();
+      const r = await api.batch(items, state.sessionId, getLocation());
+      adoptSession(r.session_id);
+      const rows = r.items.map((it) => {
+        const bin = (it.bin_color || 'grey').toLowerCase();
+        return `<tr>
+          <td>${escHtml(it.item)}</td>
+          <td><span class="bindot" style="background:var(${BIN_VAR[bin] || '--bin-grey'})"></span>${escHtml(BIN_NAME[bin] || bin)}</td>
+          <td>${escHtml(it.category || '')}</td>
+          <td>${it.recyclable ? 'Yes' : 'No'}</td>
+          <td>${it.is_hazardous ? '⚠' : ''}</td>
+        </tr>`;
+      }).join('');
+      out.innerHTML = `
+        <p class="batch-summary"><b>${r.total}</b> items · <b>${r.hazardous_count}</b> hazardous</p>
+        <table class="batch-table">
+          <thead><tr><th>Item</th><th>Bin</th><th>Category</th><th>Recyclable</th><th>Hazard</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    } catch (err) { out.innerHTML = `<p class="error">${escHtml(err.message)}</p>`; }
+    finally { setLoading(e.currentTarget, false, 'Classify all'); }
+  });
 }
 
-/* ── Categories ─────────────────────────────────────────── */
-async function initCategories() {
-  const grid = document.getElementById('categories-grid');
-  try {
-    const data = await api.getCategories();
-    const cats = data.categories || data;
-    grid.innerHTML = cats.map(cat => {
-      const bin = (cat.bin_color || 'grey').toLowerCase();
-      const icon = CAT_ICONS[cat.id] || '♻️';
-      const examples = (cat.examples || []).slice(0, 4);
-      return `
-        <div class="category-card bin-${bin}">
-          <div class="cat-header">
-            <div class="cat-icon">${icon}</div>
-            <span class="cat-name">${escHtml(cat.label || cat.name || cat.id)}</span>
-          </div>
-          <p class="cat-bin">${escHtml(BIN_NAMES[bin] || bin)} · ${escHtml(cat.bin_label || '')}</p>
-          <p class="cat-desc">${escHtml(cat.description || '')}</p>
-          ${examples.length
-            ? `<div class="cat-examples">${examples.map(e => `<span class="cat-example">${escHtml(e)}</span>`).join('')}</div>`
-            : ''}
-        </div>`;
-    }).join('');
-  } catch (err) {
-    grid.innerHTML = `<p class="empty-results">Could not load categories: ${escHtml(err.message)}</p>`;
-  }
-}
-
-/* ── Facilities ─────────────────────────────────────────── */
+/* ── Facilities ───────────────────────────────────────────── */
 function initFacilities() {
-  const cityInput = document.getElementById('facility-city');
-  const pinInput  = document.getElementById('facility-pincode');
-  const catSelect = document.getElementById('facility-category');
-  const searchBtn = document.getElementById('facility-search-btn');
-  const results   = document.getElementById('facilities-results');
-
-  async function search() {
-    const city = cityInput.value.trim();
-    const pin  = pinInput.value.trim();
-    if (!city && !pin) { showToast('Please enter a city or pincode', 'warning'); return; }
-    setButtonLoading(searchBtn, true);
-    results.innerHTML = `<div style="display:flex;justify-content:center;padding:40px"><div class="spinner"></div></div>`;
+  const run = async (btn) => {
+    const city = $('fac-city').value.trim();
+    const pin = $('fac-pin').value.trim();
+    const out = $('fac-out');
+    if (!city && !pin) { toast('Enter a city or pincode', 'info'); return; }
+    setLoading(btn, true);
     try {
-      const data = await api.searchFacilities(city, pin, catSelect.value || null, 12);
-      renderFacilities(data, results);
-    } catch (err) {
-      results.innerHTML = `<p class="empty-results">Search failed: ${escHtml(err.message)}</p>`;
-    } finally {
-      setButtonLoading(searchBtn, false);
-    }
-  }
-
-  searchBtn.addEventListener('click', search);
-  [cityInput, pinInput].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') search(); }));
+      const r = await api.facilities(city, pin, $('fac-cat').value || null, 8);
+      out.innerHTML = r.facilities?.length
+        ? `<div class="facs">${r.facilities.map(facilityHTML).join('')}</div>`
+        : '<p class="muted">No facilities found. Try another city or category.</p>';
+    } catch (err) { out.innerHTML = `<p class="error">${escHtml(err.message)}</p>`; }
+    finally { setLoading(btn, false, 'Search'); }
+  };
+  $('fac-btn').addEventListener('click', (e) => run(e.currentTarget));
+  [$('fac-city'), $('fac-pin')].forEach((el) =>
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') run($('fac-btn')); }));
 }
 
-/* ── Boot ───────────────────────────────────────────────── */
+/* ── Bins legend ──────────────────────────────────────────── */
+async function initBins() {
+  const grid = $('bins-grid');
+  try {
+    const data = await api.categories();
+    const cats = Array.isArray(data) ? data : (data.categories || []);
+    grid.innerHTML = cats.map((c) => {
+      const bin = (c.bin_color || 'grey').toLowerCase();
+      return `<div class="bin-chip" style="--bin: var(${BIN_VAR[bin] || '--bin-grey'})">
+        <div class="swatch"></div>
+        <div class="name">${escHtml(c.label || c.key || '')}</div>
+        <div class="label">${escHtml(BIN_NAME[bin] || bin)}</div>
+      </div>`;
+    }).join('');
+  } catch {
+    grid.innerHTML = '<p class="muted">Could not load categories.</p>';
+  }
+}
+
+/* ── Health ───────────────────────────────────────────────── */
+async function initHealth() {
+  const dot = $('health-dot');
+  try {
+    const h = await api.health();
+    const up = h.status === 'healthy' || h.status === 'ok';
+    dot.className = `health-dot ${up ? 'up' : 'down'}`;
+    $('health').title = up ? 'All systems up' : 'Backend degraded';
+  } catch {
+    dot.className = 'health-dot down';
+    $('health').title = 'Backend offline';
+  }
+}
+
+/* ── Boot ─────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
-  initHealth();
-  initTextTab();
-  initImageTab();
-  initVoiceTab();
-  initBatchTab();
-  initChatTab();
-  initCategories();
+  initSegmented();
+  initText();
+  initPhoto();
+  initVoice();
+  initConfirm();
+  initChat();
+  initBatch();
   initFacilities();
+  initBins();
+  initHealth();
 });
