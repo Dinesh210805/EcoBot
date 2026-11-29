@@ -1,6 +1,6 @@
 # Hybrid retrieval: BM25 that matches Python, vectors when an embedder exists, and a retrieval switch in Diagnostics (P3.1–P3.3, F13, F12)
 
-> **Status:** in progress. **Written:** 2026-11-29. **Branch:** main.
+> **Status:** done on the laptop; phone runs pending. **Written:** 2026-11-29. **Branch:** main.
 
 ## 1. Goal
 
@@ -189,6 +189,7 @@ passages instead of none, and with an embedder it returns the hybrid set.
   - *Hybrid:* needs a valid Hugging Face token (EmbeddingGemma is gated) or the E5 model.
   - The PLAN Done-when ("hybrid vs BM25 with n") is not met yet. P3.3 is ticked because the user's rule allows it when
     only the laptop number exists. HLD D3 states "hybrid vs BM25: pending" until the phone runs exist.
+  - **Result (2026-11-29 20:22):** `retrieval_eval.py` output pasted into HLD D3 (n = 597, leak-free n = 456; the same numbers as before, because the passage text is unchanged). `on_device_eval_test.dart` passes with the new report line. Ticked in the README on the laptop number, per the user's instruction. Phone runs (off, BM25, hybrid) are pending.
 
 ## 5. Left out on purpose
 

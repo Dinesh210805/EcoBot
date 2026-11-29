@@ -85,7 +85,7 @@ flowchart TB
 | `SafetyGuard` | Deterministic lexicon check that can only raise caution. Generated. | **[built]** |
 | `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | **[partial]**: text only |
 | `ModelManager` | Allowlist, device check, file check, import, token, delete: a thin layer over the library's installer. Replaced `EdgeModelService` + `ModelSource` | built (P2.1–P2.2); phone check open |
-| `Retriever` (new) | Hybrid search over ~226 knowledge documents: BM25 in memory + EmbeddingGemma 2 vectors in sqlite-vec, fused by RRF. Replaces `KnowledgeBase` | **[to build]** |
+| `Retriever` | Hybrid search over the 226 pack passages: BM25 in memory + EmbeddingGemma vectors in memory when an embedder is installed, fused by RRF. Replaces `KnowledgeBase` | built (P3.1–P3.2); phone check pending |
 | `PackLoader` (new) | Loads the versioned data pack and re-seeds SQLite when the version changes | **[to build]** |
 | `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | **[partial]**: keys in plain prefs |
 | SQLite | Durable local state | **[partial]**: dead tables to drop |
@@ -205,6 +205,16 @@ vectors are for.
 - **Degrades gracefully:** with no embedder, BM25 alone answers.
 - **Kept only if it wins:** hybrid must beat BM25 on the leak-free set, and RAG-on must beat
   RAG-off on the golden set. Both runs are in Diagnostics (F12).
+- **Measured, laptop, BM25 only** (`python scripts/eval/retrieval_eval.py`, 2026-11-29, n = 597: 141 canonical, 456 alias;
+  leak-free alias n = 456):
+
+  ```
+  recall@1 88.4%  recall@3 98.3%  recall@5 99.2%  MRR 0.933   (overall)
+  leak-free alias: recall@1 37.5%  recall@3 53.9%  recall@5 61.4%  MRR 0.479
+  ```
+- **Pending, phone:** off vs BM25 vs hybrid on the golden set. Hybrid needs a working EmbeddingGemma download (the Hugging
+  Face token on the phone is dead), so until then the hybrid column is not measured. The HLD keeps "hybrid vs BM25: pending"
+  until those runs exist, and the default stays hybrid, which falls back to BM25 without vectors.
 
 **D4. Fine-tuning is not decided yet.** The only zero-shot run (`data/failure_set.json`) is
 invalid: 126 of 141 items got no answer because the local server crashed (`WinError 10054`),

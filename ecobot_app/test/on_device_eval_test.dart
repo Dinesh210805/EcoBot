@@ -114,10 +114,11 @@ void main() {
       outcome('dry_waste', 'unknown'),
     ]);
     final report =
-        OnDeviceEvaluator.formatReport(summary, 'Test Phone X', 'Gemma 4 E2B', true);
+        OnDeviceEvaluator.formatReport(summary, 'Test Phone X', 'Gemma 4 E2B', 'hybrid (ran as bm25)');
     expect(report, contains('Test Phone X'));
     expect(report, contains('n:         2'));
     expect(report, contains('unknown rate    50.0%'));
     expect(report, contains('critical misses 1'));
+    expect(report, contains('retrieval: hybrid (ran as bm25)'));
   });
 }

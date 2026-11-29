@@ -96,7 +96,7 @@ Spec: `docs/specs/rag/feature-hybrid-retrieval.md`.
 | Step | What | Done when |
 |---|---|---|
 | P3.1 | **F13** `Retriever`: BM25 ported from `scripts/eval/retrieval_eval.py`, same top-3 as Python | `retriever_test.dart`: 20 shared queries match Python |
-| P3.2 | **F13** EmbeddingGemma 2 vectors in a background isolate + RRF; delete `knowledge_base.dart` | BM25-only when no embedder; hybrid when present |
+| P3.2 | **F13** EmbeddingGemma vectors (300M today, 2 with E5; embedded in the plugin's worker isolate) + RRF; delete `knowledge_base.dart` | BM25-only when no embedder; hybrid when present |
 | P3.3 | **F13/F12** Diagnostics: retrieval off / BM25 / hybrid runs; record numbers in HLD D3 | HLD D3 has hybrid vs BM25 with `n` |
 
 ⟂ new session

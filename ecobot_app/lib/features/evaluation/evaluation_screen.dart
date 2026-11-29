@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart' as share_plus;
 
 import 'package:ecobot_app/core/ai/safety_guard.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
+import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/providers.dart';
 
 /// Runs the held-out golden set through the real on-device pipeline.
@@ -25,7 +26,7 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
   List<GoldenCase> _cases = const [];
   final List<EvalOutcome> _outcomes = [];
   bool _running = false;
-  bool _useRag = true;
+  RetrievalMode _retrieval = RetrievalMode.hybrid;
   String? _error;
 
   @override
@@ -41,6 +42,12 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
     } on Exception catch (error) {
       if (mounted) setState(() => _error = 'Could not load golden set: $error');
     }
+  }
+
+  /// The mode asked for, and the mode that actually ran (hybrid is BM25 without vectors).
+  String _retrievalLabel() {
+    final ran = ref.read(retrieverProvider).effectiveMode(_retrieval);
+    return '${_retrieval.name} (ran as ${ran.name})';
   }
 
   Future<void> _run() async {
@@ -64,7 +71,7 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
     final evaluator = OnDeviceEvaluator(
       gemma: gemma,
       retriever: ref.read(retrieverProvider),
-      useRag: _useRag,
+      mode: _retrieval,
     );
 
     try {
@@ -95,9 +102,9 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
           const SizedBox(height: 16),
           _RunControls(
             running: _running,
-            useRag: _useRag,
+            retrieval: _retrieval,
             canRun: total > 0,
-            onToggleRag: (value) => setState(() => _useRag = value),
+            onRetrieval: (mode) => setState(() => _retrieval = mode),
             onRun: _run,
           ),
           if (_error != null) ...[
@@ -112,7 +119,8 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
             const SizedBox(height: 20),
             _Results(
               summary: _summary,
-              useRag: _useRag,
+              retrieval: _retrieval,
+              retrievalLabel: _retrievalLabel(),
               modelId: ref.read(gemmaServiceProvider).modelId ?? 'no model',
             ),
             const SizedBox(height: 20),
@@ -164,16 +172,16 @@ class _Header extends StatelessWidget {
 class _RunControls extends StatelessWidget {
   const _RunControls({
     required this.running,
-    required this.useRag,
+    required this.retrieval,
     required this.canRun,
-    required this.onToggleRag,
+    required this.onRetrieval,
     required this.onRun,
   });
 
   final bool running;
-  final bool useRag;
+  final RetrievalMode retrieval;
   final bool canRun;
-  final ValueChanged<bool> onToggleRag;
+  final ValueChanged<RetrievalMode> onRetrieval;
   final VoidCallback onRun;
 
   @override
@@ -181,23 +189,26 @@ class _RunControls extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Column(
       children: [
-        // Toggling retrieval is a genuine ablation: run twice and the delta is
-        // what the RAG layer contributes, measured rather than assumed.
-        SwitchListTile(
-          value: useRag,
-          onChanged: running ? null : onToggleRag,
-          contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Retrieval enabled',
-            style: TextStyle(fontSize: 14, color: scheme.onSurface),
-          ),
-          subtitle: Text(
-            useRag
-                ? 'Knowledge-base passages are injected into the prompt'
-                : 'Ablation: model answers unaided',
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-          ),
+        // Each mode is a separate run. The delta between them is what retrieval
+        // contributes, measured rather than assumed.
+        SegmentedButton<RetrievalMode>(
+          segments: const [
+            ButtonSegment(value: RetrievalMode.off, label: Text('Off')),
+            ButtonSegment(value: RetrievalMode.bm25, label: Text('BM25')),
+            ButtonSegment(value: RetrievalMode.hybrid, label: Text('Hybrid')),
+          ],
+          selected: {retrieval},
+          onSelectionChanged: running
+              ? null
+              : (selection) => onRetrieval(selection.first),
         ),
+        const SizedBox(height: 6),
+        Text(switch (retrieval) {
+          RetrievalMode.off => 'Ablation: the model answers unaided',
+          RetrievalMode.bm25 => 'Pack passages matched on keywords',
+          RetrievalMode.hybrid =>
+            'Keywords plus vectors. Without the embedder this runs as BM25',
+        }, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
@@ -251,11 +262,13 @@ class _Progress extends StatelessWidget {
 class _Results extends StatelessWidget {
   const _Results({
     required this.summary,
-    required this.useRag,
+    required this.retrieval,
+    required this.retrievalLabel,
     required this.modelId,
   });
   final EvalSummary summary;
-  final bool useRag;
+  final RetrievalMode retrieval;
+  final String retrievalLabel;
   final String modelId;
 
   @override
@@ -343,7 +356,9 @@ class _Results extends StatelessWidget {
         _MetricRow(
           'retrieval coverage',
           _pct(summary.ragCoverage),
-          note: useRag ? 'items with ≥1 passage retrieved' : 'ablation: off',
+          note: retrieval == RetrievalMode.off
+              ? 'ablation: off'
+              : 'items with ≥1 passage retrieved',
         ),
 
         const SizedBox(height: 20),
@@ -370,7 +385,7 @@ class _Results extends StatelessWidget {
     summary,
     'this device',
     '$modelId (${SafetyGuard.lexiconTermCount}-term guardrail)',
-    useRag,
+    retrievalLabel,
   );
 
   void _share(BuildContext context) {

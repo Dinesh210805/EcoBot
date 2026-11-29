@@ -247,6 +247,11 @@ flowchart LR
   compares their top-3 lists.
 - **Measured switch:** Diagnostics runs the golden set three ways (no retrieval, BM25, hybrid)
   and the leak-free alias set two ways (BM25, hybrid). The one with numbers stays the default.
+- **As built (P3, deviations from the design above):** passages are the pack's `documents`, not a Dart
+  rendering; vectors live in memory and are rebuilt each launch (no sqlite-vec yet); there is no 600-character
+  cut; there is no cosine threshold, because RRF uses ranks; the embedder is EmbeddingGemma-300M until E5.
+  Embedding runs in the plugin's worker isolate, so the bootstrap does not wait for it. Spec:
+  `docs/specs/rag/feature-hybrid-retrieval.md`.
 
 ## 8. UI (F14)
 

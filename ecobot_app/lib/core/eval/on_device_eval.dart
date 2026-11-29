@@ -233,16 +233,16 @@ class OnDeviceEvaluator {
   OnDeviceEvaluator({
     required this.gemma,
     required this.retriever,
-    this.useRag = true,
+    this.mode = RetrievalMode.hybrid,
   });
 
   final GemmaService gemma;
   final Retriever retriever;
 
-  /// Run with retrieval on or off. Toggling it is an on-device ablation: it
-  /// shows what the RAG layer is actually contributing to accuracy, rather
-  /// than assuming it helps.
-  final bool useRag;
+  /// Retrieval mode for every case. Switching it is an on-device ablation: it
+  /// shows what retrieval is actually contributing to accuracy, rather than
+  /// assuming it helps.
+  final RetrievalMode mode;
 
   static const _goldenAsset = 'assets/eval/golden.jsonl';
 
@@ -259,7 +259,7 @@ class OnDeviceEvaluator {
   Stream<EvalOutcome> run(List<GoldenCase> cases) async* {
     for (final golden in cases) {
       final stopwatch = Stopwatch()..start();
-      final notes = useRag ? await retriever.retrieve(golden.item) : <String>[];
+      final notes = await retriever.retrieve(golden.item, mode: mode);
       final answer = await gemma.classify(golden.item, context: notes);
       stopwatch.stop();
 
@@ -299,13 +299,13 @@ class OnDeviceEvaluator {
     EvalSummary summary,
     String deviceLabel,
     String modelLabel,
-    bool ragEnabled,
+    String retrievalLabel,
   ) {
     final buffer = StringBuffer()
       ..writeln('EcoBot on-device evaluation')
       ..writeln('model:     $modelLabel')
       ..writeln('device:    $deviceLabel')
-      ..writeln('retrieval: ${ragEnabled ? "on" : "off (ablation)"}')
+      ..writeln('retrieval: $retrievalLabel')
       ..writeln('n:         ${summary.n} held-out items')
       ..writeln('')
       ..writeln('accuracy        ${_pct(summary.accuracy)}')
