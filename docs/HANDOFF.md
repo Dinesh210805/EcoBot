@@ -6,7 +6,7 @@
 **Updated:** 2026-11-29 12:05
 **Phase / step:** Phase 1: P1.2–P1.5 done. P1.1 still waits for the Phase 0 phone baseline.
 Phase 0 still waits for the E2B model download.
-**Branch:** `main` · **Last commit:** the docs commit after `7c3dcb8` (see `git log -1`)
+**Branch:** `main` · **Last commit:** `8c9940d` (docs), plus this handoff fix
 **Uncommitted:** nothing.
 
 ## Done this session
@@ -62,6 +62,11 @@ Phase 0 still waits for the E2B model download.
   matching was left out on purpose (see the spec).
 - `data/processed/*.json` also feeds `build_dataset.py` (the gold set). Fix pack data in
   `data/pack/`, never in `data/processed/`.
+- The Phase 0 baseline is unaffected by the new `Lookup` tier: `OnDeviceEval` calls
+  `GemmaService.classify` directly (`on_device_eval.dart:251`), not `ClassificationService`, so
+  pack names that overlap the gold set are not scored by the lookup.
+- `core.autocrlf=true` turns `pack.json` into CRLF on checkout. Harmless:
+  `build_pack.check_version` compares parsed JSON, not bytes.
 - Git Bash mangles `/sdcard/...` in `adb shell`: `export MSYS_NO_PATHCONV=1` first.
 
 ## Prompt for the next session
