@@ -6,7 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
-import 'package:ecobot_app/core/rag/knowledge_base.dart';
+import 'package:ecobot_app/core/rag/retriever.dart';
 
 /// One golden-set row: a held-out item and its expected answer.
 class GoldenCase {
@@ -23,11 +23,11 @@ class GoldenCase {
   final bool expectsQuestion;
 
   factory GoldenCase.fromJson(Map<String, dynamic> json) => GoldenCase(
-        item: json['item'].toString(),
-        category: json['category'].toString(),
-        confidence: json['confidence'].toString(),
-        expectsQuestion: json['expects_question'] == true,
-      );
+    item: json['item'].toString(),
+    category: json['category'].toString(),
+    confidence: json['confidence'].toString(),
+    expectsQuestion: json['expects_question'] == true,
+  );
 }
 
 /// What the model actually did on one golden case.
@@ -61,8 +61,11 @@ class EvalOutcome {
   /// materials recovery facility.
   bool get isCriticalMiss =>
       const {'hazardous', 'e_waste'}.contains(golden.category) &&
-      const {'dry_waste', 'wet_waste', 'non_recyclable'}
-          .contains(predictedCategory);
+      const {
+        'dry_waste',
+        'wet_waste',
+        'non_recyclable',
+      }.contains(predictedCategory);
 }
 
 /// Aggregated on-device metrics.
@@ -110,8 +113,11 @@ class EvalSummary {
           .where((o) => o.golden.category == category && o.correct)
           .length;
       final fp = outcomes
-          .where((o) =>
-              o.predictedCategory == category && o.golden.category != category)
+          .where(
+            (o) =>
+                o.predictedCategory == category &&
+                o.golden.category != category,
+          )
           .length;
       final fn = outcomes
           .where((o) => o.golden.category == category && !o.correct)
@@ -137,10 +143,12 @@ class EvalSummary {
       if (level == null) continue;
       buckets.putIfAbsent(level, () => []).add(outcome);
     }
-    return buckets.map((level, rows) => MapEntry(level, (
-          n: rows.length,
-          accuracy: rows.where((o) => o.correct).length / rows.length,
-        )));
+    return buckets.map(
+      (level, rows) => MapEntry(level, (
+        n: rows.length,
+        accuracy: rows.where((o) => o.correct).length / rows.length,
+      )),
+    );
   }
 
   bool? get isCalibrationMonotonic {
@@ -166,8 +174,9 @@ class EvalSummary {
   /// Claimed `high` where the gold answer was not high. The dangerous direction:
   /// a model that is wrong but uncertain still lets the app ask.
   double? get falseConfidenceRate {
-    final uncertain =
-        outcomes.where((o) => o.golden.confidence != 'high').toList();
+    final uncertain = outcomes
+        .where((o) => o.golden.confidence != 'high')
+        .toList();
     if (uncertain.isEmpty) return null;
     return uncertain.where((o) => o.predictedConfidence == 'high').length /
         uncertain.length;
@@ -176,8 +185,10 @@ class EvalSummary {
   int? latencyPercentile(int percentile) {
     if (outcomes.isEmpty) return null;
     final sorted = outcomes.map((o) => o.latencyMs).toList()..sort();
-    final index =
-        ((percentile / 100) * sorted.length).floor().clamp(0, sorted.length - 1);
+    final index = ((percentile / 100) * sorted.length).floor().clamp(
+      0,
+      sorted.length - 1,
+    );
     return sorted[index];
   }
 
@@ -185,27 +196,28 @@ class EvalSummary {
       n == 0 ? 0 : outcomes.where((o) => o.usedRag).length / n;
 
   Map<String, dynamic> toJson() => {
-        'n': n,
-        'accuracy': accuracy,
-        'macro_f1': macroF1,
-        'unknown_rate': unknownRate,
-        'json_validity': jsonValidity,
-        'schema_validity': schemaValidity,
-        'critical_misses': criticalMisses.length,
-        'guardrail_overrides': guardrailOverrides,
-        'clarify_recall': clarifyRecall,
-        'false_confidence_rate': falseConfidenceRate,
-        'calibration_monotonic': isCalibrationMonotonic,
-        'rag_coverage': ragCoverage,
-        'latency_ms': {
-          'p50': latencyPercentile(50),
-          'p95': latencyPercentile(95),
-          'p99': latencyPercentile(99),
-        },
-        'reliability': reliability.map(
-          (level, value) => MapEntry(level, {'n': value.n, 'accuracy': value.accuracy}),
-        ),
-      };
+    'n': n,
+    'accuracy': accuracy,
+    'macro_f1': macroF1,
+    'unknown_rate': unknownRate,
+    'json_validity': jsonValidity,
+    'schema_validity': schemaValidity,
+    'critical_misses': criticalMisses.length,
+    'guardrail_overrides': guardrailOverrides,
+    'clarify_recall': clarifyRecall,
+    'false_confidence_rate': falseConfidenceRate,
+    'calibration_monotonic': isCalibrationMonotonic,
+    'rag_coverage': ragCoverage,
+    'latency_ms': {
+      'p50': latencyPercentile(50),
+      'p95': latencyPercentile(95),
+      'p99': latencyPercentile(99),
+    },
+    'reliability': reliability.map(
+      (level, value) =>
+          MapEntry(level, {'n': value.n, 'accuracy': value.accuracy}),
+    ),
+  };
 }
 
 /// Runs the golden set through the real on-device path and measures it.
@@ -220,12 +232,12 @@ class EvalSummary {
 class OnDeviceEvaluator {
   OnDeviceEvaluator({
     required this.gemma,
-    required this.knowledgeBase,
+    required this.retriever,
     this.useRag = true,
   });
 
   final GemmaService gemma;
-  final KnowledgeBase knowledgeBase;
+  final Retriever retriever;
 
   /// Run with retrieval on or off. Toggling it is an on-device ablation: it
   /// shows what the RAG layer is actually contributing to accuracy, rather
@@ -247,7 +259,7 @@ class OnDeviceEvaluator {
   Stream<EvalOutcome> run(List<GoldenCase> cases) async* {
     for (final golden in cases) {
       final stopwatch = Stopwatch()..start();
-      final notes = useRag ? await knowledgeBase.retrieve(golden.item) : <String>[];
+      final notes = useRag ? retriever.retrieve(golden.item) : <String>[];
       final answer = await gemma.classify(golden.item, context: notes);
       stopwatch.stop();
 
@@ -283,8 +295,12 @@ class OnDeviceEvaluator {
   }
 
   /// A plain-text report, shareable straight out of the app.
-  static String formatReport(EvalSummary summary, String deviceLabel,
-      String modelLabel, bool ragEnabled) {
+  static String formatReport(
+    EvalSummary summary,
+    String deviceLabel,
+    String modelLabel,
+    bool ragEnabled,
+  ) {
     final buffer = StringBuffer()
       ..writeln('EcoBot on-device evaluation')
       ..writeln('model:     $modelLabel')
@@ -310,9 +326,11 @@ class OnDeviceEvaluator {
 
     buffer
       ..writeln('')
-      ..writeln('latency p50/p95/p99  ${summary.latencyPercentile(50)}ms / '
-          '${summary.latencyPercentile(95)}ms / '
-          '${summary.latencyPercentile(99)}ms');
+      ..writeln(
+        'latency p50/p95/p99  ${summary.latencyPercentile(50)}ms / '
+        '${summary.latencyPercentile(95)}ms / '
+        '${summary.latencyPercentile(99)}ms',
+      );
 
     buffer.writeln('');
     buffer.writeln('calibration (observed accuracy by stated confidence)');
@@ -323,15 +341,16 @@ class OnDeviceEvaluator {
     }
     final monotonic = summary.isCalibrationMonotonic;
     if (monotonic != null) {
-      buffer.writeln(monotonic
-          ? '  monotonic: yes'
-          : '  monotonic: NO - confidence is not informative');
+      buffer.writeln(
+        monotonic
+            ? '  monotonic: yes'
+            : '  monotonic: NO - confidence is not informative',
+      );
     }
     return buffer.toString();
   }
 
-  static String _pct(double value) =>
-      '${(value * 100).toStringAsFixed(1)}%';
+  static String _pct(double value) => '${(value * 100).toStringAsFixed(1)}%';
 }
 
 /// Reports peak process memory where the platform exposes it.

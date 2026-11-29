@@ -36,7 +36,6 @@ dependencies:
   # On-device RAG: EmbeddingGemma-300M vectors in a sqlite-vec (vec0) table.
   # This is what replaces the server-side ChromaDB.
   flutter_gemma_embeddings: ^1.0.4
-  flutter_gemma_rag_sqlite: ^1.1.0
 
   # Maps
   flutter_map: ^7.0.2
@@ -93,7 +92,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/data/
     - assets/eval/
     - assets/pack/
     - assets/models.json

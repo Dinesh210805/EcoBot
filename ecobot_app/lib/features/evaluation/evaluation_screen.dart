@@ -46,10 +46,12 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
   Future<void> _run() async {
     final gemma = ref.read(gemmaServiceProvider);
     if (!gemma.isReady) {
-      setState(() => _error =
-          'The on-device model is not loaded. Load it in Settings first — '
-          'this screen measures the model, so there is nothing to measure '
-          'without it.');
+      setState(
+        () => _error =
+            'The on-device model is not loaded. Load it in Settings first — '
+            'this screen measures the model, so there is nothing to measure '
+            'without it.',
+      );
       return;
     }
 
@@ -61,7 +63,7 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
 
     final evaluator = OnDeviceEvaluator(
       gemma: gemma,
-      knowledgeBase: ref.read(knowledgeBaseProvider),
+      retriever: ref.read(retrieverProvider),
       useRag: _useRag,
     );
 
@@ -132,12 +134,15 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('On-device evaluation',
-            style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-                color: scheme.onSurface,
-                height: 1.1)),
+        Text(
+          'On-device evaluation',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: scheme.onSurface,
+            height: 1.1,
+          ),
+        ),
         const SizedBox(height: 8),
         Text(
           '$total held-out items from the test split, stratified across all 8 '
@@ -146,7 +151,10 @@ class _Header extends StatelessWidget {
           'evaluator with its own code path would measure a system you do not '
           'ship.',
           style: TextStyle(
-              fontSize: 13, height: 1.5, color: scheme.onSurfaceVariant),
+            fontSize: 13,
+            height: 1.5,
+            color: scheme.onSurfaceVariant,
+          ),
         ),
       ],
     );
@@ -179,8 +187,10 @@ class _RunControls extends StatelessWidget {
           value: useRag,
           onChanged: running ? null : onToggleRag,
           contentPadding: EdgeInsets.zero,
-          title: Text('Retrieval enabled',
-              style: TextStyle(fontSize: 14, color: scheme.onSurface)),
+          title: Text(
+            'Retrieval enabled',
+            style: TextStyle(fontSize: 14, color: scheme.onSurface),
+          ),
           subtitle: Text(
             useRag
                 ? 'Knowledge-base passages are injected into the prompt'
@@ -197,7 +207,8 @@ class _RunControls extends StatelessWidget {
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2))
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.play_arrow),
             label: Text(running ? 'Running…' : 'Run evaluation'),
           ),
@@ -208,7 +219,11 @@ class _RunControls extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({required this.done, required this.total, required this.running});
+  const _Progress({
+    required this.done,
+    required this.total,
+    required this.running,
+  });
   final int done;
   final int total;
   final bool running;
@@ -224,8 +239,10 @@ class _Progress extends StatelessWidget {
           backgroundColor: scheme.surfaceContainerHigh,
         ),
         const SizedBox(height: 6),
-        Text('$done / $total items${running ? "" : " — complete"}',
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        Text(
+          '$done / $total items${running ? "" : " — complete"}',
+          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+        ),
       ],
     );
   }
@@ -250,8 +267,11 @@ class _Results extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionLabel('Accuracy  (n=${summary.n})'),
-        _MetricRow('macro-F1', summary.macroF1.toStringAsFixed(3),
-            note: 'headline — accuracy alone flatters majority-class bias'),
+        _MetricRow(
+          'macro-F1',
+          summary.macroF1.toStringAsFixed(3),
+          note: 'headline — accuracy alone flatters majority-class bias',
+        ),
         _MetricRow('accuracy', _pct(summary.accuracy)),
         _MetricRow('JSON parseable', _pct(summary.jsonValidity)),
         _MetricRow('schema valid', _pct(summary.schemaValidity)),
@@ -266,12 +286,17 @@ class _Results extends StatelessWidget {
           note: criticals.isEmpty
               ? 'no hazardous or e-waste item sent to a general stream'
               : criticals
-                  .map((o) =>
-                      '${o.golden.item} (${o.golden.category} → ${o.predictedCategory})')
-                  .join('; '),
+                    .map(
+                      (o) =>
+                          '${o.golden.item} (${o.golden.category} → ${o.predictedCategory})',
+                    )
+                    .join('; '),
         ),
-        _MetricRow('guardrail overrides', '${summary.guardrailOverrides}',
-            note: 'deterministic lexicon corrected the model'),
+        _MetricRow(
+          'guardrail overrides',
+          '${summary.guardrailOverrides}',
+          note: 'deterministic lexicon corrected the model',
+        ),
 
         const SizedBox(height: 18),
         _SectionLabel('Latency on this device'),
@@ -279,15 +304,20 @@ class _Results extends StatelessWidget {
         _MetricRow('p95', '${summary.latencyPercentile(95)} ms'),
         _MetricRow('p99', '${summary.latencyPercentile(99)} ms'),
         if (currentRssBytes() case final rss?)
-          _MetricRow('process RSS',
-              '${(rss / (1024 * 1024)).toStringAsFixed(0)} MB'),
+          _MetricRow(
+            'process RSS',
+            '${(rss / (1024 * 1024)).toStringAsFixed(0)} MB',
+          ),
 
         const SizedBox(height: 18),
         _SectionLabel('Calibration'),
         for (final level in const ['high', 'medium', 'low'])
           if (summary.reliability[level] case final entry?)
-            _MetricRow('stated "$level"', _pct(entry.accuracy),
-                note: 'n=${entry.n}'),
+            _MetricRow(
+              'stated "$level"',
+              _pct(entry.accuracy),
+              note: 'n=${entry.n}',
+            ),
         if (summary.isCalibrationMonotonic case final monotonic?)
           _MetricRow(
             'monotonic',
@@ -295,20 +325,26 @@ class _Results extends StatelessWidget {
             tone: monotonic ? scheme.primary : scheme.error,
             note: monotonic
                 ? 'accuracy falls as stated confidence falls — the app can '
-                    'trust confidence when deciding to ask a question'
+                      'trust confidence when deciding to ask a question'
                 : 'confidence carries no information; the clarification '
-                    'behaviour is not justified by the data',
+                      'behaviour is not justified by the data',
           ),
 
         const SizedBox(height: 18),
         _SectionLabel('Behaviour'),
         if (summary.clarifyRecall case final recall?)
-          _MetricRow('clarify recall', _pct(recall),
-              note: 'asked a question when the gold answer does'),
+          _MetricRow(
+            'clarify recall',
+            _pct(recall),
+            note: 'asked a question when the gold answer does',
+          ),
         if (summary.falseConfidenceRate case final rate?)
           _MetricRow('false confidence', _pct(rate), note: 'lower is better'),
-        _MetricRow('retrieval coverage', _pct(summary.ragCoverage),
-            note: useRag ? 'items with ≥1 passage retrieved' : 'ablation: off'),
+        _MetricRow(
+          'retrieval coverage',
+          _pct(summary.ragCoverage),
+          note: useRag ? 'items with ≥1 passage retrieved' : 'ablation: off',
+        ),
 
         const SizedBox(height: 20),
         Row(
@@ -331,11 +367,11 @@ class _Results extends StatelessWidget {
   }
 
   String _report() => OnDeviceEvaluator.formatReport(
-        summary,
-        'this device',
-        '$modelId (${SafetyGuard.lexiconTermCount}-term guardrail)',
-        useRag,
-      );
+    summary,
+    'this device',
+    '$modelId (${SafetyGuard.lexiconTermCount}-term guardrail)',
+    useRag,
+  );
 
   void _share(BuildContext context) {
     share_plus.Share.share(_report());
@@ -344,8 +380,9 @@ class _Results extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: _report()));
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Report copied')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Report copied')));
     }
   }
 
@@ -361,8 +398,10 @@ class _PerItem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final wrong = outcomes.where((o) => !o.correct).toList();
     if (wrong.isEmpty) {
-      return Text('Every item classified correctly.',
-          style: TextStyle(fontSize: 13, color: scheme.primary));
+      return Text(
+        'Every item classified correctly.',
+        style: TextStyle(fontSize: 13, color: scheme.primary),
+      );
     }
 
     return Column(
@@ -377,18 +416,21 @@ class _PerItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(outcome.golden.item,
-                    style: TextStyle(fontSize: 13, color: scheme.onSurface)),
+                Text(
+                  outcome.golden.item,
+                  style: TextStyle(fontSize: 13, color: scheme.onSurface),
+                ),
                 Text(
                   '${outcome.golden.category} → '
                   '${outcome.predictedCategory ?? "unparseable"}'
                   '${outcome.safetyOverride != null ? "  (guardrail: ${outcome.safetyOverride})" : ""}'
                   '  ·  ${outcome.latencyMs} ms',
                   style: TextStyle(
-                      fontSize: 11,
-                      color: outcome.isCriticalMiss
-                          ? scheme.error
-                          : scheme.onSurfaceVariant),
+                    fontSize: 11,
+                    color: outcome.isCriticalMiss
+                        ? scheme.error
+                        : scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -437,24 +479,32 @@ class _MetricRow extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label,
-                  style: TextStyle(fontSize: 13, color: scheme.onSurface)),
-              Text(value,
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                      color: tone ?? scheme.onSurface)),
+              Text(
+                label,
+                style: TextStyle(fontSize: 13, color: scheme.onSurface),
+              ),
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: tone ?? scheme.onSurface,
+                ),
+              ),
             ],
           ),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(note!,
-                  style: TextStyle(
-                      fontSize: 11,
-                      height: 1.4,
-                      color: scheme.onSurfaceVariant)),
+              child: Text(
+                note!,
+                style: TextStyle(
+                  fontSize: 11,
+                  height: 1.4,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
             ),
         ],
       ),
@@ -476,7 +526,10 @@ class _Notice extends StatelessWidget {
         border: Border.all(color: tone.withValues(alpha: 0.3)),
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(text, style: TextStyle(fontSize: 12, height: 1.5, color: tone)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 12, height: 1.5, color: tone),
+      ),
     );
   }
 }

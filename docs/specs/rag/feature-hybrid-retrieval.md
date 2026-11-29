@@ -105,11 +105,11 @@ passages instead of none, and with an embedder it returns the hybrid set.
 - **What changes:**
   - `retriever.dart`: `enum RetrievalMode { off, bm25, hybrid }`; `class Retriever` with `load(List<String>)`,
     `retrieve(query, {mode = hybrid})`, `isLoaded`. `effectiveMode` and vectors come in P3.2b.
-  - `providers.dart`: `knowledgeBaseProvider` becomes `retrieverProvider`. `bootstrapOnDeviceAi` takes the pack JSON
-    and calls `retriever.load(passagesFromPack(packJson))` **first**, before the engine. BM25 needs no engine, and the
-    old early return on embedder failure is what left retrieval empty.
-  - `main.dart`: `_loadDataPack()` (line 49 reads `assets/pack/pack.json`) returns the JSON string instead of
-    discarding it, and passes it to the bootstrap. `PackLoader` keeps using the same string.
+  - `providers.dart`: `knowledgeBaseProvider` becomes `retrieverProvider`. `bootstrapOnDeviceAi` reads
+    `assets/pack/pack.json` itself and calls `retriever.load(passagesFromPack(json))` **first**, before the engine.
+    BM25 needs no engine, and the old early return on embedder failure is what left retrieval empty.
+  - `main.dart`: only the `retriever:` argument changes. The bootstrap reads the pack asset a second time
+    (about 230 KB) rather than threading the string through the widget tree.
   - `classification_service.dart`: `knowledgeBase` becomes `retriever`; `_classifyOnDevice` calls `retrieve(query)`.
   - `on_device_eval.dart` and `evaluation_screen.dart`: the on/off switch now maps to `hybrid` / `off`, and the evaluator
     uses `Retriever`. P3.3 adds the third option.
@@ -132,6 +132,7 @@ passages instead of none, and with an embedder it returns the hybrid set.
     no hits returns `[]`; `bm25` returns the top 3 with score > 0.
   - `flutter analyze` reports nothing new in the touched files; `lib/core/rag/knowledge_base.dart` and
     `ecobot_app/assets/data/` are gone; `git grep -n "flutter_gemma_rag_sqlite\|knowledge_base\|KnowledgeBase"` returns nothing in `lib` or `test`.
+  - **Result (2026-11-29 20:11):** full suite 498 passing; `flutter analyze` clean on touched files; dead files and the `flutter_gemma_rag_sqlite` dependency removed.
 
 ### P3.2b Vectors and RRF; hybrid when an embedder is present (F13)
 

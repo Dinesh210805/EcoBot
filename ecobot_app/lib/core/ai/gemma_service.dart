@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
-import 'package:flutter_gemma_rag_sqlite/flutter_gemma_rag_sqlite.dart';
 
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
@@ -46,9 +45,8 @@ class GemmaService {
   /// Registers the engine and backends. Safe to call more than once; a token
   /// saved later takes effect on the next app start.
   ///
-  /// Must run before any other flutter_gemma call, including the knowledge
-  /// base seed — the RAG store needs an embedding backend registered or every
-  /// `addDocument` fails.
+  /// Must run before any other flutter_gemma call that touches the engine or
+  /// the embedder.
   ///
   /// Why one shared future: `ModelManager`'s installer and the start-up
   /// bootstrap call this at the same time; both must wait for one init.
@@ -68,15 +66,13 @@ class GemmaService {
       huggingFaceToken: token,
       inferenceEngines: const [LiteRtLmEngine()],
       embeddingBackends: const [LiteRtEmbeddingBackend()],
-      vectorStore: SqliteVectorStore(),
     );
   }
 
   /// Downloads and installs EmbeddingGemma-300M if it is not already present.
   ///
-  /// Without this the vector store has no way to turn text into vectors and
-  /// every `addDocument` fails, so [KnowledgeBase.seed] would silently index
-  /// nothing and retrieval would return empty forever.
+  /// Without this, no vectors are available and [Retriever] answers from BM25
+  /// alone (passages still come from the pack).
   ///
   /// ~180 MB at seq256 mixed precision, against ~1.1–2.5 GB for the generative
   /// model — worth fetching eagerly on first run, and it is what makes search

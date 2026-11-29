@@ -41,6 +41,38 @@ void main() {
     }
   });
 
+  group('retrieve (BM25 only)', () {
+    final retriever = Retriever()
+      ..load(const [
+        'alpha beta gamma',
+        'beta beta delta',
+        'epsilon zeta',
+        'gamma gamma gamma',
+      ]);
+
+    test('off returns nothing', () {
+      expect(retriever.retrieve('beta', mode: RetrievalMode.off), isEmpty);
+    });
+
+    test('an unloaded retriever returns nothing', () {
+      expect(Retriever().retrieve('beta'), isEmpty);
+    });
+
+    test('a blank query returns nothing', () {
+      expect(retriever.retrieve('   '), isEmpty);
+    });
+
+    test('a query with no hits returns nothing, not zero-score passages', () {
+      expect(retriever.retrieve('omega'), isEmpty);
+    });
+
+    test('bm25 and hybrid return the best passages first, at most three', () {
+      final bm25 = retriever.retrieve('beta', mode: RetrievalMode.bm25);
+      expect(bm25, ['beta beta delta', 'alpha beta gamma']);
+      expect(retriever.retrieve('beta'), bm25);
+    });
+  });
+
   group('tokenise', () {
     test('lower-cases and keeps only runs of a-z and 0-9', () {
       expect(tokenise('Lead-acid  batteries, 12V!'), [

@@ -70,7 +70,7 @@ class EcoBotApp extends ConsumerStatefulWidget {
 class _EcoBotAppState extends ConsumerState<EcoBotApp> {
   late final bool _firstLaunch;
 
-  /// Engine + embedder + knowledge-base seed. The model loads after it, so a
+  /// Passage index, engine and embedder. The model loads after it, so a
   /// 2.6 GB load never runs alongside first-run embedding.
   late final Future<bool> _bootstrap;
 
@@ -84,13 +84,14 @@ class _EcoBotAppState extends ConsumerState<EcoBotApp> {
       // Bring up the engine, EmbeddingGemma and the RAG index in the
       // background. Not awaited: first-run embedding takes a few seconds and
       // the UI must stay interactive. A failure leaves the pack lookup working.
-      _bootstrap = bootstrapOnDeviceAi(
-        gemma: ref.read(gemmaServiceProvider),
-        knowledgeBase: ref.read(knowledgeBaseProvider),
-      ).catchError((Object error) {
-        debugPrint('[EcoBot] on-device bootstrap failed: $error');
-        return false;
-      });
+      _bootstrap =
+          bootstrapOnDeviceAi(
+            gemma: ref.read(gemmaServiceProvider),
+            retriever: ref.read(retrieverProvider),
+          ).catchError((Object error) {
+            debugPrint('[EcoBot] on-device bootstrap failed: $error');
+            return false;
+          });
       unawaited(
         _bootstrap.then((ready) => debugPrint('[EcoBot] retrieval: $ready')),
       );

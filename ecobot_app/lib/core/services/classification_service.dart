@@ -5,7 +5,7 @@ import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
-import 'package:ecobot_app/core/rag/knowledge_base.dart';
+import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
@@ -27,7 +27,7 @@ class ClassificationService {
   ClassificationService({
     required this.lookup,
     required this.gemma,
-    required this.knowledgeBase,
+    required this.retriever,
     required this.cloudClassifier,
     required this.exaSearch,
     required this.connectivity,
@@ -38,7 +38,7 @@ class ClassificationService {
   /// The pack index, loaded once (see `lookupIndexProvider`).
   final Future<LookupIndex> Function() lookup;
   final GemmaService gemma;
-  final KnowledgeBase knowledgeBase;
+  final Retriever retriever;
   final CloudClassifier cloudClassifier;
   final ExaSearch exaSearch;
   final ConnectivityService connectivity;
@@ -155,7 +155,7 @@ class ClassificationService {
     if (!gemma.isReady) return null;
 
     final stopwatch = Stopwatch()..start();
-    final notes = await knowledgeBase.retrieve(query);
+    final notes = retriever.retrieve(query);
     final answer = await gemma.classify(query, context: notes);
     stopwatch.stop();
     if (answer == null) return null;

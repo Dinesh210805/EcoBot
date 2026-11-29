@@ -6,7 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
-import 'package:ecobot_app/core/rag/knowledge_base.dart';
+import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
@@ -28,7 +28,7 @@ void main() {
     service = ClassificationService(
       lookup: () async => index,
       gemma: GemmaService(),
-      knowledgeBase: KnowledgeBase(),
+      retriever: Retriever(),
       cloudClassifier: CloudClassifier(),
       exaSearch: ExaSearch(apiKey: ''),
       connectivity: ConnectivityService(),

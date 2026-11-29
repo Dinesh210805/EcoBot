@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
@@ -6,7 +7,7 @@ import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
 import 'package:ecobot_app/core/geo/location_service.dart';
-import 'package:ecobot_app/core/rag/knowledge_base.dart';
+import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
@@ -42,34 +43,31 @@ final gemmaServiceProvider = Provider<GemmaService>((ref) {
   return service;
 });
 
-/// On-device retrieval over the bundled knowledge base.
-///
-/// Depends on [gemmaServiceProvider] having been initialised first — the RAG
-/// store needs the embedding backend registered before `addDocument` works.
-/// [bootstrapOnDeviceAi] enforces that ordering.
-final knowledgeBaseProvider = Provider<KnowledgeBase>((ref) {
-  return KnowledgeBase();
+/// On-device retrieval over the pack's passages. Loaded by
+/// [bootstrapOnDeviceAi]; until then it returns no passages.
+final retrieverProvider = Provider<Retriever>((ref) {
+  return Retriever();
 });
 
-/// Brings up the on-device engine, the embedder and the RAG index.
-///
-/// - Contract: returns whether retrieval is live; the cascade works either
-///   way. The generative model is not loaded here: `main.dart` loads it when
-///   `ModelManager` reports `ModelReady`.
+/// Loads the passage index, then brings up the engine and the embedder.
+
+/// - Contract: returns whether the embedder is installed. BM25 is loaded
+///   first and needs no engine, so passages are available even when the
+///   embedder download fails (vectors are added in P3.2b). The generative
+///   model is not loaded here: `main.dart` loads it when `ModelManager`
+///   reports `ModelReady`.
+/// - Reads: `assets/pack/pack.json`, the same file `PackLoader` seeds from.
 /// - Takes its collaborators explicitly rather than a `Ref`, because
 ///   Riverpod's `Ref` and `WidgetRef` are unrelated types.
 Future<bool> bootstrapOnDeviceAi({
   required GemmaService gemma,
-  required KnowledgeBase knowledgeBase,
+  required Retriever retriever,
 }) async {
+  retriever.load(
+    passagesFromPack(await rootBundle.loadString('assets/pack/pack.json')),
+  );
   await gemma.initialise();
-
-  // Order matters: the embedder must be installed before the knowledge base is
-  // seeded, or every addDocument call fails and the index ends up empty with
-  // no error surfaced anywhere.
-  if (!await gemma.installEmbedder()) return false;
-  await knowledgeBase.seed();
-  return true;
+  return gemma.installEmbedder();
 }
 
 final cloudClassifierProvider = Provider<CloudClassifier>((ref) {
@@ -85,7 +83,7 @@ final classificationServiceProvider = Provider<ClassificationService>((ref) {
   return ClassificationService(
     lookup: () => ref.read(lookupIndexProvider.future),
     gemma: ref.watch(gemmaServiceProvider),
-    knowledgeBase: ref.watch(knowledgeBaseProvider),
+    retriever: ref.watch(retrieverProvider),
     cloudClassifier: ref.watch(cloudClassifierProvider),
     exaSearch: ref.watch(exaSearchProvider),
     connectivity: ref.watch(connectivityServiceProvider),

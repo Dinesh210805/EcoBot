@@ -14,7 +14,7 @@ takes text or a photo. Classification runs on the phone; cloud providers are opt
   - `lib/core/ai/`: classifier cascade (`classification_service.dart` drives it): pack
     `Lookup` (`lib/core/data/lookup.dart`) → on-device Gemma 4 (`gemma_service.dart`, LiteRT-LM) → cloud provider (opt-in) →
     Exa search (opt-in). `safety_guard.dart` and `prompt_contract.dart` are **generated**.
-  - `lib/core/rag/`: on-device RAG (EmbeddingGemma + sqlite-vec) over `assets/data/*.json`.
+  - `lib/core/rag/`: on-device retrieval; BM25 over the pack documents (`retriever.dart`), EmbeddingGemma vectors when installed.
   - `lib/features/`: screens (eco_ai, map, history, settings, onboarding, evaluation).
 - `scripts/finetune/`: the single source of truth for the prompt, schema and safety lexicon.
   It generates both the Dart files above and the training data.
@@ -28,7 +28,7 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 493 tests
+cd ecobot_app && flutter test                        # 498 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
 python -m pytest scripts/test_build_pack.py -q       # data pack merge + validation
