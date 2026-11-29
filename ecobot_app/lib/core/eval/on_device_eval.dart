@@ -259,7 +259,7 @@ class OnDeviceEvaluator {
   Stream<EvalOutcome> run(List<GoldenCase> cases) async* {
     for (final golden in cases) {
       final stopwatch = Stopwatch()..start();
-      final notes = useRag ? retriever.retrieve(golden.item) : <String>[];
+      final notes = useRag ? await retriever.retrieve(golden.item) : <String>[];
       final answer = await gemma.classify(golden.item, context: notes);
       stopwatch.stop();
 

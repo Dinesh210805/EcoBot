@@ -25,6 +25,7 @@ class GemmaService {
   Future<void>? _initialising;
   bool _modelReady = false;
   bool _embedderReady = false;
+  EmbeddingModel? _embedder;
   String? _modelId;
   final HfTokenStore _tokenStore;
   String? _lastError;
@@ -105,6 +106,23 @@ class GemmaService {
       _embedderReady = false;
       return false;
     }
+  }
+
+  /// Embeds [texts] with the installed EmbeddingGemma model: one vector per
+  /// text, in order. [asQuery] picks the query or passage task prefix.
+  ///
+  /// - Fails: throws (an [Exception] from the plugin) when no embedder is
+  ///   installed. [Retriever.addVectors] and [Retriever.retrieve] catch it.
+  /// - Reads: the active embedding model, cached after the first call.
+  Future<List<List<double>>> embedTexts(
+    List<String> texts, {
+    required bool asQuery,
+  }) async {
+    final model = _embedder ??= await FlutterGemma.getActiveEmbedder();
+    return model.generateEmbeddings(
+      texts,
+      taskType: asQuery ? TaskType.retrievalQuery : TaskType.retrievalDocument,
+    );
   }
 
   /// Loads a `.litertlm` already present on disk.

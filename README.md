@@ -60,7 +60,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 3 — Retrieval**
 - [x] ~~P3.1 BM25 `Retriever` matching Python (F13)~~ — done 2026-11-29 20:05
-- [ ] P3.2 EmbeddingGemma 2 + RRF hybrid (F13)
+- [x] ~~P3.2 Vectors + RRF hybrid, BM25 fallback (F13)~~ — done 2026-11-29 20:17 (real embedder pending the phone, see the spec)
 - [ ] P3.3 Retrieval ablation numbers in HLD D3
 
 **Phase 4 — Pipeline**

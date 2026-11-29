@@ -164,6 +164,7 @@ passages instead of none, and with an embedder it returns the hybrid set.
     - `cosineRanking([1, 0], [[1, 0], [0, 1], [0.6, 0.8]], 3)` → `[0, 2, 1]` (cosines 1.0, 0.6, 0.0).
   - `flutter analyze` reports nothing new in the touched files.
   - The real EmbeddingGemma path is **not** verified here. It is pending a token and the phone.
+  - **Result (2026-11-29 20:17):** `retriever_test.dart` 40 of 40 pass (BM25 parity, no-embedder fallback, fake-embedder hybrid, failed query/passage embedding, short result not published, batches of 16, pure RRF and cosine); full `flutter test` 511 passing; `flutter analyze` clean on touched files. Real EmbeddingGemma: not run, pending a token or the E5 model.
 
 ### P3.3 Diagnostics: retrieval off, BM25, hybrid (F13, F12)
 

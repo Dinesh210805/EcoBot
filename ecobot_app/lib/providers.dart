@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
@@ -67,7 +69,10 @@ Future<bool> bootstrapOnDeviceAi({
     passagesFromPack(await rootBundle.loadString('assets/pack/pack.json')),
   );
   await gemma.initialise();
-  return gemma.installEmbedder();
+  if (!await gemma.installEmbedder()) return false;
+  // Vectors take a while on a phone. The model load must not wait for them.
+  unawaited(retriever.addVectors(gemma.embedTexts));
+  return true;
 }
 
 final cloudClassifierProvider = Provider<CloudClassifier>((ref) {
