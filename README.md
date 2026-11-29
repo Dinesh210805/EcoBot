@@ -51,7 +51,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P1.2 `build_pack.py` data pack builder (F9)~~ — done 2026-11-29 10:55
 - [x] ~~P1.3 Migration v2 → v3 (E3)~~ — done 2026-11-29 11:31
 - [x] ~~P1.4 `PackLoader` re-seeds on version change (F9)~~ — done 2026-11-29 11:31
-- [ ] P1.5 `Lookup` tier replaces the bundled classifier (F1)
+- [x] ~~P1.5 `Lookup` tier replaces the bundled classifier (F1)~~ — done 2026-11-29 12:02
 
 **Phase 2 — Models**
 - [ ] P2.1 Model allowlist + `ModelManager` (F10)

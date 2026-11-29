@@ -1,20 +1,17 @@
 import 'dart:io';
-import 'package:ecobot_app/core/ai/classifier.dart';
 import 'package:ecobot_app/core/ai/providers/cloud_provider.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 
 enum CloudProviderType { groq, openai, gemini, openrouter, together, custom }
 
-class CloudClassifier implements Classifier {
+class CloudClassifier {
   CloudProvider? _provider;
   CloudProviderType _providerType = CloudProviderType.groq;
 
   CloudClassifier();
 
-  @override
   bool get isAvailable => _provider?.isAvailable ?? false;
 
-  @override
   String get sourceName => _provider?.name ?? 'none';
 
   CloudProviderType get providerType => _providerType;
@@ -27,7 +24,6 @@ class CloudClassifier implements Classifier {
     _providerType = type;
   }
 
-  @override
   Future<WasteClassification?> classify(String itemName) async {
     if (_provider == null) return null;
     return _provider!.classify(itemName);

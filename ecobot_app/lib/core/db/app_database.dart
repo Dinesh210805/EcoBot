@@ -165,25 +165,4 @@ class AppDatabase {
     );
     return withDistance.take(limit).toList();
   }
-
-  /// Exact, case-insensitive match on an item name, then on an alias.
-  ///
-  /// Kept only until the `Lookup` tier replaces `_searchLocalDb`.
-  static Future<List<Map<String, dynamic>>> searchWasteItems(
-    String query,
-  ) async {
-    final db = await database;
-    final key = query.trim();
-    final byName = await db.query(
-      'items',
-      where: 'name = ?',
-      whereArgs: [key],
-    );
-    if (byName.isNotEmpty) return byName;
-    return db.rawQuery(
-      'SELECT items.* FROM aliases JOIN items ON items.id = aliases.item_id '
-      'WHERE aliases.alias = ?',
-      [key],
-    );
-  }
 }

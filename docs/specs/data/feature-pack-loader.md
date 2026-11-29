@@ -185,7 +185,7 @@ validation is bypassed.
   `pack_version` are unchanged.
 
 ### Step 3. `Lookup` tier replaces the bundled classifier (P1.5)
-- [ ] done
+- [x] done
 
 **What changes:**
 - `ecobot_app/lib/core/data/lookup.dart` (new): `LookupIndex` (immutable, in memory) with

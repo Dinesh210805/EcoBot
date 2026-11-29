@@ -1,13 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:ecobot_app/core/ai/bundled_classifier.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
-import 'package:ecobot_app/core/db/app_database.dart';
+import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/knowledge_base.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
@@ -15,26 +13,20 @@ import 'package:ecobot_app/models/waste_classification.dart';
 
 /// Routes an item through the classification cascade, cheapest first.
 ///
-/// Ordering rationale — every step before the model is there because it is
-/// faster and more deterministic than the model, not because it is better:
+///   1. **Pack lookup**: an exact name or alias answers at high confidence.
+///      A keyword hit is only a substring guess, so it is held back.
+///   2. **On-device Gemma 4 + RAG**: offline, private, free.
+///   3. **Cloud provider**: only if the user configured one and is online.
+///   4. **Web search**: opt-in, off by default. See [allowWebFallback].
+///   5. **The held-back keyword guess**, at medium confidence.
+///   6. **Ask the user**: `unknown` plus one specific question, never a
+///      default bin.
 ///
-///   1. **SQLite exact lookup** — sub-millisecond, curated, no inference.
-///   2. **Bundled keyword table** — still no inference; ships in the binary so
-///      it works before the user has downloaded anything.
-///   3. **On-device Gemma 4 + RAG** — the real classifier. Offline, private,
-///      free. Retrieved notes come from the bundled knowledge base.
-///   4. **Cloud provider** — only if the user configured one *and* is online.
-///      Strictly optional; the app is fully functional without it.
-///   5. **Web search** — opt-in, off by default. See [allowWebFallback].
-///   6. **Ask the user** — an explicit `unknown` plus one specific question.
-///
-/// Step 6 is the important change. The previous cascade ended every dead end
-/// with `category: 'dry_waste'`, `binColor: 'blue'` — telling a user holding an
-/// unidentified battery or a medicine bottle to put it in household recycling.
-/// An unknown item now looks unknown.
+/// - Contract: every answer leaves through [classify], which applies
+///   `SafetyGuard`.
 class ClassificationService {
   ClassificationService({
-    BundledClassifier? bundledClassifier,
+    required this.lookup,
     required this.gemma,
     required this.knowledgeBase,
     required this.cloudClassifier,
@@ -42,9 +34,10 @@ class ClassificationService {
     required this.connectivity,
     this.allowCloudFallback = true,
     this.allowWebFallback = false,
-  }) : bundledClassifier = bundledClassifier ?? BundledClassifier();
+  });
 
-  final BundledClassifier bundledClassifier;
+  /// The pack index, loaded once (see `lookupIndexProvider`).
+  final Future<LookupIndex> Function() lookup;
   final GemmaService gemma;
   final KnowledgeBase knowledgeBase;
   final CloudClassifier cloudClassifier;
@@ -90,10 +83,8 @@ class ClassificationService {
         guarded.answer,
         itemName: original.itemName,
         source: original.source,
-        // Preserve the identity of the original answer. Rebuilding from the
-        // contract map would mint a fresh timestamp-based id and discard the
-        // waste_items row id that _searchLocalDb put there, breaking any later
-        // join back to the seed data.
+        // Keep the original answer's identity; rebuilding from the contract
+        // map would otherwise mint a new id and timestamp.
         id: original.id,
         timestamp: original.timestamp,
       ),
@@ -107,21 +98,13 @@ class ClassificationService {
       return _ask(query, 'What item would you like to dispose of?', 'empty');
     }
 
-    final fromDb = await _searchLocalDb(query);
-    if (fromDb != null) {
+    final hit = await _timed(() async => (await lookup()).find(query));
+    final lookupHit = hit.value;
+    if (lookupHit != null && lookupHit.match != LookupMatch.keyword) {
       return ClassificationResult(
-        classification: fromDb,
-        method: 'local_db',
-        responseTimeMs: 0,
-      );
-    }
-
-    final bundled = await _timed(() => bundledClassifier.classify(query));
-    if (bundled.value != null && bundled.value!.confidence == 'high') {
-      return ClassificationResult(
-        classification: bundled.value!,
-        method: 'bundled',
-        responseTimeMs: bundled.elapsedMs,
+        classification: lookupHit.toClassification(query),
+        method: 'lookup',
+        responseTimeMs: hit.elapsedMs,
       );
     }
 
@@ -147,13 +130,13 @@ class ClassificationService {
       if (web != null) return web;
     }
 
-    // A medium-confidence bundled guess is better than nothing, but it is
-    // surfaced as a guess rather than promoted to an answer.
-    if (bundled.value != null && bundled.value!.confidence != 'low') {
+    // A keyword guess is better than nothing, but it is surfaced at medium
+    // confidence rather than promoted to an answer.
+    if (lookupHit != null) {
       return ClassificationResult(
-        classification: bundled.value!,
-        method: 'bundled_uncertain',
-        responseTimeMs: bundled.elapsedMs,
+        classification: lookupHit.toClassification(query),
+        method: 'lookup_keyword',
+        responseTimeMs: hit.elapsedMs,
       );
     }
 
@@ -292,38 +275,6 @@ class ClassificationService {
     stopwatch.stop();
     return _Timed(value, stopwatch.elapsedMilliseconds);
   }
-
-  Future<WasteClassification?> _searchLocalDb(String itemName) async {
-    final results = await AppDatabase.searchWasteItems(itemName);
-    if (results.isEmpty) return null;
-
-    final match = results.first;
-    final category = match['category']?.toString() ?? '';
-    final spec = PromptContract.binTable[category];
-    if (spec == null) return null;
-
-    return WasteClassification(
-      id: match['id'].toString(),
-      itemName: match['name']?.toString() ?? itemName,
-      category: category,
-      // Re-derived from the category rather than read from the row, so a stale
-      // or hand-edited seed row cannot put a wrong colour in front of a user.
-      binColor: spec.color,
-      binLabel: spec.label,
-      recyclable: match['recyclable'] == 1,
-      confidence: 'high',
-      reason:
-          match['reason']?.toString() ??
-          '${match['name'] ?? itemName} is in the offline waste database.',
-      preparationSteps: List<String>.from(
-        jsonDecode(match['steps_json'] as String) as List,
-      ),
-      safetyNotes: match['safety_notes']?.toString(),
-      specialFacilityRequired: match['special_facility'] == 1,
-      source: ClassificationSource.local,
-      timestamp: DateTime.now(),
-    );
-  }
 }
 
 class _Timed<T> {
@@ -374,8 +325,8 @@ class ClassificationResult {
 
   final WasteClassification classification;
 
-  /// Which stage answered: `local_db`, `bundled`, `on_device`, `on_device_rag`,
-  /// `cloud`, `web_reference`, `needs_clarification`, …
+  /// Which stage answered: `lookup`, `lookup_keyword`, `on_device`,
+  /// `on_device_rag`, `cloud`, `web_reference`, `needs_clarification`, …
   final String method;
   final int responseTimeMs;
   final String? exaUrl;
@@ -385,10 +336,13 @@ class ClassificationResult {
   final List<String> retrievedNotes;
 
   /// True when this ran without touching the network at all.
-  bool get isFullyOffline =>
-      method == 'local_db' ||
-      method == 'bundled' ||
-      method == 'bundled_uncertain' ||
-      method == 'on_device' ||
-      method == 'on_device_rag';
+  bool get isFullyOffline => offlineMethods.contains(method);
+
+  /// The [method] values whose answer never touched the network.
+  static const Set<String> offlineMethods = {
+    'lookup',
+    'lookup_keyword',
+    'on_device',
+    'on_device_rag',
+  };
 }

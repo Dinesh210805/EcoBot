@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart' as share_plus;
+import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
 import 'package:ecobot_app/core/eco/eco_impact.dart';
@@ -214,9 +215,7 @@ class _EcoAIScreenState extends ConsumerState<EcoAIScreen> {
 
     if (classResult.classification.confidence != 'low') {
       final c = classResult.classification;
-      final isOnDevice =
-          classResult.method == 'local_db' ||
-          classResult.method == 'local_model';
+      final isOnDevice = classResult.isFullyOffline;
       final co2 = co2Saved(isOnDevice);
 
 
@@ -272,8 +271,7 @@ class _EcoAIScreenState extends ConsumerState<EcoAIScreen> {
 
     if (result.classification.confidence != 'low') {
       final c = result.classification;
-      final isOnDevice =
-          result.method == 'local_db' || result.method == 'local_model';
+      final isOnDevice = result.isFullyOffline;
       final co2 = co2Saved(isOnDevice);
 
 
@@ -476,7 +474,9 @@ class _EcoAIScreenState extends ConsumerState<EcoAIScreen> {
     final binColor = Color(int.parse(c.binColorHex.replaceFirst('#', '0xFF')));
     final sv = scrapValue(c.category);
     final sell = sellUrl(c.category);
-    final isOnDevice = msg.method == 'local_db' || msg.method == 'local_model';
+    final isOnDevice = ClassificationResult.offlineMethods.contains(
+      msg.method,
+    );
 
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 4),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ecobot_app/core/ai/bundled_classifier.dart';
+import 'package:ecobot_app/core/data/lookup.dart';
+import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/model_source.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
@@ -35,8 +36,9 @@ final edgeModelServiceProvider = ChangeNotifierProvider<EdgeModelService>((
   return EdgeModelService();
 });
 
-final bundledClassifierProvider = Provider<BundledClassifier>((ref) {
-  return BundledClassifier();
+/// The data pack index, loaded once after `main` has seeded the database.
+final lookupIndexProvider = FutureProvider<LookupIndex>((ref) async {
+  return LookupIndex.load(await AppDatabase.database);
 });
 
 /// Owns the on-device Gemma 4 runtime for the whole app.
@@ -102,7 +104,7 @@ final exaSearchProvider = Provider<ExaSearch>((ref) {
 
 final classificationServiceProvider = Provider<ClassificationService>((ref) {
   return ClassificationService(
-    bundledClassifier: ref.watch(bundledClassifierProvider),
+    lookup: () => ref.read(lookupIndexProvider.future),
     gemma: ref.watch(gemmaServiceProvider),
     knowledgeBase: ref.watch(knowledgeBaseProvider),
     cloudClassifier: ref.watch(cloudClassifierProvider),
