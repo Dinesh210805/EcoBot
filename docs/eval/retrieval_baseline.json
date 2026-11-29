@@ -1,0 +1,28 @@
+{
+  "method": "BM25 lexical baseline",
+  "documents": 226,
+  "queries": 597,
+  "canonical_queries": 141,
+  "alias_queries": 456,
+  "recall": {
+    "@1": 0.8844,
+    "@3": 0.9832,
+    "@5": 0.9916
+  },
+  "recall_alias_only": {
+    "@1": 0.8772,
+    "@3": 0.9825,
+    "@5": 0.9912
+  },
+  "mrr": 0.9327,
+  "top3_misses": 10,
+  "leak_free_alias_ablation": {
+    "note": "alias text removed from indexed documents; alias queries only",
+    "recall": {
+      "@1": 0.375,
+      "@3": 0.5395,
+      "@5": 0.614
+    },
+    "mrr": 0.4793
+  }
+}

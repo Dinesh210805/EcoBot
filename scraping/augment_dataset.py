@@ -1,6 +1,7 @@
 """
-Generate Alpaca-format fine-tuning dataset from disposal_guides.json + india_specific.json.
+Generate messages-format fine-tuning dataset from disposal_guides.json + india_specific.json.
 Uses LLaMA 3 8B to generate 4 phrasing variations per item, then splits 90/10 train/test.
+Output is OpenAI/Gemma-compatible messages format with JSON-string assistant content.
 
 Run: python scraping/augment_dataset.py
 Output: data/finetuning/train.jsonl + data/finetuning/test.jsonl
@@ -16,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from groq import Groq
 from backend.config import get_settings
-from backend.prompts import CLASSIFIER_SYSTEM
 from scraping.tracker import mark_done, mark_failed, completed_keys
 
 DISPOSAL_GUIDES = Path(__file__).resolve().parents[1] / "data" / "processed" / "disposal_guides.json"
@@ -26,37 +26,63 @@ TEST_FILE = Path(__file__).resolve().parents[1] / "data" / "finetuning" / "test.
 PARTIAL_FILE = Path(__file__).resolve().parents[1] / "data" / "finetuning" / "augment_partial.jsonl"
 
 VARIATIONS_PER_ITEM = 4
-VARIATION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+VARIATION_MODEL = "openai/gpt-oss-120b"
 SLEEP_BETWEEN_CALLS = 1.0
 RANDOM_SEED = 42
 TEST_SPLIT = 0.10
 STAGE = "augment_dataset"
 
-VARIATION_PROMPT = """Generate {n} different ways a person might ask or describe this waste item: "{item}"
+SYSTEM_PROMPT = (
+    "You are EcoBot, an expert waste classification assistant for Indian cities. "
+    "Classify the waste item and respond ONLY with valid JSON. "
+    "Never add any text before or after the JSON."
+)
 
-Mix formal and casual language. Include:
-- Casual phrasing ("my old phone", "broken charger")
-- Indian English ("paani ki bottle", "kadak carton")
-- Common misspellings ("baterry", "plastik bag")
-- Partial descriptions ("the foil thing from medicine pack")
-- Context clues ("leftover paint from renovation")
+VARIATION_PROMPT = """Generate {n} different ways a person in India might ask to classify this waste item: "{item}"
+
+Mix these phrasing styles (all are welcome, pick a natural mix):
+- Indian English: "paani ki bottle", "kadak carton", "purana phone"
+- Hinglish casual: "ye dabba kahan dalu?", "is phenkna hai kya?"
+- English casual: "my old charger", "broken tiffin box"
+- Descriptive: "the foil strip from medicine tablets", "leftover paint from house renovation"
+- Misspellings: "baterry", "plastik bag"
+- Festival/cultural: "Diwali diya", "Holi gulal packets", "pooja flowers"
+- Local terms: "kabadi wale ko dena hai?", "raddi mein dalu?"
 
 Return ONLY a JSON array of strings, no extra text."""
 
 
-def build_alpaca_entry(input_text: str, output: dict) -> dict:
+def build_messages_entry(input_text: str, output_dict: dict) -> dict:
+    """Build a single messages-format training example."""
     return {
-        "instruction": CLASSIFIER_SYSTEM,
-        "input": f"Classify this waste item: {input_text}",
-        "output": output,  # dict, not a JSON string
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"Classify this waste item: {input_text}"},
+            {"role": "assistant", "content": json.dumps(output_dict, ensure_ascii=False)},
+        ]
     }
 
 
 def guide_to_output(guide: dict) -> dict:
+    """Convert a guide entry to the strict output schema."""
+    category = guide.get("category", "")
+    bin_color = guide.get("bin_color", "")
+
+    bin_label_map = {
+        "wet_waste": "Wet Waste",
+        "dry_waste": "Dry Recyclable",
+        "hazardous": "Hazardous Waste",
+        "e_waste": "E-Waste",
+        "sanitary": "Sanitary Waste",
+        "construction": "Construction & Demolition Waste",
+        "non_recyclable": "Non-Recyclable",
+    }
+    bin_label = bin_label_map.get(category, "Non-Recyclable")
+
     return {
-        "category": guide.get("category", ""),
-        "bin_color": guide.get("bin_color", ""),
-        "bin_label": guide.get("bin_label", ""),
+        "category": category,
+        "bin_color": bin_color,
+        "bin_label": bin_label,
         "recyclable": guide.get("recyclable", False),
         "confidence": "high",
         "reason": guide.get("reason", ""),
@@ -120,7 +146,7 @@ def load_guides() -> list[dict]:
                 guides.extend(data)
                 print(f"  Loaded {len(data)} entries from {path.name}")
         else:
-            print(f"  WARNING: {path.name} not found — skipping")
+            print(f"  WARNING: {path.name} not found -- skipping")
     return guides
 
 
@@ -162,14 +188,14 @@ def main() -> None:
             print(f"[{i}/{len(pending)}] {item_name}... ", end="", flush=True)
             output = guide_to_output(guide)
 
-            item_entries: list[dict] = [build_alpaca_entry(item_name, output)]
+            item_entries: list[dict] = [build_messages_entry(item_name, output)]
             for alias in guide.get("aliases", []):
                 if alias:
-                    item_entries.append(build_alpaca_entry(alias, output))
+                    item_entries.append(build_messages_entry(alias, output))
 
             variations, key_index = generate_variations(clients, item_name, key_index)
             for v in variations:
-                item_entries.append(build_alpaca_entry(v, output))
+                item_entries.append(build_messages_entry(v, output))
 
             for e in item_entries:
                 partial_f.write(json.dumps(e, ensure_ascii=False) + "\n")

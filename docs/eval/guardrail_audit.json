@@ -1,0 +1,45 @@
+{
+  "corpus_rows": 2060,
+  "recall": {
+    "e_waste": {
+      "caught": 162,
+      "gold_n": 301,
+      "recall": 0.5382
+    },
+    "hazardous": {
+      "caught": 231,
+      "gold_n": 394,
+      "recall": 0.5863
+    },
+    "sanitary": {
+      "caught": 36,
+      "gold_n": 82,
+      "recall": 0.439
+    }
+  },
+  "overall_recall": 0.5521,
+  "costly_false_positives": 4,
+  "costly_false_positive_rate": 0.0019,
+  "false_positive_examples": [
+    [
+      "my old metal charger, kisko dena hai?",
+      "dry_waste",
+      "e_waste"
+    ],
+    [
+      "my old metal charger, kisko dena hai?",
+      "dry_waste",
+      "e_waste"
+    ],
+    [
+      "the foil strip from medicine tablets, is it metal waste?",
+      "dry_waste",
+      "hazardous"
+    ],
+    [
+      "the foil strip from medicine tablets, is it metal waste?",
+      "dry_waste",
+      "hazardous"
+    ]
+  ]
+}

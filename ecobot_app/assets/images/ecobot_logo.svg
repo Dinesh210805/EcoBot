@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#064e3b" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Background circle -->
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+
+  <!-- Outer ring (recycle arrows) -->
+  <g transform="translate(512, 512)" fill="none" stroke="#a7f3d0" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.35">
+    <!-- Arrow 1 -->
+    <path d="M 0,-340 L 0,-290 M 0,-340 L -43,-303 M 0,-340 L 43,-303"/>
+    <!-- Arrow 2 -->
+    <path d="M 294,-170 L 251,-145 M 294,-170 L 294,-116 M 294,-170 L 338,-145" transform="rotate(120, 0, 0)"/>
+    <!-- Arrow 3 -->
+    <path d="M -294,-170 L -251,-145 M -294,-170 L -294,-116 M -294,-170 L -338,-145" transform="rotate(-120, 0, 0)"/>
+  </g>
+
+  <!-- Three recycle arrows -->
+  <g transform="translate(512, 512)" fill="none" stroke="#a7f3d0" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" opacity="0.25">
+    <path d="M 0,-360 L 0,-300 M 0,-360 L -50,-315 M 0,-360 L 50,-315"/>
+    <path d="M 312,-180 L 260,-150 M 312,-180 L 312,-120 M 312,-180 L 364,-150" transform="rotate(120, 0, 0)"/>
+    <path d="M -312,-180 L -260,-150 M -312,-180 L -312,-120 M -312,-180 L -364,-150" transform="rotate(-120, 0, 0)"/>
+  </g>
+
+  <!-- Leaf shape -->
+  <g filter="url(#shadow)">
+    <path d="
+      M 512,680
+      C 420,620 340,520 340,400
+      C 340,280 420,180 512,140
+      C 604,180 684,280 684,400
+      C 684,520 604,620 512,680
+      Z
+    " fill="url(#leaf)" opacity="0.95"/>
+
+    <!-- Leaf vein -->
+    <path d="
+      M 512,680
+      C 500,580 490,480 512,140
+    " fill="none" stroke="#047857" stroke-width="8" stroke-linecap="round" opacity="0.3"/>
+  </g>
+
+  <!-- Robot face overlay -->
+  <g transform="translate(512, 380)">
+    <!-- Eyes -->
+    <rect x="-60" y="-20" width="40" height="40" rx="10" fill="#064e3b" opacity="0.85"/>
+    <rect x="20" y="-20" width="40" height="40" rx="10" fill="#064e3b" opacity="0.85"/>
+    <!-- Eye glow -->
+    <rect x="-54" y="-14" width="28" height="28" rx="7" fill="#6ee7b7" opacity="0.9"/>
+    <rect x="26" y="-14" width="28" height="28" rx="7" fill="#6ee7b7" opacity="0.9"/>
+    <!-- Smile -->
+    <path d="M -30,30 Q 0,55 30,30" fill="none" stroke="#064e3b" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+  <!-- AI pulse dot -->
+  <circle cx="750" cy="280" r="18" fill="#6ee7b7" opacity="0.8">
+    <animate attributeName="opacity" values="0.8;0.3;0.8" dur="2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Small decorative dots -->
+  <circle cx="200" cy="200" r="8" fill="#a7f3d0" opacity="0.4"/>
+  <circle cx="180" cy="760" r="6" fill="#a7f3d0" opacity="0.35"/>
+  <circle cx="820" cy="750" r="7" fill="#a7f3d0" opacity="0.3"/>
+</svg>

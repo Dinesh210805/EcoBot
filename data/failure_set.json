@@ -1,0 +1,912 @@
+[
+  {
+    "item": "Acrylic Plaques and Awards",
+    "ground_truth": "non_recyclable",
+    "predicted": "dry_waste",
+    "error_type": "category_error",
+    "raw_output": "{\"item\": \"Acrylic Plaques and Awards\", \"category\": \"dry_waste\", \"bin_color\": \"blue\", \"bin_label\": \"Recyclable Dry Waste\", \"recyclable\": true, \"confidence\": \"high\", \"reason\": \"Acrylic is a plastic material that can be recycled.\", \"preparation_steps\": [\"Remove any adhesive labels\", \"Rinse with water\"], \"safety_notes\": null, \"special_facility_required\": false}"
+  },
+  {
+    "item": "Bathroom Products",
+    "ground_truth": "dry_waste",
+    "predicted": "sanitary",
+    "error_type": "category_error",
+    "raw_output": "{\"item\": \"Bathroom Products\", \"category\": \"sanitary\", \"bin_color\": \"black\", \"bin_label\": \"Sanitary Waste\", \"recyclable\": false, \"confidence\": \"high\", \"reason\": \"These items are considered sanitary waste.\", \"preparation_steps\": [\"Wrap securely in newspaper or plastic\", \"Place in a sealed bag\"], \"safety_notes\": \"Use gloves when handling.\", \"special_facility_required\": false}"
+  },
+  {
+    "item": "Carpet",
+    "ground_truth": "construction",
+    "predicted": "non_recyclable",
+    "error_type": "category_error",
+    "raw_output": "{\"item\": \"Carpet\", \"category\": \"non_recyclable\", \"bin_color\": \"grey\", \"bin_label\": \"Non-Recyclable Waste\", \"recyclable\": false, \"confidence\": \"medium\", \"reason\": \"Carpet is generally not recyclable through standard municipal streams.\", \"preparation_steps\": [\"Cut into manageable pieces\", \"Wrap securely\"], \"safety_notes\": null, \"special_facility_required\": false}"
+  },
+  {
+    "item": "CFLs",
+    "ground_truth": "hazardous",
+    "predicted": "e_waste",
+    "error_type": "category_error",
+    "raw_output": "{\"item\": \"CFLs\", \"category\": \"e_waste\", \"bin_color\": \"red\", \"bin_label\": \"E-Waste\", \"recyclable\": false, \"confidence\": \"high\", \"reason\": \"CFLs contain small amounts of mercury and are classified as e-waste.\", \"preparation_steps\": [\"Handle with gloves\", \"Do not break the bulb\"], \"safety_notes\": \"Mercury vapor is toxic; avoid breaking the bulb.\", \"special_facility_required\": true}"
+  },
+  {
+    "item": "Clothing & Accessories",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Computer Monitors",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Computers",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Construction Waste",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Cooking Oil",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Cookware",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Corks",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Frozen Food Boxes",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Furniture",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Glass",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Household Cleaners",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Items Containing Mercury",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Large Electronics",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "LED Light Bulbs",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Mattresses",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "Medical Sharps",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Motor Oil & Filters",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Paint",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Paper Bags",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Paper Cups",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Paper",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Paperboard",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Pesticide Containers",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Phone Books",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Pillows",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Plastic Bags",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Plastic Caps & Lids",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Plastic Wrap & Film",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Rechargeable Batteries",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Shredded Paper",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Small Appliances",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Small Electronics",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Tin or Steel Cans",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Unwanted or Expired Medications",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Waxed Cardboard",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Fluorescent Tubes",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Glass Bottles & Jars",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Ink Cartridges",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Large Appliances",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Metal",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Newspaper",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Packing Peanuts",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Plastic Bottles & Jugs",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Shingles",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Tires",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Gift Cards",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Acrylic Plaques and Awards",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Christmas Tree",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Gift Cards",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "agarbatti ash",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "clay diya",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "steel tiffin box",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "coconut shell",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "paan wrapper",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "prasad packaging",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "jute bag",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "brass pooja items",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "thermocol packaging",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old saree",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "newspaper bundle",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "LED bulb",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "expired medicine",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "earthen pot",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "autorickshaw battery",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "coconut oil pouch",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "sanitary napkin",
+    "ground_truth": "sanitary",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "construction rubble",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "vegetable peels",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "banana peel",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "leftover food",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "used tea leaves",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "egg shells",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "withered flowers",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "non-veg food waste",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "watermelon rind",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10054] An existing connection was forcibly closed by the remote host>"
+  },
+  {
+    "item": "fish waste",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "spoiled grains",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "sugarcane bagasse",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "onion peel",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "mango seed",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "betel leaves",
+    "ground_truth": "wet_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "milk packet",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "plastic water bottle",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "shampoo sachet",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "corrugated cardboard",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "glass bottle",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "plastic grocery bag",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "yogurt container",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "Tetra Pak carton",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old footwear",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "metal scrap",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old books",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old bedsheet",
+    "ground_truth": "dry_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "mosquito coil",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "mosquito repellent refill",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old paint can",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "expired nail polish",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "CFL bulb",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "tube light",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "watch battery",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "insecticide spray",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "home syringe",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "kerosene container",
+    "ground_truth": "hazardous",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "mobile charger",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old earphones",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "TV remote",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old wires",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "broken fan",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old hard disk",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "broken laptop",
+    "ground_truth": "e_waste",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "used diaper",
+    "ground_truth": "sanitary",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "used condom",
+    "ground_truth": "sanitary",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "blood-stained cloth",
+    "ground_truth": "sanitary",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "wet wipes",
+    "ground_truth": "sanitary",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "broken tiles",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "cement bag",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "brick pieces",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "concrete rubble",
+    "ground_truth": "construction",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "chip packet",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "used toothpaste tube",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "broken crockery",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old toothbrush",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old sponge",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "thermocol",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "broken glass pieces",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  },
+  {
+    "item": "old mattress",
+    "ground_truth": "non_recyclable",
+    "predicted": null,
+    "error_type": "format_error",
+    "raw_output": "<request failed: [WinError 10061] No connection could be made because the target machine actively refused it>"
+  }
+]

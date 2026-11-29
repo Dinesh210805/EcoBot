@@ -1,0 +1,235 @@
+// GENERATED FILE — DO NOT EDIT BY HAND.
+//
+// Emitted by scripts/finetune/emit_dart_contract.py from scripts/finetune/schema.py,
+// which is also what builds the fine-tuning corpus. Editing this file by hand
+// silently desynchronises the app's prompt from the prompt the on-device model
+// was trained on, which degrades a 4B model badly and without any error.
+//
+// To change the prompt:
+//   1. edit scripts/finetune/schema.py
+//   2. python scripts/finetune/emit_dart_contract.py
+//   3. python scripts/finetune/build_dataset.py   (a prompt change invalidates the corpus)
+//   4. retrain
+
+import 'dart:convert';
+
+class BinSpec {
+  final String color;
+  final String label;
+  const BinSpec(this.color, this.label);
+}
+
+class PromptContract {
+  /// Byte-identical to the system turn every training row was built with.
+  static const String systemPrompt =
+      'You are EcoBot, an on-device waste classification assistant for India.\n\n'
+      'You classify a waste item into exactly one category and reply with ONE JSON object and nothing else. No prose, no markdown fences, no text before or after.\n'
+      '\nCategories and their bins (Indian municipal colour code):\n'
+      '- wet_waste -> green, "Wet Waste": food scraps, garden waste, biodegradables\n'
+      '- dry_waste -> blue, "Dry Recyclable": clean paper, card, glass, metal, rigid plastic\n'
+      '- hazardous -> red, "Hazardous Waste": chemicals, paint, batteries, medicines, sharps\n'
+      '- e_waste -> red, "E-Waste": anything with a circuit, plug, or rechargeable cell\n'
+      '- sanitary -> black, "Sanitary Waste": nappies, sanitary pads, used masks, bandages\n'
+      '- construction -> grey, "C&D Waste": rubble, tiles, cement, sanitaryware, carpet\n'
+      '- non_recyclable -> grey, "Non-Recyclable Reject": multi-layer packets, soiled or mixed material\n'
+      '- unknown -> unknown, "Needs Clarification": you genuinely cannot tell\n\n'
+      'Output schema (all keys required, in this order):\n'
+      '{"category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null}\n'
+      '\nRules:\n'
+      '1. bin_color and bin_label MUST match the category exactly per the table above.\n'
+      '2. Contamination beats material. A clean paper cup is dry_waste; one with chai in it is non_recyclable.\n'
+      '3. Anything with a battery or circuit is e_waste, never dry_waste, even if the shell is plastic.\n'
+      '4. If the item name could plausibly be two different categories, do NOT guess with high confidence. Set confidence to "low", set category to your best guess or "unknown", and put a single specific question in clarification_question.\n'
+      '5. clarification_question is null whenever confidence is "high".\n'
+      '6. reason is one sentence. preparation_steps are short imperatives. safety_notes is null unless there is a real hazard.\n'
+      '7. If the input is not a waste item at all, use category "unknown" and ask what they want to dispose of.\n'
+      '8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.';
+
+  /// Canonical category -> (bin colour, bin label). The model is trained to
+  /// derive these from the category, and [repair] re-derives them defensively
+  /// so a hallucinated colour can never reach the UI.
+  static const Map<String, BinSpec> binTable = {
+    'wet_waste': BinSpec('green', 'Wet Waste'),
+    'dry_waste': BinSpec('blue', 'Dry Recyclable'),
+    'hazardous': BinSpec('red', 'Hazardous Waste'),
+    'e_waste': BinSpec('red', 'E-Waste'),
+    'sanitary': BinSpec('black', 'Sanitary Waste'),
+    'construction': BinSpec('grey', 'C&D Waste'),
+    'non_recyclable': BinSpec('grey', 'Non-Recyclable Reject'),
+    'unknown': BinSpec('unknown', 'Needs Clarification'),
+  };
+
+  static const List<String> confidences = ['high', 'medium', 'low'];
+
+  static const String unknownCategory = 'unknown';
+
+  /// Builds the user turn. Must match `schema.build_user_turn` exactly.
+  ///
+  /// [context] carries on-device RAG hits. The corpus contains rows both with
+  /// and without a context block, and rows where the notes are deliberately
+  /// irrelevant, so passing retrieved notes here is in-distribution and the
+  /// model has been trained to ignore poor retrieval rather than parrot it.
+  static String buildUserTurn(String item, {List<String>? context}) {
+    final trimmed = item.trim();
+    if (context == null || context.isEmpty) {
+      return 'Item: $trimmed';
+    }
+    final notes = <String>[];
+    for (var i = 0; i < context.length; i++) {
+      notes.add('${i + 1}. ${context[i].trim()}');
+    }
+    final joined = notes.join('\n');
+    return 'Reference notes:\n$joined\n\nItem: $trimmed';
+  }
+
+  /// The turn markers the Gemma 4 template renders, for reference and tests
+  /// only. **Never concatenate these into a prompt.**
+  ///
+  /// Cell 5 of `fine_tuning/ecobot_gemma4_unsloth.ipynb` probes the live
+  /// tokenizer template and prints exactly these. They are recorded here so a
+  /// base-model or template change shows up as a failing test rather than as
+  /// quietly worse answers on the phone.
+  static const String turnHead = '<|turn>system\n';
+  static const String turnMid = '<turn|>\n<|turn>user\n';
+  static const String turnTail = '<turn|>\n<|turn>model\n';
+
+  /// What a correctly-prompted turn looks like once the runtime has templated
+  /// it. Used by tests to document the target; the app never builds this
+  /// string itself.
+  static String renderedPrompt(String item, {List<String>? context}) =>
+      '$turnHead$systemPrompt$turnMid'
+      '${buildUserTurn(item, context: context)}$turnTail';
+
+  /// Gemma 4 has a real `system` role — it does NOT fold system content into
+  /// the first user turn the way Gemma 3 did. The corpus is built with two
+  /// separate messages, so the app must deliver them as two separate things.
+  ///
+  /// On Android/Desktop the LiteRT-LM SDK owns the chat template: it renders
+  /// the turn markers itself from the session's system message plus the query
+  /// chunk. So the app passes [systemPrompt] to `createChat(systemInstruction:)`
+  /// and [buildUserTurn] as the message text — and must NOT hand-build turn
+  /// markers, which the SDK would then wrap a second time.
+  ///
+  /// Verified against flutter_gemma 1.5.2 `_chatFormatModeFor`: for
+  /// `ModelFileType.litertlm` off iOS the mode is `raw`, i.e. message text is
+  /// passed through untouched and the SDK templates it.
+  ///
+  /// iOS is the exception — flutter_gemma formats `.litertlm` manually there
+  /// with Gemma 3 `<start_of_turn>` markers, which this model was not trained
+  /// on. Re-check before shipping an iOS build.
+
+  /// Extracts the first JSON object from raw model output.
+  ///
+  /// Mirrors `schema.extract_json`. Tolerates markdown fences and leading
+  /// prose because a quantised model occasionally emits them even when trained
+  /// not to — being strict here would turn a recoverable answer into a failure.
+  static Map<String, dynamic>? extractJson(String raw) {
+    var cleaned = raw.trim();
+    if (cleaned.startsWith('```json')) {
+      cleaned = cleaned.substring(7);
+    } else if (cleaned.startsWith('```')) {
+      cleaned = cleaned.substring(3);
+    }
+    if (cleaned.endsWith('```')) {
+      cleaned = cleaned.substring(0, cleaned.length - 3);
+    }
+
+    final start = cleaned.indexOf('{');
+    final end = cleaned.lastIndexOf('}');
+    if (start < 0 || end <= start) return null;
+
+    try {
+      final decoded = jsonDecode(cleaned.substring(start, end + 1));
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Returns the contract violations in [answer]. Empty means valid.
+  static List<String> validate(Map<String, dynamic> answer) {
+    final errors = <String>[];
+    final category = answer['category'];
+    final spec = binTable[category];
+    if (spec == null) return ['category_not_in_enum'];
+
+    if (answer['bin_color'] != spec.color) errors.add('bin_color_mismatch');
+    if (answer['bin_label'] != spec.label) errors.add('bin_label_mismatch');
+    if (!confidences.contains(answer['confidence'])) {
+      errors.add('confidence_not_in_enum');
+    }
+    if (answer['recyclable'] is! bool) errors.add('recyclable_not_bool');
+    if (answer['preparation_steps'] is! List) errors.add('steps_not_list');
+    if (answer['confidence'] == 'high' &&
+        (answer['clarification_question']?.toString().isNotEmpty ?? false)) {
+      errors.add('high_confidence_with_question');
+    }
+    if (category == unknownCategory &&
+        !(answer['clarification_question']?.toString().isNotEmpty ?? false)) {
+      errors.add('unknown_without_question');
+    }
+    return errors;
+  }
+
+  /// Forces a model answer onto the contract, or returns null if unsalvageable.
+  ///
+  /// The bin colour and label are always re-derived from the category rather
+  /// than trusted. A model that emits `category: hazardous` with `bin_color:
+  /// blue` would otherwise send a battery to the recycling bin — the schema is
+  /// the last line of defence between a token sampler and a real-world action.
+  static Map<String, dynamic>? repair(Map<String, dynamic> answer) {
+    final category = answer['category']?.toString().trim().toLowerCase();
+    final spec = binTable[category];
+    if (spec == null) return null;
+
+    final confidence = answer['confidence']?.toString().trim().toLowerCase();
+    final steps = answer['preparation_steps'];
+    final question = answer['clarification_question']?.toString().trim();
+    final hasQuestion = question != null && question.isNotEmpty;
+
+    // Rule 5: a confident answer must not also be asking a question. If the
+    // model does both, trust the question — it means it was not actually sure.
+    final resolvedConfidence = confidences.contains(confidence)
+        ? (confidence == 'high' && hasQuestion ? 'medium' : confidence!)
+        : 'medium';
+
+    return <String, dynamic>{
+      'category': category,
+      'bin_color': spec.color,
+      'bin_label': spec.label,
+      'recyclable': answer['recyclable'] is bool
+          ? answer['recyclable']
+          : category == 'dry_waste',
+      'confidence': resolvedConfidence,
+      'reason': answer['reason']?.toString() ?? '',
+      'preparation_steps': steps is List
+          ? steps.map((s) => s.toString()).toList()
+          : <String>[],
+      'safety_notes': answer['safety_notes']?.toString(),
+      'special_facility_required': answer['special_facility_required'] == true,
+      'clarification_question': hasQuestion ? question : null,
+    };
+  }
+
+  /// The honest answer when nothing could classify the item.
+  ///
+  /// Deliberately NOT `dry_waste`/blue. The previous cascade defaulted every
+  /// failure — offline, no provider, parse error — to the blue recycling bin,
+  /// which is how an unidentified battery or medicine bottle ends up in
+  /// household recycling. Unknown must look unknown.
+  static Map<String, dynamic> unknownAnswer(String question) {
+    final spec = binTable[unknownCategory]!;
+    return <String, dynamic>{
+      'category': unknownCategory,
+      'bin_color': spec.color,
+      'bin_label': spec.label,
+      'recyclable': false,
+      'confidence': 'low',
+      'reason': 'Not enough information to route this item safely.',
+      'preparation_steps': const <String>[],
+      'safety_notes': null,
+      'special_facility_required': false,
+      'clarification_question': question,
+    };
+  }
+}

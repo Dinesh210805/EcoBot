@@ -33,7 +33,8 @@ class WasteItem {
       recyclable: map['recyclable'] == true || map['recyclable'] == 1,
       hazardous: map['hazardous'] == true || map['hazardous'] == 1,
       specialFacilityRequired:
-          map['special_facility_required'] == true || map['special_facility_required'] == 1,
+          map['special_facility_required'] == true ||
+          map['special_facility_required'] == 1,
       aliases: map['aliases'] is String
           ? (map['aliases'] as String).split(',')
           : List<String>.from(map['aliases'] ?? []),

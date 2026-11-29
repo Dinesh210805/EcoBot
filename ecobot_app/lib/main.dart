@@ -1,122 +1,247 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ecobot_app/app_shell.dart';
+import 'package:ecobot_app/core/db/app_database.dart';
+import 'package:ecobot_app/features/onboarding/onboarding_screen.dart';
+import 'package:ecobot_app/features/onboarding/setup_screen.dart';
+import 'package:ecobot_app/providers.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppDatabase.seedFromAssets();
+
+  final apiConfig = await ApiConfig.load();
+  final prefs = await SharedPreferences.getInstance();
+  final setupComplete = prefs.getBool('setup_complete') ?? false;
+
+  runApp(
+    ProviderScope(
+      overrides: [apiConfigProvider.overrideWithValue(apiConfig)],
+      child: EcoBotApp(apiConfig: apiConfig, setupComplete: setupComplete),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+class EcoBotApp extends ConsumerStatefulWidget {
+  final ApiConfig apiConfig;
+  final bool setupComplete;
+  const EcoBotApp({
+    super.key,
+    required this.apiConfig,
+    required this.setupComplete,
+  });
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  ConsumerState<EcoBotApp> createState() => _EcoBotAppState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _EcoBotAppState extends ConsumerState<EcoBotApp> {
+  late final bool _firstLaunch;
+  @override
+  void initState() {
+    super.initState();
+    _firstLaunch = !widget.setupComplete;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.apiConfig.applyTo(ref.read(cloudClassifierProvider));
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      // Bring up the on-device stack in the background: LiteRT-LM engine,
+      // EmbeddingGemma, the RAG index, then the generative model if it has
+      // been downloaded. Deliberately not awaited — first-run embedding of the
+      // knowledge base takes a few seconds and the UI must stay interactive.
+      // Every stage degrades independently, so a failure here leaves the app
+      // working on the SQLite and bundled tiers rather than blocking startup.
+      unawaited(
+        bootstrapOnDeviceAi(
+          gemma: ref.read(gemmaServiceProvider),
+          knowledgeBase: ref.read(knowledgeBaseProvider),
+          edgeModel: ref.read(edgeModelServiceProvider),
+        ).then((ready) => debugPrint('[EcoBot] on-device model ready: $ready')),
+      );
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+  ThemeData _buildDarkTheme() {
+    const primary = Color(0xFF34D399);
+    const onPrimary = Color(0xFF003320);
+    const surface = Color(0xFF000000);
+    const card = Color(0xFF0D0D0D);
+    const elevated = Color(0xFF1A1A1A);
+    const onSurface = Color(0xFFE5E7EB);
+    const onSurfaceVariant = Color(0xFF9CA3AF);
+    const outline = Color(0xFF2A2A2A);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: primary,
+        onPrimary: onPrimary,
+        secondary: Color(0xFF00E676),
+        onSecondary: Color(0xFF003320),
+        surface: surface,
+        onSurface: onSurface,
+        onSurfaceVariant: onSurfaceVariant,
+        outline: outline,
+        outlineVariant: Color(0xFF1F1F1F),
+        surfaceContainerLow: Color(0xFF080808),
+        surfaceContainer: card,
+        surfaceContainerHigh: elevated,
+        surfaceContainerHighest: Color(0xFF222222),
+        inverseSurface: Color(0xFFE5E7EB),
+        onInverseSurface: Color(0xFF141414),
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
+      scaffoldBackgroundColor: surface,
+      cardColor: card,
+      dividerColor: outline,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0.5,
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: card,
+        selectedItemColor: primary,
+        unselectedItemColor: onSurfaceVariant,
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: card,
+        indicatorColor: primary.withValues(alpha: 0.15),
+        surfaceTintColor: Colors.transparent,
+      ),
+      tabBarTheme: const TabBarThemeData(
+        labelColor: primary,
+        unselectedLabelColor: onSurfaceVariant,
+        indicatorColor: primary,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: elevated,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: primary, width: 1.5),
+        ),
+        labelStyle: const TextStyle(color: onSurfaceVariant),
+        hintStyle: const TextStyle(color: Color(0xFF4A4A4A)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: onPrimary,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primary,
+          side: const BorderSide(color: primary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: elevated,
+        selectedColor: primary,
+        labelStyle: const TextStyle(color: onSurface),
+        side: const BorderSide(color: outline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      cardTheme: CardThemeData(
+        color: card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        surfaceTintColor: Colors.transparent,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: elevated,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: elevated,
+        contentTextStyle: const TextStyle(color: onSurface),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        behavior: SnackBarBehavior.floating,
+      ),
+      dividerTheme: const DividerThemeData(color: outline, thickness: 0.5),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: primary,
+        inactiveTrackColor: outline,
+        thumbColor: primary,
+        overlayColor: primary.withValues(alpha: 0.12),
+        valueIndicatorColor: primary,
+        valueIndicatorTextStyle: const TextStyle(color: onPrimary),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'EcoBot',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        colorSchemeSeed: const Color(0xFF059669),
+      ),
+      darkTheme: _buildDarkTheme(),
+      themeMode: ThemeMode.system,
+      initialRoute: '/',
+      onGenerateRoute: (settings) {
+        if (settings.name == '/setup') {
+          return MaterialPageRoute(builder: (_) => const SetupScreen());
+        }
+        return MaterialPageRoute(builder: (_) => const AppShell());
+      },
+      home: _firstLaunch ? const OnboardingScreen() : const AppShell(),
     );
   }
 }

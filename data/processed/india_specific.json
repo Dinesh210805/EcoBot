@@ -1,217 +1,1578 @@
 [
   {
     "item": "agarbatti ash",
-    "aliases": ["incense stick ash", "agarbatti remains", "dhoop ash"],
+    "aliases": [
+      "incense stick ash",
+      "agarbatti remains",
+      "dhoop ash"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": false,
     "reason": "Agarbatti ash is organic and biodegradable, making it suitable for composting.",
-    "preparation_steps": ["Let ash cool completely", "Collect in a small container", "Mix into compost or garden soil"],
+    "preparation_steps": [
+      "Let ash cool completely",
+      "Collect in a small container",
+      "Mix into compost or garden soil"
+    ],
     "safety_notes": "Ensure ash is fully extinguished before disposal.",
     "special_facility_required": false
   },
   {
     "item": "clay diya",
-    "aliases": ["terracotta diya", "mud lamp", "clay oil lamp", "mitti ka diya"],
+    "aliases": [
+      "terracotta diya",
+      "mud lamp",
+      "clay oil lamp",
+      "mitti ka diya"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": false,
     "reason": "Unfired or low-fired clay diyas are made of natural earth and are biodegradable.",
-    "preparation_steps": ["Allow to cool completely", "Remove any wax or oil residue", "Break into smaller pieces to accelerate decomposition"],
+    "preparation_steps": [
+      "Allow to cool completely",
+      "Remove any wax or oil residue",
+      "Break into smaller pieces to accelerate decomposition"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "steel tiffin box",
-    "aliases": ["stainless steel dabba", "tiffin carrier", "lunch box steel", "dabba"],
+    "aliases": [
+      "stainless steel dabba",
+      "tiffin carrier",
+      "lunch box steel",
+      "dabba"
+    ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
     "reason": "Stainless steel is highly recyclable and has significant scrap value in India.",
-    "preparation_steps": ["Rinse thoroughly to remove food residue", "Dry before disposal", "Separate rubber gaskets if present"],
+    "preparation_steps": [
+      "Rinse thoroughly to remove food residue",
+      "Dry before disposal",
+      "Separate rubber gaskets if present"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "coconut shell",
-    "aliases": ["nariyal ka chilka", "dry coconut husk", "coconut husk"],
+    "aliases": [
+      "nariyal ka chilka",
+      "dry coconut husk",
+      "coconut husk"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": false,
     "reason": "Coconut shells and husks are organic and compostable, often used in coir production.",
-    "preparation_steps": ["Break into smaller pieces if possible", "Can be added directly to a compost bin"],
+    "preparation_steps": [
+      "Break into smaller pieces if possible",
+      "Can be added directly to a compost bin"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "paan wrapper",
-    "aliases": ["betel leaf wrapper", "paan patta", "paan residue"],
+    "aliases": [
+      "betel leaf wrapper",
+      "paan patta",
+      "paan residue"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": false,
     "reason": "Betel leaf and organic paan components are biodegradable organic waste.",
-    "preparation_steps": ["Avoid mixing with non-organic materials", "Dispose in green bin or compost"],
+    "preparation_steps": [
+      "Avoid mixing with non-organic materials",
+      "Dispose in green bin or compost"
+    ],
     "safety_notes": "Tobacco-containing paan should be wrapped before disposal to prevent contamination.",
     "special_facility_required": false
   },
   {
     "item": "prasad packaging",
-    "aliases": ["temple prasad box", "religious offering packaging", "pooja material packaging"],
+    "aliases": [
+      "temple prasad box",
+      "religious offering packaging",
+      "pooja material packaging"
+    ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
     "reason": "Cardboard or paper packaging used for prasad is recyclable if clean and dry.",
-    "preparation_steps": ["Separate food remnants into wet waste", "Flatten cardboard", "Dispose in blue bin"],
+    "preparation_steps": [
+      "Separate food remnants into wet waste",
+      "Flatten cardboard",
+      "Dispose in blue bin"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "jute bag",
-    "aliases": ["burlap sack", "gunny bag", "jute sack", "bori"],
+    "aliases": [
+      "burlap sack",
+      "gunny bag",
+      "jute sack",
+      "bori"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": true,
     "reason": "Jute is a natural biodegradable fibre; old jute bags can be composted or recycled.",
-    "preparation_steps": ["If reusable, donate or repurpose first", "Cut into strips to speed up composting", "Remove any synthetic liners before composting"],
+    "preparation_steps": [
+      "If reusable, donate or repurpose first",
+      "Cut into strips to speed up composting",
+      "Remove any synthetic liners before composting"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "brass pooja items",
-    "aliases": ["brass lamp", "pital items", "brass idol", "broken brass utensils"],
+    "aliases": [
+      "brass lamp",
+      "pital items",
+      "brass idol",
+      "broken brass utensils"
+    ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
     "reason": "Brass is a valuable metal alloy and can be sold to scrap dealers or recycled.",
-    "preparation_steps": ["Clean the item", "Take to a local kabadiwala or scrap dealer", "Do not discard in regular waste — high scrap value"],
+    "preparation_steps": [
+      "Clean the item",
+      "Take to a local kabadiwala or scrap dealer",
+      "Do not discard in regular waste — high scrap value"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "thermocol packaging",
-    "aliases": ["styrofoam packaging", "expanded polystyrene", "EPS foam", "thermocol sheet"],
+    "aliases": [
+      "styrofoam packaging",
+      "expanded polystyrene",
+      "EPS foam",
+      "thermocol sheet"
+    ],
     "category": "non_recyclable",
     "bin_color": "grey",
     "bin_label": "Non-Recyclable Reject",
     "recyclable": false,
     "reason": "Thermocol (EPS) is not accepted by most municipal recycling programs in India due to low density and contamination.",
-    "preparation_steps": ["Break into smaller pieces to reduce volume", "Dispose in grey/black bin"],
+    "preparation_steps": [
+      "Break into smaller pieces to reduce volume",
+      "Dispose in grey/black bin"
+    ],
     "safety_notes": "Do not burn thermocol — releases toxic styrene gases.",
     "special_facility_required": false
   },
   {
     "item": "old saree",
-    "aliases": ["torn saree", "used dupatta", "old kurta", "worn cotton clothes", "purana kapda"],
+    "aliases": [
+      "torn saree",
+      "used dupatta",
+      "old kurta",
+      "worn cotton clothes",
+      "purana kapda"
+    ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
     "reason": "Textile waste is recyclable; old clothes can be donated, repurposed, or given to rag pickers.",
-    "preparation_steps": ["Donate to NGOs or rag pickers if usable", "If too worn, hand to textile recyclers", "Do not mix with wet waste"],
+    "preparation_steps": [
+      "Donate to NGOs or rag pickers if usable",
+      "If too worn, hand to textile recyclers",
+      "Do not mix with wet waste"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "newspaper bundle",
-    "aliases": ["old newspapers", "raddi papers", "kabadi paper", "purana akhbar"],
+    "aliases": [
+      "old newspapers",
+      "raddi papers",
+      "kabadi paper",
+      "purana akhbar"
+    ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
     "reason": "Newspaper is among the highest-value recyclable paper; widely accepted by kabadiwalas.",
-    "preparation_steps": ["Keep dry", "Tie in a bundle", "Sell to kabadiwala or place in blue bin"],
+    "preparation_steps": [
+      "Keep dry",
+      "Tie in a bundle",
+      "Sell to kabadiwala or place in blue bin"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "LED bulb",
-    "aliases": ["CFL bulb", "energy saving bulb", "tube light", "fluorescent lamp"],
+    "aliases": [
+      "CFL bulb",
+      "energy saving bulb",
+      "tube light",
+      "fluorescent lamp"
+    ],
     "category": "e_waste",
     "bin_color": "red",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "LED and CFL bulbs contain electronic components and trace amounts of mercury; classified as e-waste.",
-    "preparation_steps": ["Handle with care to avoid breakage", "Take to authorised e-waste collection centre", "Do not mix with regular trash"],
+    "preparation_steps": [
+      "Handle with care to avoid breakage",
+      "Take to authorised e-waste collection centre",
+      "Do not mix with regular trash"
+    ],
     "safety_notes": "CFL bulbs contain mercury — if broken, ventilate the room and avoid direct contact with debris.",
     "special_facility_required": true
   },
   {
     "item": "expired medicine",
-    "aliases": ["old tablets", "unused medicines", "expired pills", "purani dawai", "expired syrup"],
+    "aliases": [
+      "old tablets",
+      "unused medicines",
+      "expired pills",
+      "purani dawai",
+      "expired syrup"
+    ],
     "category": "hazardous",
     "bin_color": "red",
     "bin_label": "Hazardous Waste",
     "recyclable": false,
     "reason": "Expired medicines contain active pharmaceutical ingredients that can contaminate soil and water.",
-    "preparation_steps": ["Do not flush medicines down the toilet", "Return to pharmacy take-back programmes if available", "Otherwise seal in original packaging and dispose in red bin"],
+    "preparation_steps": [
+      "Do not flush medicines down the toilet",
+      "Return to pharmacy take-back programmes if available",
+      "Otherwise seal in original packaging and dispose in red bin"
+    ],
     "safety_notes": "Never crush tablets before disposal — this accelerates chemical leaching.",
     "special_facility_required": true
   },
   {
     "item": "earthen pot",
-    "aliases": ["matka", "clay pot", "terracotta pot", "mitti ka ghada", "kulhad"],
+    "aliases": [
+      "matka",
+      "clay pot",
+      "terracotta pot",
+      "mitti ka ghada",
+      "kulhad"
+    ],
     "category": "wet_waste",
     "bin_color": "green",
     "bin_label": "Wet Waste",
     "recyclable": false,
     "reason": "Unglazed terracotta and earthen pottery are natural clay products that safely biodegrade.",
-    "preparation_steps": ["Break into smaller pieces", "Can be added to garden soil as drainage material", "Or place in green bin"],
+    "preparation_steps": [
+      "Break into smaller pieces",
+      "Can be added to garden soil as drainage material",
+      "Or place in green bin"
+    ],
     "safety_notes": "Glazed ceramic pots are non-recyclable — dispose in grey bin instead.",
     "special_facility_required": false
   },
   {
     "item": "autorickshaw battery",
-    "aliases": ["vehicle battery", "lead acid battery", "gaadi ki battery", "two-wheeler battery"],
+    "aliases": [
+      "vehicle battery",
+      "lead acid battery",
+      "gaadi ki battery",
+      "two-wheeler battery"
+    ],
     "category": "hazardous",
     "bin_color": "red",
     "bin_label": "Hazardous Waste",
     "recyclable": true,
     "reason": "Lead-acid batteries contain sulfuric acid and lead — both hazardous and valuable for recycling.",
-    "preparation_steps": ["Return to authorised battery retailer (exchange scheme available in India)", "Never discard in regular waste", "Take to e-waste or hazardous waste collection centre"],
+    "preparation_steps": [
+      "Return to authorised battery retailer (exchange scheme available in India)",
+      "Never discard in regular waste",
+      "Take to e-waste or hazardous waste collection centre"
+    ],
     "safety_notes": "Avoid tilting or cracking the battery casing — acid can cause severe burns.",
     "special_facility_required": true
   },
   {
     "item": "coconut oil pouch",
-    "aliases": ["oil sachet", "sachets tel", "plastic oil pouch"],
+    "aliases": [
+      "oil sachet",
+      "sachets tel",
+      "plastic oil pouch"
+    ],
     "category": "non_recyclable",
     "bin_color": "grey",
     "bin_label": "Non-Recyclable Reject",
     "recyclable": false,
     "reason": "Multi-layer plastic sachets with oil residue are not recyclable through standard streams.",
-    "preparation_steps": ["Empty remaining oil", "Rinse if possible", "Dispose in grey/black bin"],
+    "preparation_steps": [
+      "Empty remaining oil",
+      "Rinse if possible",
+      "Dispose in grey/black bin"
+    ],
     "safety_notes": null,
     "special_facility_required": false
   },
   {
     "item": "sanitary napkin",
-    "aliases": ["pad", "sanitary pad", "ladies pad", "menstrual pad", "napkin"],
+    "aliases": [
+      "pad",
+      "sanitary pad",
+      "ladies pad",
+      "menstrual pad",
+      "napkin"
+    ],
     "category": "sanitary",
     "bin_color": "black",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Used sanitary napkins are biomedical waste and must be segregated to prevent disease transmission.",
-    "preparation_steps": ["Wrap tightly in newspaper or provided pouches", "Seal before placing in bin", "Dispose in designated black/sanitary bin"],
+    "preparation_steps": [
+      "Wrap tightly in newspaper or provided pouches",
+      "Seal before placing in bin",
+      "Dispose in designated black/sanitary bin"
+    ],
     "safety_notes": "Never flush — causes severe drain blockages.",
     "special_facility_required": false
   },
   {
     "item": "construction rubble",
-    "aliases": ["cement debris", "konkrit ka toda", "broken bricks", "renovation waste", "grit sand"],
+    "aliases": [
+      "cement debris",
+      "konkrit ka toda",
+      "broken bricks",
+      "renovation waste",
+      "grit sand"
+    ],
     "category": "construction",
     "bin_color": "grey",
     "bin_label": "C&D Waste",
     "recyclable": false,
     "reason": "Construction and demolition debris must be segregated and collected separately by municipal C&D waste contractors.",
-    "preparation_steps": ["Segregate from household waste", "Contact local municipality for C&D waste pickup", "Do not mix with wet or dry household bins"],
+    "preparation_steps": [
+      "Segregate from household waste",
+      "Contact local municipality for C&D waste pickup",
+      "Do not mix with wet or dry household bins"
+    ],
+    "safety_notes": null,
+    "special_facility_required": true
+  },
+  {
+    "item": "vegetable peels",
+    "aliases": [
+      "sabzi ke chhilke",
+      "veggie peels",
+      "cooking waste",
+      "kitchen scraps"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Vegetable peels are organic and biodegradable, ideal for composting.",
+    "preparation_steps": [
+      "Collect in a separate bin",
+      "Can add directly to compost pit"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "banana peel",
+    "aliases": [
+      "kela ka chilka",
+      "banana skin",
+      "kela ke chhilke"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Banana peels decompose quickly and enrich compost with potassium.",
+    "preparation_steps": [
+      "Chop into small pieces for faster decomposition",
+      "Add to compost bin or kitchen garden"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "leftover food",
+    "aliases": [
+      "bacha hua khana",
+      "food scraps",
+      "cooked food waste",
+      "jumka"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Leftover cooked food is organic and can be composted or bio-methanated.",
+    "preparation_steps": [
+      "Drain excess oil and liquid",
+      "Store in covered wet waste bin",
+      "Hand over to daily collection"
+    ],
+    "safety_notes": "Dispose within 24 hours to avoid foul odor and pests.",
+    "special_facility_required": false
+  },
+  {
+    "item": "used tea leaves",
+    "aliases": [
+      "chai ki patti",
+      "used tea bags",
+      "tea waste",
+      "chai ka patta"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Tea leaves are biodegradable and excellent nitrogen-rich material for composting.",
+    "preparation_steps": [
+      "Drain excess water",
+      "Add to compost bin or directly to garden soil"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "egg shells",
+    "aliases": [
+      "ande ke chhilke",
+      "egg shells crushed",
+      "anda chilka"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Egg shells are rich in calcium and decompose naturally in compost.",
+    "preparation_steps": [
+      "Crush into small pieces",
+      "Dry before adding to compost"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "withered flowers",
+    "aliases": [
+      "murjhaye phool",
+      "dried flowers",
+      "old flowers",
+      "sukhe phool"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Flowers are organic and can be composted into nutrient-rich manure.",
+    "preparation_steps": [
+      "Remove any plastic or wire stems",
+      "Add to compost bin or garden"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "non-veg food waste",
+    "aliases": [
+      "meat waste",
+      "chicken bones",
+      "fish scales",
+      "murgi ki haddi",
+      "machhli waste"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Non-veg waste is biodegradable but requires careful handling due to odor.",
+    "preparation_steps": [
+      "Wrap in newspaper",
+      "Dispose in wet waste bin daily",
+      "Do not store for more than 24 hours"
+    ],
+    "safety_notes": "Must be collected daily. Not suitable for home composting without proper setup.",
+    "special_facility_required": false
+  },
+  {
+    "item": "watermelon rind",
+    "aliases": [
+      "tarbooj ka chilka",
+      "melon peel",
+      "fruit rind"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Watermelon rind is organic and compostable, breaking down into rich organic matter.",
+    "preparation_steps": [
+      "Cut into small pieces",
+      "Add to compost bin"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "fish waste",
+    "aliases": [
+      "machhli ke parts",
+      "fish scales",
+      "fish guts",
+      "fish remains"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Fish waste is organic but attracts pests quickly; needs immediate disposal.",
+    "preparation_steps": [
+      "Wrap tightly in newspaper",
+      "Hand over to daily wet waste collection"
+    ],
+    "safety_notes": "Dispose immediately. Not suitable for open home composting.",
+    "special_facility_required": false
+  },
+  {
+    "item": "spoiled grains",
+    "aliases": [
+      "kharab anaj",
+      "weevils rice",
+      "spoiled dal",
+      "storage pest waste"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Spoiled grains are organic and can be composted.",
+    "preparation_steps": [
+      "Soak in water to soften",
+      "Add to compost pit in thin layers"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "sugarcane bagasse",
+    "aliases": [
+      "ganne ki khali",
+      "sugarcane waste",
+      "juice pulp",
+      "ganna waste"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Sugarcane bagasse is fibrous organic matter that composts well.",
+    "preparation_steps": [
+      "Dry before adding to compost",
+      "Break into smaller pieces"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "onion peel",
+    "aliases": [
+      "pyaaz ke chhilke",
+      "onion skin",
+      "onion waste"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Onion peels are biodegradable and add organic matter to compost.",
+    "preparation_steps": [
+      "Add directly to compost bin",
+      "Can be dried and used as natural dye"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "mango seed",
+    "aliases": [
+      "aam ki guthli",
+      "mango pit",
+      "aam ka beej"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Mango seeds are organic and will decompose over time in compost.",
+    "preparation_steps": [
+      "Break open the hard shell",
+      "Add to compost pit"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "betel leaves",
+    "aliases": [
+      "paan",
+      "paan patta",
+      "betel quid waste",
+      "used paan"
+    ],
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
+    "recyclable": false,
+    "reason": "Betel leaves are organic but the plastic/metal pouch must be removed first.",
+    "preparation_steps": [
+      "Remove any plastic pouch or metal foil",
+      "Dispose leaf in wet waste bin"
+    ],
+    "safety_notes": "Never spit paan in public spaces or drains -- use dustbin.",
+    "special_facility_required": false
+  },
+  {
+    "item": "milk packet",
+    "aliases": [
+      "doodh ka packet",
+      "milk pouch",
+      "doodh ki cover"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Milk packets are recyclable plastic but must be rinsed to avoid contamination.",
+    "preparation_steps": [
+      "Rinse thoroughly to remove milk residue",
+      "Dry before storing",
+      "Hand over to kabadiwala"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "plastic water bottle",
+    "aliases": [
+      "Bisleri bottle",
+      "paani ki bottle",
+      "mineral water bottle",
+      "PET bottle"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "PET plastic bottles are highly recyclable and accepted by kabadiwalas.",
+    "preparation_steps": [
+      "Empty and rinse",
+      "Crush to save space",
+      "Remove cap and label"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "shampoo sachet",
+    "aliases": [
+      "shampoo packet",
+      "chhota shampoo pack",
+      "sachet packet"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Shampoo sachets can be recycled but must be rinsed and dried first.",
+    "preparation_steps": [
+      "Cut open and rinse thoroughly",
+      "Dry before storing",
+      "Hand over with dry waste"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "corrugated cardboard",
+    "aliases": [
+      "gatta",
+      "cardboard box",
+      "packing box",
+      "gatte ka dibba"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Cardboard is highly recyclable and has good scrap value for kabadiwalas.",
+    "preparation_steps": [
+      "Flatten to save space",
+      "Remove tape and staples",
+      "Keep dry"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "glass bottle",
+    "aliases": [
+      "sheeshi",
+      "kaanch ki bottle",
+      "glass container",
+      "beer bottle"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Glass bottles are 100% recyclable and can be melted down infinitely.",
+    "preparation_steps": [
+      "Rinse thoroughly",
+      "Remove metal caps",
+      "Wrap in paper if broken"
+    ],
+    "safety_notes": "Broken glass must be wrapped securely in newspaper before disposal.",
+    "special_facility_required": false
+  },
+  {
+    "item": "plastic grocery bag",
+    "aliases": [
+      "plastic cover",
+      "carry bag",
+      "plastic katta",
+      "polythene bag"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Clean plastic bags can be recycled through local kabadiwalas or MRFs.",
+    "preparation_steps": [
+      "Clean and dry",
+      "Fold neatly",
+      "Store separately from wet waste"
+    ],
+    "safety_notes": "Never burn plastic bags -- releases toxic fumes.",
+    "special_facility_required": false
+  },
+  {
+    "item": "yogurt container",
+    "aliases": [
+      "dahi ka cup",
+      "curd cup",
+      "yogurt tub",
+      "dabba"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Plastic yogurt containers are recyclable and can be sold to scrap dealers.",
+    "preparation_steps": [
+      "Rinse thoroughly to remove curd residue",
+      "Dry before storing"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "Tetra Pak carton",
+    "aliases": [
+      "tetra pack",
+      "juice carton",
+      "milk carton",
+      "packaged drink box"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Tetra Pak cartons are recyclable through specialized facilities in major cities.",
+    "preparation_steps": [
+      "Rinse after use",
+      "Flatten to save space",
+      "Remove plastic straw and cap"
+    ],
+    "safety_notes": null,
+    "special_facility_required": true
+  },
+  {
+    "item": "old footwear",
+    "aliases": [
+      "purane joote",
+      "old shoes",
+      "worn-out chappal",
+      "bejad chappal"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Old footwear can be recycled -- rubber and fabric components have scrap value.",
+    "preparation_steps": [
+      "Remove metal or leather parts if possible",
+      "Clean mud and dirt",
+      "Hand over to kabadiwala"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "metal scrap",
+    "aliases": [
+      "loha kabadi",
+      "broken utensils",
+      "metal waste",
+      "steel dabba"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Metal has high scrap value in India and is fully recyclable.",
+    "preparation_steps": [
+      "Clean and dry",
+      "Separate by type (iron, steel, aluminum)",
+      "Sell to kabadiwala"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "old books",
+    "aliases": [
+      "purani kitaabein",
+      "used books",
+      "old magazines",
+      "purani copy"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Paper is recyclable; old books can be sold as raddi or donated.",
+    "preparation_steps": [
+      "Remove hard covers and plastic lamination",
+      "Stack neatly",
+      "Sell to raddiwala or donate"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "old bedsheet",
+    "aliases": [
+      "purani chaddar",
+      "old bedsheet",
+      "torn kurta",
+      "rag cloth",
+      "worn clothes"
+    ],
+    "category": "dry_waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Recyclable",
+    "recyclable": true,
+    "reason": "Old textiles can be recycled into rags, cushion filling, or recycled fibers.",
+    "preparation_steps": [
+      "Wash and dry",
+      "If usable, donate to NGO",
+      "If torn, give to rag picker"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "mosquito coil",
+    "aliases": [
+      "machchhar dani",
+      "mosquito mat",
+      "mosquito repellent coil",
+      "kool mat"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Mosquito coils contain pyrethroid insecticides that are hazardous if landfilled.",
+    "preparation_steps": [
+      "Allow to cool completely",
+      "Wrap in newspaper",
+      "Mark RED X on pack"
+    ],
+    "safety_notes": "Do not burn in open -- use only in ventilated areas.",
+    "special_facility_required": false
+  },
+  {
+    "item": "mosquito repellent refill",
+    "aliases": [
+      "liquid vaporizer refill",
+      "Good Knight refill",
+      "All Out bottle",
+      "repellent bottle"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "The plastic bottle contains pesticide residue and must be treated as hazardous waste.",
+    "preparation_steps": [
+      "Seal the bottle tightly",
+      "Wrap in newspaper",
+      "Hand over to hazardous waste collection"
+    ],
+    "safety_notes": "Keep away from children. Never burn the container.",
+    "special_facility_required": false
+  },
+  {
+    "item": "old paint can",
+    "aliases": [
+      "paint tin",
+      "old paint container",
+      "empty paint bucket",
+      "color tin"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Paint cans contain residual chemicals and heavy metals harmful to the environment.",
+    "preparation_steps": [
+      "Store separately",
+      "Take to municipal hazardous waste collection center"
+    ],
+    "safety_notes": "Do not pour leftover paint down the drain.",
+    "special_facility_required": true
+  },
+  {
+    "item": "expired nail polish",
+    "aliases": [
+      "nail paint bottle",
+      "old lipstick",
+      "expired makeup",
+      "purana kajal"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Cosmetics contain chemicals and solvents that are hazardous to soil and water.",
+    "preparation_steps": [
+      "Wrap in newspaper",
+      "Dispose with household hazardous waste"
+    ],
+    "safety_notes": "Never pour nail polish remover or cosmetics down the sink.",
+    "special_facility_required": false
+  },
+  {
+    "item": "CFL bulb",
+    "aliases": [
+      "CFL",
+      "compact fluorescent lamp",
+      "energy saving bulb",
+      "batti"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": true,
+    "reason": "CFLs contain small amounts of mercury and must be recycled through authorized centers.",
+    "preparation_steps": [
+      "Handle carefully to avoid breakage",
+      "Wrap in newspaper",
+      "Drop at e-waste collection center"
+    ],
+    "safety_notes": "If broken, ventilate room and do not vacuum -- sweep gently with cardboard.",
+    "special_facility_required": true
+  },
+  {
+    "item": "tube light",
+    "aliases": [
+      "fluorescent tube",
+      "rod",
+      "tubelight",
+      "flicker tube"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": true,
+    "reason": "Tube lights contain mercury vapor and phosphorus powder -- require special recycling.",
+    "preparation_steps": [
+      "Wrap the entire tube in newspaper",
+      "Store safely without breaking",
+      "Take to e-waste center"
+    ],
+    "safety_notes": "Broken tube lights release mercury dust. Avoid direct contact.",
+    "special_facility_required": true
+  },
+  {
+    "item": "watch battery",
+    "aliases": [
+      "button cell",
+      "watch cell",
+      "small battery",
+      "coin battery"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": true,
+    "reason": "Button cells contain heavy metals like silver, mercury, or lithium that are toxic.",
+    "preparation_steps": [
+      "Store in a plastic bag",
+      "Take to battery collection bin at electronics store"
+    ],
+    "safety_notes": "Keep away from small children -- can cause severe injury if swallowed.",
+    "special_facility_required": true
+  },
+  {
+    "item": "insecticide spray",
+    "aliases": [
+      "Hit spray",
+      "mosquito spray",
+      "cockroach spray can",
+      "bug killer"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Aerosol insecticides contain propellants and neurotoxins harmful to humans and pets.",
+    "preparation_steps": [
+      "Ensure can is completely empty",
+      "Do not puncture or burn",
+      "Wrap and hand over separately"
+    ],
+    "safety_notes": "Never burn aerosol cans -- risk of explosion.",
+    "special_facility_required": false
+  },
+  {
+    "item": "home syringe",
+    "aliases": [
+      "used syringe",
+      "insulin needle",
+      "used needle",
+      "sui syringe"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Used syringes are bio-hazardous and must be disposed of safely to prevent needle-stick injuries.",
+    "preparation_steps": [
+      "Do NOT recap needle",
+      "Place in puncture-proof container",
+      "Hand over to biomedical waste collection"
+    ],
+    "safety_notes": "Used needles can transmit diseases. Never put loose in regular bin.",
+    "special_facility_required": true
+  },
+  {
+    "item": "kerosene container",
+    "aliases": [
+      "mitte ka tel can",
+      "kerosene tin",
+      "fuel can",
+      "petrol container"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": false,
+    "reason": "Fuel containers are chemically contaminated and require hazardous waste handling.",
+    "preparation_steps": [
+      "Ensure completely empty",
+      "Rinse if safe to do so",
+      "Dispose at hazardous waste center"
+    ],
+    "safety_notes": "Store away from heat sources. Highly flammable residue.",
+    "special_facility_required": true
+  },
+  {
+    "item": "mobile charger",
+    "aliases": [
+      "phone charger",
+      "phone adaptor",
+      "charging brick",
+      "charger block"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "E-waste contains valuable metals and hazardous components requiring specialized recycling.",
+    "preparation_steps": [
+      "Collect all old chargers together",
+      "Take to e-waste collection center"
+    ],
+    "safety_notes": "Do not throw in regular dustbin -- toxic lead and cadmium in circuit boards.",
+    "special_facility_required": true
+  },
+  {
+    "item": "old earphones",
+    "aliases": [
+      "headphones not working",
+      "broken earphones",
+      "wired earphones",
+      "bluetooth earbuds"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "E-waste contains copper wiring and circuit boards that can be recovered.",
+    "preparation_steps": [
+      "Collect with other e-waste",
+      "Take to kabadiwala or e-waste recycler"
+    ],
+    "safety_notes": null,
+    "special_facility_required": true
+  },
+  {
+    "item": "TV remote",
+    "aliases": [
+      "broken remote",
+      "remote control",
+      "AC remote",
+      "TV ka remote"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Remote controls contain circuit boards and batteries that require e-waste processing.",
+    "preparation_steps": [
+      "Remove batteries first",
+      "Dispose batteries separately as hazardous waste",
+      "Remote body goes as e-waste"
+    ],
+    "safety_notes": "Remove batteries before disposal to prevent acid leakage.",
+    "special_facility_required": true
+  },
+  {
+    "item": "old wires",
+    "aliases": [
+      "purani wires",
+      "electrical wires",
+      "copper wire scraps",
+      "cable wire"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Copper and aluminum wires have high scrap value and can be sold to kabadiwala.",
+    "preparation_steps": [
+      "Strip plastic insulation if possible",
+      "Bundle neatly",
+      "Sell to scrap dealer"
+    ],
+    "safety_notes": "Do not burn wires to extract copper -- releases toxic fumes.",
+    "special_facility_required": false
+  },
+  {
+    "item": "broken fan",
+    "aliases": [
+      "kharab pankha",
+      "table fan not working",
+      "ceiling fan scrap",
+      "old exhaust fan"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Fans contain copper motor windings and metal body that are fully recyclable.",
+    "preparation_steps": [
+      "Remove blades if plastic",
+      "Sell motor and metal body to scrap dealer"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "old hard disk",
+    "aliases": [
+      "hard drive",
+      "USB flash drive",
+      "pen drive scrap",
+      "old pendrive"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Data storage devices contain precious metals and must be securely wiped before recycling.",
+    "preparation_steps": [
+      "Securely erase all data",
+      "Physically destroy if sensitive data",
+      "Take to e-waste recycler"
+    ],
+    "safety_notes": "Always wipe data before disposing to prevent identity theft.",
+    "special_facility_required": true
+  },
+  {
+    "item": "broken laptop",
+    "aliases": [
+      "kharab laptop",
+      "dead laptop",
+      "old computer",
+      "broken screen laptop"
+    ],
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Laptops contain lithium batteries and circuit boards that require certified e-waste recycling.",
+    "preparation_steps": [
+      "Remove battery if possible",
+      "Safeguard personal data",
+      "Take to authorized e-waste recycler"
+    ],
+    "safety_notes": "Lithium batteries can catch fire if crushed. Do not throw in regular waste.",
+    "special_facility_required": true
+  },
+  {
+    "item": "used diaper",
+    "aliases": [
+      "baby diaper used",
+      "nappy",
+      "disposable diaper",
+      "baby napkin"
+    ],
+    "category": "sanitary",
+    "bin_color": "black",
+    "bin_label": "Sanitary Waste",
+    "recyclable": false,
+    "reason": "Used diapers contain human waste and plastic components that are not recyclable.",
+    "preparation_steps": [
+      "Empty solid waste into toilet",
+      "Roll diaper tightly",
+      "Wrap in newspaper with RED X mark",
+      "Dispose in sanitary bin"
+    ],
+    "safety_notes": "Never flush diapers -- causes severe drain blockages.",
+    "special_facility_required": false
+  },
+  {
+    "item": "used condom",
+    "aliases": [
+      "condom used",
+      "nirodh",
+      "used contraceptive"
+    ],
+    "category": "sanitary",
+    "bin_color": "black",
+    "bin_label": "Sanitary Waste",
+    "recyclable": false,
+    "reason": "Used condoms are bio-hazardous sanitary waste that must not be flushed.",
+    "preparation_steps": [
+      "Wrap in tissue or newspaper",
+      "Hand over with sanitary waste"
+    ],
+    "safety_notes": "Never flush down toilet -- causes blockages and environmental pollution.",
+    "special_facility_required": false
+  },
+  {
+    "item": "blood-stained cloth",
+    "aliases": [
+      "bandage used",
+      "cotton with blood",
+      "medical cotton used",
+      "dirty bandage"
+    ],
+    "category": "sanitary",
+    "bin_color": "black",
+    "bin_label": "Sanitary Waste",
+    "recyclable": false,
+    "reason": "Blood-contaminated material is bio-hazardous and must be segregated for safe disposal.",
+    "preparation_steps": [
+      "Wrap securely in newspaper",
+      "Mark RED X on pack",
+      "Dispose in sanitary waste bin"
+    ],
+    "safety_notes": "Wear gloves while handling. Dispose immediately to prevent infection.",
+    "special_facility_required": false
+  },
+  {
+    "item": "wet wipes",
+    "aliases": [
+      "baby wipes",
+      "cleaning wipes",
+      "tissue wipe",
+      "flushable wipe"
+    ],
+    "category": "sanitary",
+    "bin_color": "black",
+    "bin_label": "Sanitary Waste",
+    "recyclable": false,
+    "reason": "Even 'flushable' wipes do not break down and cause fatbergs in sewers.",
+    "preparation_steps": [
+      "Dispose in dustbin",
+      "Never flush down toilet"
+    ],
+    "safety_notes": "Wet wipes are a leading cause of sewer blockages. Bin them, don't flush them.",
+    "special_facility_required": false
+  },
+  {
+    "item": "broken tiles",
+    "aliases": [
+      "tutte hue tiles",
+      "floor tile scrap",
+      "ceramic pieces",
+      "tile waste"
+    ],
+    "category": "construction",
+    "bin_color": "grey",
+    "bin_label": "Construction & Demolition Waste",
+    "recyclable": false,
+    "reason": "Ceramic tile pieces are inert waste that must be collected separately for C&D processing.",
+    "preparation_steps": [
+      "Collect separately from household waste",
+      "Store in a bag or container",
+      "Contact municipal C&D collection service"
+    ],
+    "safety_notes": "Sharp edges can cause cuts. Wear gloves while handling.",
+    "special_facility_required": true
+  },
+  {
+    "item": "cement bag",
+    "aliases": [
+      "empty cement bag",
+      "cement sack",
+      "white cement bag"
+    ],
+    "category": "construction",
+    "bin_color": "grey",
+    "bin_label": "Construction & Demolition Waste",
+    "recyclable": true,
+    "reason": "Empty cement bags are collected separately and can be recycled by cement companies.",
+    "preparation_steps": [
+      "Shake out all cement dust",
+      "Fold flat",
+      "Hand over to C&D waste collector"
+    ],
+    "safety_notes": "Avoid inhaling cement dust. Wear mask while handling.",
+    "special_facility_required": true
+  },
+  {
+    "item": "brick pieces",
+    "aliases": [
+      "broken bricks",
+      "eent ke tukde",
+      "brick scrap",
+      "construction brick waste"
+    ],
+    "category": "construction",
+    "bin_color": "grey",
+    "bin_label": "Construction & Demolition Waste",
+    "recyclable": true,
+    "reason": "Brick waste can be crushed and reused as aggregate in construction.",
+    "preparation_steps": [
+      "Separate from other waste",
+      "Store separately",
+      "Contact C&D waste contractor"
+    ],
+    "safety_notes": null,
+    "special_facility_required": true
+  },
+  {
+    "item": "concrete rubble",
+    "aliases": [
+      "concrete pieces",
+      "cement block scrap",
+      "kaankreet pieces",
+      "rubble"
+    ],
+    "category": "construction",
+    "bin_color": "grey",
+    "bin_label": "Construction & Demolition Waste",
+    "recyclable": true,
+    "reason": "Concrete can be crushed and recycled as aggregate for road base or new construction.",
+    "preparation_steps": [
+      "Collect separately",
+      "Remove steel reinforcement if possible",
+      "Call municipal C&D collection"
+    ],
+    "safety_notes": "Heavy -- use proper lifting technique to avoid injury.",
+    "special_facility_required": true
+  },
+  {
+    "item": "chip packet",
+    "aliases": [
+      "kurkure pack",
+      "lays packet",
+      "snack wrapper",
+      "bhujia packet",
+      "metalized plastic wrapper"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Metalized plastic snack wrappers have multiple layers that cannot be economically recycled.",
+    "preparation_steps": [
+      "Rinse if food residue remains",
+      "Dry and dispose in non-recyclable bin"
+    ],
+    "safety_notes": "Avoid buying multi-layer packaging -- choose recyclable alternatives.",
+    "special_facility_required": false
+  },
+  {
+    "item": "used toothpaste tube",
+    "aliases": [
+      "toothpaste tube khatam",
+      "colgate tube",
+      "empty toothpaste"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Toothpaste tubes are multi-layer plastic-aluminum laminates that are not recyclable.",
+    "preparation_steps": [
+      "Cut open to scrape out remaining paste",
+      "Rinse and dry",
+      "Dispose in non-recyclable bin"
+    ],
+    "safety_notes": null,
+    "special_facility_required": false
+  },
+  {
+    "item": "broken crockery",
+    "aliases": [
+      "tutte hue bartan",
+      "broken plate",
+      "cracked bowl",
+      "broken cup"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Ceramics cannot be melted down like glass and are not recyclable through standard programs.",
+    "preparation_steps": [
+      "Wrap sharp pieces in newspaper",
+      "Dispose in non-recyclable bin"
+    ],
+    "safety_notes": "Sharp edges can cause cuts. Wrap securely before disposal.",
+    "special_facility_required": false
+  },
+  {
+    "item": "old toothbrush",
+    "aliases": [
+      "purana toothbrush",
+      "used brush",
+      "khatam brush"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Toothbrushes are made of mixed plastics that are not accepted in recycling streams.",
+    "preparation_steps": [
+      "Dispose in non-recyclable bin"
+    ],
+    "safety_notes": "Replace toothbrush every 3 months for oral hygiene.",
+    "special_facility_required": false
+  },
+  {
+    "item": "old sponge",
+    "aliases": [
+      "scrubber",
+      "kitchen sponge",
+      "used sponge",
+      "scouring pad"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Kitchen sponges are made of foam and abrasive materials that cannot be recycled.",
+    "preparation_steps": [
+      "Dispose in non-recyclable bin"
+    ],
+    "safety_notes": "Replace regularly to prevent bacterial growth.",
+    "special_facility_required": false
+  },
+  {
+    "item": "thermocol",
+    "aliases": [
+      "thermacol",
+      "styrofoam",
+      "EPS foam",
+      "packing thermocol"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Thermocol is expanded polystyrene that is bulky, non-biodegradable, and not recycled in India.",
+    "preparation_steps": [
+      "Break into smaller pieces",
+      "Dispose with non-recyclable waste"
+    ],
+    "safety_notes": "Never burn thermocol -- releases toxic fumes.",
+    "special_facility_required": false
+  },
+  {
+    "item": "broken glass pieces",
+    "aliases": [
+      "tutta hua kaanch",
+      "shattered glass",
+      "glass scrap sharp"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Broken window glass or mirror glass is not recyclable with bottle glass.",
+    "preparation_steps": [
+      "Wrap in thick newspaper",
+      "Mark 'BROKEN GLASS' on pack",
+      "Dispose in non-recyclable bin"
+    ],
+    "safety_notes": "Severe cut hazard. Wrap in multiple layers of paper before disposal.",
+    "special_facility_required": false
+  },
+  {
+    "item": "old mattress",
+    "aliases": [
+      "purana gadda",
+      "old mattress",
+      "kharanja",
+      "foam mattress waste"
+    ],
+    "category": "non_recyclable",
+    "bin_color": "grey",
+    "bin_label": "Non-Recyclable",
+    "recyclable": false,
+    "reason": "Mattresses are bulky waste with mixed materials that require specialized disposal.",
+    "preparation_steps": [
+      "Contact municipal corporation for bulky waste pickup",
+      "Do not dump on roadside"
+    ],
     "safety_notes": null,
     "special_facility_required": true
   }

@@ -586,3 +586,4 @@ The `natural_response` field in every classification response is a ready-to-disp
 
 **Dinesh Kumar C**  
 Stack: FastAPI · ChromaDB · Groq · Gemini · Ollama · SQLite · QLoRA
+

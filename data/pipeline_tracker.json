@@ -1,11 +1,5 @@
 {
   "convert_to_json": {
-    "acrylic-plaques-and-awards.md": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:35:09",
-      "item": "Acrylic Plaques and Awards"
-    },
     "aerosol-cans.md": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
@@ -84,12 +78,6 @@
       "completed_at": "2026-05-05T19:35:41",
       "item": "CFLs"
     },
-    "christmas-trees.md": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:35:43",
-      "item": "Christmas Trees"
-    },
     "clothing-accessories.md": {
       "status": "completed",
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
@@ -149,12 +137,6 @@
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
       "completed_at": "2026-05-05T19:36:04",
       "item": "Furniture"
-    },
-    "gift-cards-gift-wrap.md": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-05T19:36:06",
-      "item": "Gift Cards"
     },
     "glass-bottles-jars.md": {
       "status": "completed",
@@ -365,535 +347,859 @@
       "model": "meta-llama/llama-4-scout-17b-16e-instruct",
       "completed_at": "2026-05-05T19:37:34",
       "item": "Waxed Cardboard"
+    },
+    "acrylic-plaques-and-awards.md": {
+      "status": "completed",
+      "model": "llama-3.3-70b-versatile",
+      "completed_at": "2026-07-25T15:19:49",
+      "item": "Acrylic Plaques and Awards"
+    },
+    "christmas-trees.md": {
+      "status": "completed",
+      "model": "llama-3.3-70b-versatile",
+      "completed_at": "2026-07-25T15:19:50",
+      "item": "Christmas Tree"
+    },
+    "gift-cards-gift-wrap.md": {
+      "status": "completed",
+      "model": "llama-3.3-70b-versatile",
+      "completed_at": "2026-07-25T15:19:52",
+      "item": "Gift Cards"
     }
   },
   "augment_dataset": {
     "Acrylic Plaques and Awards": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:49",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:18",
       "variations": 4
     },
     "Aerosol Cans": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:50",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:01",
       "variations": 4
     },
     "Aluminum Cans": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:51",
-      "variations": 4
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:04",
+      "variations": 0
     },
     "Aluminum Foil": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:52",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:06",
       "variations": 4
     },
     "Automotive Fluids": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:54",
-      "variations": 4
-    },
-    "plastic shampoo bottle": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:55",
-      "variations": 4
-    },
-    "Books and Magazines": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:56",
-      "variations": 4
-    },
-    "car batteries": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:57",
-      "variations": 4
-    },
-    "Cardboard": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:05:59",
-      "variations": 4
-    },
-    "Carpet": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:00",
-      "variations": 4
-    },
-    "cartons": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:01",
-      "variations": 4
-    },
-    "CDs and Tapes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:03",
-      "variations": 4
-    },
-    "CFLs": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:05",
-      "variations": 4
-    },
-    "Clothing and Accessories": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:08",
-      "variations": 4
-    },
-    "Computer Monitor": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:10",
-      "variations": 4
-    },
-    "Computers": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:11",
-      "variations": 4
-    },
-    "Construction Waste": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:12",
-      "variations": 4
-    },
-    "Cooking Oil": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:14",
-      "variations": 4
-    },
-    "Cookware": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:15",
-      "variations": 4
-    },
-    "Corks": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:18",
-      "variations": 4
-    },
-    "Frozen Food Boxes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:19",
-      "variations": 4
-    },
-    "Furniture": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:20",
-      "variations": 4
-    },
-    "Glass": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:21",
-      "variations": 4
-    },
-    "Household Cleaners": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:23",
-      "variations": 4
-    },
-    "Items Containing Mercury": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:24",
-      "variations": 4
-    },
-    "Large Electronics": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:25",
-      "variations": 4
-    },
-    "Mattress": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:28",
-      "variations": 4
-    },
-    "Medical Sharps": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:29",
-      "variations": 4
-    },
-    "Motor Oil & Filters": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:30",
-      "variations": 4
-    },
-    "Paint": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:32",
-      "variations": 4
-    },
-    "Paper Bags": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:33",
-      "variations": 4
-    },
-    "Paper Cups": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:34",
-      "variations": 4
-    },
-    "Paper": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:35",
-      "variations": 4
-    },
-    "Paperboard": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:37",
-      "variations": 4
-    },
-    "Pesticide Containers": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:38",
-      "variations": 4
-    },
-    "Phone Books": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:39",
-      "variations": 4
-    },
-    "Pillows": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:40",
-      "variations": 4
-    },
-    "Plastic Bags": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:42",
-      "variations": 4
-    },
-    "Plastic Caps & Lids": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:43",
-      "variations": 4
-    },
-    "Plastic Wrap & Film": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:44",
-      "variations": 4
-    },
-    "Rechargeable Batteries": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:46",
-      "variations": 4
-    },
-    "Shredded Paper": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:47",
-      "variations": 4
-    },
-    "Small Appliances": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:48",
-      "variations": 4
-    },
-    "Small Electronics": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:49",
-      "variations": 4
-    },
-    "Steel Cans": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:51",
-      "variations": 4
-    },
-    "Unwanted or Expired Medications": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:52",
-      "variations": 4
-    },
-    "Waxed Cardboard": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:53",
-      "variations": 4
-    },
-    "Fluorescent Tubes": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:55",
-      "variations": 4
-    },
-    "Glass Bottles & Jars": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:56",
-      "variations": 4
-    },
-    "Inkjet and Toner Cartridges": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:57",
-      "variations": 4
-    },
-    "Large Appliances": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:06:58",
-      "variations": 4
-    },
-    "Scrap Metal": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:00",
-      "variations": 4
-    },
-    "Packing Peanuts": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:02",
-      "variations": 4
-    },
-    "Plastic Bottles & Jugs": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:03",
-      "variations": 4
-    },
-    "Shingles": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:05",
-      "variations": 4
-    },
-    "Tires": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:06",
-      "variations": 4
-    },
-    "Gift Cards": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:07",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:09",
       "variations": 4
     },
     "Bathroom Products": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:08",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:11",
+      "variations": 4
+    },
+    "Books and Magazines": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:13",
+      "variations": 4
+    },
+    "car batteries": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:15",
+      "variations": 4
+    },
+    "Cardboard": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:18",
+      "variations": 4
+    },
+    "Carpet": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:20",
+      "variations": 4
+    },
+    "cartons": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:22",
       "variations": 4
     },
     "CDs & Tapes": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:10",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:25",
       "variations": 4
     },
     "Cell Phones": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:11",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:27",
+      "variations": 4
+    },
+    "CFLs": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:29",
+      "variations": 0
+    },
+    "Christmas Trees": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:32",
       "variations": 4
     },
     "Clothing & Accessories": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:12",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:34",
       "variations": 4
     },
     "Computer Monitors": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:13",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:36",
       "variations": 4
     },
-    "Ink Cartridges": {
+    "Computers": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:14",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:38",
       "variations": 4
     },
-    "Mattresses": {
+    "Construction Waste": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:16",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:41",
+      "variations": 0
+    },
+    "Cooking Oil": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:43",
       "variations": 4
     },
-    "Metal": {
+    "Cookware": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:17",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:45",
+      "variations": 0
+    },
+    "Corks": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:48",
       "variations": 4
     },
-    "Tin or Steel Cans": {
+    "Frozen Food Boxes": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:18",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:50",
       "variations": 4
     },
-    "agarbatti ash": {
+    "Furniture": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:19",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:52",
       "variations": 4
     },
-    "clay diya": {
+    "Glass": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:21",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:54",
       "variations": 4
     },
-    "steel tiffin box": {
+    "Household Cleaners": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:22",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:56",
       "variations": 4
     },
-    "coconut shell": {
+    "Items Containing Mercury": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:23",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:41:58",
       "variations": 4
     },
-    "paan wrapper": {
+    "Large Electronics": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:24",
-      "variations": 4
-    },
-    "prasad packaging": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:25",
-      "variations": 4
-    },
-    "jute bag": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:27",
-      "variations": 4
-    },
-    "brass pooja items": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:28",
-      "variations": 4
-    },
-    "thermocol packaging": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:29",
-      "variations": 4
-    },
-    "old saree": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:31",
-      "variations": 4
-    },
-    "LED bulb": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:33",
-      "variations": 4
-    },
-    "expired medicine": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:34",
-      "variations": 4
-    },
-    "autorickshaw battery": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:37",
-      "variations": 4
-    },
-    "coconut oil pouch": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:38",
-      "variations": 4
-    },
-    "sanitary napkin": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:39",
-      "variations": 4
-    },
-    "construction rubble": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:07:41",
-      "variations": 4
-    },
-    "cell phone": {
-      "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:15:50",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:00",
       "variations": 4
     },
     "LED Light Bulbs": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:15:53",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:03",
+      "variations": 4
+    },
+    "Mattresses": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:05",
+      "variations": 4
+    },
+    "Medical Sharps": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:07",
+      "variations": 4
+    },
+    "Motor Oil & Filters": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:10",
+      "variations": 4
+    },
+    "Paint": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:12",
+      "variations": 4
+    },
+    "Paper Bags": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:15",
+      "variations": 4
+    },
+    "Paper Cups": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:17",
+      "variations": 4
+    },
+    "Paper": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:19",
+      "variations": 4
+    },
+    "Paperboard": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:21",
+      "variations": 4
+    },
+    "Pesticide Containers": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:24",
+      "variations": 4
+    },
+    "Phone Books": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:26",
+      "variations": 4
+    },
+    "Pillows": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:28",
+      "variations": 4
+    },
+    "Plastic Bags": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:30",
+      "variations": 4
+    },
+    "Plastic Caps & Lids": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:33",
+      "variations": 4
+    },
+    "Plastic Wrap & Film": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:35",
+      "variations": 4
+    },
+    "Rechargeable Batteries": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:38",
+      "variations": 0
+    },
+    "Shredded Paper": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:40",
+      "variations": 4
+    },
+    "Small Appliances": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:42",
+      "variations": 4
+    },
+    "Small Electronics": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:44",
+      "variations": 4
+    },
+    "Tin or Steel Cans": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:47",
+      "variations": 4
+    },
+    "Unwanted or Expired Medications": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:49",
+      "variations": 4
+    },
+    "Waxed Cardboard": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:51",
+      "variations": 4
+    },
+    "Fluorescent Tubes": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:54",
+      "variations": 4
+    },
+    "Glass Bottles & Jars": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:56",
+      "variations": 4
+    },
+    "Ink Cartridges": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:42:58",
+      "variations": 0
+    },
+    "Large Appliances": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:00",
+      "variations": 4
+    },
+    "Metal": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:02",
       "variations": 4
     },
     "Newspaper": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:15:54",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:05",
+      "variations": 4
+    },
+    "Packing Peanuts": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:07",
+      "variations": 4
+    },
+    "Plastic Bottles & Jugs": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:09",
+      "variations": 4
+    },
+    "Shingles": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:12",
+      "variations": 4
+    },
+    "Tires": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:14",
+      "variations": 0
+    },
+    "Gift Cards": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:23",
+      "variations": 4
+    },
+    "Christmas Tree": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:21",
+      "variations": 4
+    },
+    "agarbatti ash": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:25",
+      "variations": 4
+    },
+    "clay diya": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:28",
+      "variations": 4
+    },
+    "steel tiffin box": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:30",
+      "variations": 4
+    },
+    "coconut shell": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:32",
+      "variations": 4
+    },
+    "paan wrapper": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:35",
+      "variations": 4
+    },
+    "prasad packaging": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:37",
+      "variations": 4
+    },
+    "jute bag": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:39",
+      "variations": 4
+    },
+    "brass pooja items": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:41",
+      "variations": 4
+    },
+    "thermocol packaging": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:43",
+      "variations": 4
+    },
+    "old saree": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:45",
       "variations": 4
     },
     "newspaper bundle": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:15:55",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:48",
+      "variations": 4
+    },
+    "LED bulb": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:50",
+      "variations": 0
+    },
+    "expired medicine": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:52",
       "variations": 4
     },
     "earthen pot": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:15:56",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:55",
       "variations": 4
     },
-    "Christmas Trees": {
+    "autorickshaw battery": {
       "status": "completed",
-      "model": "meta-llama/llama-4-scout-17b-16e-instruct",
-      "completed_at": "2026-05-31T18:16:13",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:57",
+      "variations": 4
+    },
+    "coconut oil pouch": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:43:59",
+      "variations": 4
+    },
+    "sanitary napkin": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:02",
+      "variations": 0
+    },
+    "construction rubble": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:04",
+      "variations": 4
+    },
+    "vegetable peels": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:06",
+      "variations": 4
+    },
+    "banana peel": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:09",
+      "variations": 4
+    },
+    "leftover food": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:11",
+      "variations": 0
+    },
+    "used tea leaves": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:13",
+      "variations": 0
+    },
+    "egg shells": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:16",
+      "variations": 4
+    },
+    "withered flowers": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:18",
+      "variations": 4
+    },
+    "non-veg food waste": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:21",
+      "variations": 4
+    },
+    "watermelon rind": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:23",
+      "variations": 0
+    },
+    "fish waste": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:25",
+      "variations": 4
+    },
+    "spoiled grains": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:28",
+      "variations": 4
+    },
+    "sugarcane bagasse": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:30",
+      "variations": 4
+    },
+    "onion peel": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:33",
+      "variations": 4
+    },
+    "mango seed": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:35",
+      "variations": 0
+    },
+    "betel leaves": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:37",
+      "variations": 4
+    },
+    "milk packet": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:39",
+      "variations": 4
+    },
+    "plastic water bottle": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:41",
+      "variations": 4
+    },
+    "shampoo sachet": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:44",
+      "variations": 4
+    },
+    "corrugated cardboard": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:46",
+      "variations": 4
+    },
+    "glass bottle": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:48",
+      "variations": 4
+    },
+    "plastic grocery bag": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:50",
+      "variations": 4
+    },
+    "yogurt container": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:52",
+      "variations": 4
+    },
+    "Tetra Pak carton": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:55",
+      "variations": 4
+    },
+    "old footwear": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:57",
+      "variations": 4
+    },
+    "metal scrap": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:44:59",
+      "variations": 4
+    },
+    "old books": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:02",
+      "variations": 4
+    },
+    "old bedsheet": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:05",
+      "variations": 4
+    },
+    "mosquito coil": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:07",
+      "variations": 0
+    },
+    "mosquito repellent refill": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:10",
+      "variations": 4
+    },
+    "old paint can": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:12",
+      "variations": 4
+    },
+    "expired nail polish": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:15",
+      "variations": 4
+    },
+    "CFL bulb": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:17",
+      "variations": 4
+    },
+    "tube light": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:19",
+      "variations": 4
+    },
+    "watch battery": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:22",
+      "variations": 4
+    },
+    "insecticide spray": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:24",
+      "variations": 4
+    },
+    "home syringe": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:27",
+      "variations": 4
+    },
+    "kerosene container": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:29",
+      "variations": 0
+    },
+    "mobile charger": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:31",
+      "variations": 4
+    },
+    "old earphones": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:34",
+      "variations": 4
+    },
+    "TV remote": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:36",
+      "variations": 4
+    },
+    "old wires": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:39",
+      "variations": 0
+    },
+    "broken fan": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:41",
+      "variations": 0
+    },
+    "old hard disk": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:44",
+      "variations": 4
+    },
+    "broken laptop": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:46",
+      "variations": 4
+    },
+    "used diaper": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:49",
+      "variations": 0
+    },
+    "used condom": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:51",
+      "variations": 4
+    },
+    "blood-stained cloth": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:54",
+      "variations": 0
+    },
+    "wet wipes": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:56",
+      "variations": 4
+    },
+    "broken tiles": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:45:58",
+      "variations": 4
+    },
+    "cement bag": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:01",
+      "variations": 0
+    },
+    "brick pieces": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:03",
+      "variations": 4
+    },
+    "concrete rubble": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:06",
+      "variations": 4
+    },
+    "chip packet": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:08",
+      "variations": 4
+    },
+    "used toothpaste tube": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:10",
+      "variations": 4
+    },
+    "broken crockery": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:12",
+      "variations": 4
+    },
+    "old toothbrush": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:15",
+      "variations": 4
+    },
+    "old sponge": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:17",
+      "variations": 4
+    },
+    "thermocol": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:19",
+      "variations": 4
+    },
+    "broken glass pieces": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:21",
+      "variations": 4
+    },
+    "old mattress": {
+      "status": "completed",
+      "model": "openai/gpt-oss-120b",
+      "completed_at": "2026-07-25T15:46:23",
       "variations": 4
     }
   }

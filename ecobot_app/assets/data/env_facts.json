@@ -1,0 +1,252 @@
+[
+  {
+    "id": "fact_001",
+    "text": "Recycling one tonne of paper saves 17 trees, 26,000 litres of water, and 4,100 kWh of electricity.",
+    "metadata": {"category": "paper", "source": "CPCB"}
+  },
+  {
+    "id": "fact_002",
+    "text": "India generates over 3.4 million tonnes of plastic waste every year, of which only 60% is recycled.",
+    "metadata": {"category": "plastic", "source": "CPCB"}
+  },
+  {
+    "id": "fact_003",
+    "text": "E-waste contains toxic metals like lead, mercury, and cadmium. Improper disposal contaminates soil and groundwater for decades.",
+    "metadata": {"category": "e_waste", "source": "E-Waste Management Rules 2016"}
+  },
+  {
+    "id": "fact_004",
+    "text": "Under India's E-Waste Management Rules 2016, producers must set up collection centres and take back old electronics from consumers free of charge.",
+    "metadata": {"category": "e_waste", "source": "E-Waste Management Rules 2016"}
+  },
+  {
+    "id": "fact_005",
+    "text": "Composting wet waste at home reduces landfill load and produces nutrient-rich manure that can be used for gardening.",
+    "metadata": {"category": "wet_waste", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_006",
+    "text": "India's Solid Waste Management Rules 2016 make source segregation mandatory. Every household must separate wet, dry, and hazardous waste.",
+    "metadata": {"category": "general", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_007",
+    "text": "A single-use plastic bag takes 500–1000 years to decompose in a landfill. India banned single-use plastics below 75 microns in 2022.",
+    "metadata": {"category": "plastic", "source": "CPCB"}
+  },
+  {
+    "id": "fact_008",
+    "text": "Aluminium can be recycled indefinitely without losing quality. Recycling aluminium uses 95% less energy than producing it from bauxite ore.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_009",
+    "text": "Glass is 100% recyclable and can be recycled endlessly. Using recycled glass in production reduces air pollution by 20% and water pollution by 50%.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_010",
+    "text": "Used cooking oil should never be poured down the drain — it clogs sewers and harms aquatic life. It can be converted into biodiesel.",
+    "metadata": {"category": "wet_waste", "source": "general"}
+  },
+  {
+    "id": "fact_011",
+    "text": "India generated approximately 1.6 million tonnes of e-waste in 2022, ranking it among the top five e-waste producing countries globally.",
+    "metadata": {"category": "e_waste", "source": "Global E-Waste Monitor"}
+  },
+  {
+    "id": "fact_012",
+    "text": "Rechargeable lithium-ion batteries contain cobalt and lithium — both critical and finite resources. Returning them to authorised e-waste recyclers recovers these materials.",
+    "metadata": {"category": "e_waste", "source": "E-Waste Management Rules 2016"}
+  },
+  {
+    "id": "fact_013",
+    "text": "CFL bulbs contain mercury vapour. Breaking one indoors releases mercury. They must be disposed of at hazardous waste collection points, not in regular bins.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_014",
+    "text": "Used motor oil from one oil change can contaminate one million litres of fresh water. It should be taken to authorised collection centres.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_015",
+    "text": "Food waste accounts for roughly 50% of all municipal solid waste in Indian cities. Wet waste composting reduces methane emissions from landfills.",
+    "metadata": {"category": "wet_waste", "source": "CPCB"}
+  },
+  {
+    "id": "fact_016",
+    "text": "Newspaper and cardboard are the most recycled paper materials in India. Ensure they are dry and free of food grease before placing in the blue dry-waste bin.",
+    "metadata": {"category": "paper", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_017",
+    "text": "PET (Polyethylene Terephthalate) plastic bottles — used for water and cold drinks — are among the most recycled plastics. Look for the recycling symbol with number 1.",
+    "metadata": {"category": "plastic", "source": "general"}
+  },
+  {
+    "id": "fact_018",
+    "text": "Plastic bags, straws, and multi-layer packaging (like chips packets) are non-recyclable and end up in landfills or as litter. Reduce and refuse before recycling.",
+    "metadata": {"category": "plastic", "source": "CPCB"}
+  },
+  {
+    "id": "fact_019",
+    "text": "Sanitary waste such as diapers and sanitary pads must be wrapped and placed in the black sanitary bin. They are not recyclable and require special handling.",
+    "metadata": {"category": "sanitary", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_020",
+    "text": "Construction debris like broken tiles, concrete, and bricks can be crushed and reused as aggregates. Many Indian cities have C&D waste processing plants.",
+    "metadata": {"category": "construction", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_021",
+    "text": "India recycles about 25% of its plastic waste through the informal sector — rag pickers and scrap dealers — who handle most of the country's recycling.",
+    "metadata": {"category": "plastic", "source": "CPCB"}
+  },
+  {
+    "id": "fact_022",
+    "text": "Extended Producer Responsibility (EPR) in India requires brands to collect and recycle packaging waste equivalent to what they introduce to the market.",
+    "metadata": {"category": "general", "source": "Plastic Waste Management Rules 2016"}
+  },
+  {
+    "id": "fact_023",
+    "text": "Organic waste sent to landfills produces methane — a greenhouse gas 25 times more potent than CO2. Home composting can eliminate this emission entirely.",
+    "metadata": {"category": "wet_waste", "source": "general"}
+  },
+  {
+    "id": "fact_024",
+    "text": "Tetrapak and multi-layer pouches require specialised recycling facilities. They are not accepted in standard dry-waste streams. Look for brand take-back programs.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_025",
+    "text": "Paint tins containing dried paint are general waste. Tins with liquid paint are hazardous and must go to a hazardous waste collection point.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_026",
+    "text": "Medicines and expired drugs should never be flushed down toilets or drains — they contaminate water bodies. Return them to pharmacy take-back programs.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_027",
+    "text": "Steel (tin) cans are 100% recyclable and one of the most recycled materials in India. Rinse before placing in the blue dry-waste bin.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_028",
+    "text": "Tyres are non-biodegradable and classified as hazardous waste. They can be retreaded, converted to rubber crumb for roads, or used in construction.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_029",
+    "text": "India's Bio-Medical Waste Management Rules 2016 require healthcare facilities to segregate waste into four colour-coded bags: yellow, red, white, and blue.",
+    "metadata": {"category": "hazardous", "source": "Bio-Medical Waste Management Rules 2016"}
+  },
+  {
+    "id": "fact_030",
+    "text": "Cardboard boxes should be flattened before being placed in the dry-waste bin. Removing tape and staples improves recyclability.",
+    "metadata": {"category": "paper", "source": "general"}
+  },
+  {
+    "id": "fact_031",
+    "text": "Every tonne of recycled steel saves 1.1 tonnes of iron ore, 630 kg of coal, and 55 kg of limestone — and uses 75% less energy than virgin steel production.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_032",
+    "text": "India produces over 9,000 tonnes of plastic waste per day. Less than 40% is collected by formal recycling systems; the rest leaks into the environment.",
+    "metadata": {"category": "plastic", "source": "CPCB"}
+  },
+  {
+    "id": "fact_033",
+    "text": "Coconut shells, sugarcane bagasse, and crop residue are wet waste that can be composted or converted to biogas through anaerobic digestion.",
+    "metadata": {"category": "wet_waste", "source": "general"}
+  },
+  {
+    "id": "fact_034",
+    "text": "The blue dry-waste bin accepts paper, cardboard, glass, metals, and hard plastics. Multi-layer packaging, food-soiled items, and sanitary waste do NOT go here.",
+    "metadata": {"category": "dry_waste", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_035",
+    "text": "The green wet-waste bin accepts all biodegradable kitchen and garden waste — vegetable peels, fruit waste, eggshells, tea leaves, and garden trimmings.",
+    "metadata": {"category": "wet_waste", "source": "SWM Rules 2016"}
+  },
+  {
+    "id": "fact_036",
+    "text": "Mercury in fluorescent tubes and thermometers is a neurotoxin. Even small amounts can cause serious health damage. Always dispose of at authorised e-waste or hazardous waste centres.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_037",
+    "text": "Plastic bottle caps are often made of a different plastic type than the bottle. Some recyclers accept both; check local guidelines before assuming they go together.",
+    "metadata": {"category": "plastic", "source": "general"}
+  },
+  {
+    "id": "fact_038",
+    "text": "India produces about 700,000 tonnes of hazardous waste annually from industries. Improper disposal causes long-term soil and groundwater contamination.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_039",
+    "text": "Banana peels decompose in 2 years, apple cores in 2 months, and orange peels in 6 months — all suitable for the green wet-waste bin or home composting.",
+    "metadata": {"category": "wet_waste", "source": "general"}
+  },
+  {
+    "id": "fact_040",
+    "text": "India generates approximately 62 million tonnes of municipal solid waste annually. Only 43 million tonnes is collected and 11.9 million tonnes treated.",
+    "metadata": {"category": "general", "source": "CPCB Annual Report"}
+  },
+  {
+    "id": "fact_041",
+    "text": "Jute bags are 100% biodegradable and decompose within 1–2 years. They are a sustainable alternative to plastic carry bags.",
+    "metadata": {"category": "general", "source": "general"}
+  },
+  {
+    "id": "fact_042",
+    "text": "Agarbatti (incense stick) ash and puja flowers are wet waste and should go in the green bin. They decompose quickly and enrich compost.",
+    "metadata": {"category": "wet_waste", "source": "general"}
+  },
+  {
+    "id": "fact_043",
+    "text": "Broken ceramics and crockery are non-recyclable and cannot go in the glass recycling stream. Wrap carefully and place in the grey non-recyclable bin.",
+    "metadata": {"category": "non_recyclable", "source": "general"}
+  },
+  {
+    "id": "fact_044",
+    "text": "Aerosol cans (deodorant, paint spray) are hazardous waste if not empty. Empty, depressurised cans can be placed in the dry-waste metal recycling stream.",
+    "metadata": {"category": "hazardous", "source": "CPCB"}
+  },
+  {
+    "id": "fact_045",
+    "text": "Old mobile phones contain gold, silver, copper, and palladium. One tonne of mobile phones contains more gold than 40 tonnes of gold ore.",
+    "metadata": {"category": "e_waste", "source": "global"}
+  },
+  {
+    "id": "fact_046",
+    "text": "Newspaper left in the sun bleaches and loses fibre strength. Store waste paper indoors, dry, and free from moisture before handing it to the kabadiwala.",
+    "metadata": {"category": "paper", "source": "general"}
+  },
+  {
+    "id": "fact_047",
+    "text": "Milkpacks and juice cartons (Tetra Pak) are multi-layer packaging — plastic, aluminium, and cardboard laminated together. They require specialised facilities to recycle.",
+    "metadata": {"category": "dry_waste", "source": "general"}
+  },
+  {
+    "id": "fact_048",
+    "text": "Styrofoam (expanded polystyrene) is rarely recyclable in Indian cities. It is lightweight, bulky, and contamination-prone — avoid purchasing products packaged in it.",
+    "metadata": {"category": "non_recyclable", "source": "CPCB"}
+  },
+  {
+    "id": "fact_049",
+    "text": "Rubber chappals and footwear are made from non-recyclable synthetic materials. Old footwear can be donated or dropped at brand take-back points.",
+    "metadata": {"category": "non_recyclable", "source": "general"}
+  },
+  {
+    "id": "fact_050",
+    "text": "Disposing of a fully charged lithium battery in a landfill is a fire hazard. In India, battery collection boxes are available at select electronics stores and e-waste kiosks.",
+    "metadata": {"category": "e_waste", "source": "E-Waste Management Rules 2016"}
+  }
+]

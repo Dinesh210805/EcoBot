@@ -1,0 +1,177 @@
+[
+  {
+    "id": "prod_001",
+    "text": "Tetra Pak cartons (juice boxes, milk cartons) are made of paperboard, aluminium, and polyethylene laminated together. They require specialised recycling. Remove straws and caps before disposal. Tetra Pak India runs a take-back program in select cities.",
+    "metadata": {"brand": "Tetra Pak", "category": "dry_waste", "recyclable": false}
+  },
+  {
+    "id": "prod_002",
+    "text": "Amul milk pouches are LDPE (Low-Density Polyethylene) plastic. Rinse, dry, and hand them to the kabadiwala or place in the dry-waste bin. Some municipal bodies collect them for road construction via the plastic waste management initiative.",
+    "metadata": {"brand": "Amul", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_003",
+    "text": "Bisleri and other PET water bottles (plastic code 1) are highly recyclable. Remove the label and cap, rinse, and crush flat before placing in the blue dry-waste bin. Do not mix with food waste.",
+    "metadata": {"brand": "Bisleri", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_004",
+    "text": "Parle-G and other biscuit wrappers are multi-layer plastic packaging (BOPP/metallised film). They are not recyclable through standard streams. Place in the grey non-recyclable bin.",
+    "metadata": {"brand": "Parle", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_005",
+    "text": "Samsung India operates an authorised e-waste take-back program. Old Samsung phones, tablets, and accessories can be dropped at Samsung service centres or authorised collection points for safe recycling.",
+    "metadata": {"brand": "Samsung", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_006",
+    "text": "Apple India runs a device trade-in and recycling program. Old iPhones, MacBooks, and accessories can be returned at Apple Authorised Service Providers or via the Apple Trade In portal.",
+    "metadata": {"brand": "Apple", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_007",
+    "text": "Hindustan Unilever's Surf Excel and Rin detergent pouches are multi-layer flexible plastics — not recyclable via blue-bin stream. HUL participates in EPR-mandated collection; look for local take-back events.",
+    "metadata": {"brand": "Hindustan Unilever", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_008",
+    "text": "Maggi noodle wrappers (Nestle) are multi-layer flexible packaging — not recyclable in standard streams. Nestle India has EPR obligations under Plastic Waste Management Rules; check for local collection drives.",
+    "metadata": {"brand": "Nestle", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_009",
+    "text": "Nokia and HMD phones are covered under E-Waste Management Rules 2016. They can be returned at Nokia/HMD service centres or authorised e-waste collection points for safe recycling.",
+    "metadata": {"brand": "Nokia", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_010",
+    "text": "Coca-Cola and Thums Up PET bottles (code 1) are recyclable. Rinse, crush, and place in the dry-waste bin. The Coca-Cola Foundation in India supports plastic waste collection through NGO partnerships.",
+    "metadata": {"brand": "Coca-Cola", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_011",
+    "text": "Fevicol and adhesive containers (Pidilite) are hazardous if not fully empty and hardened. Empty hardened containers go in the dry-waste bin. Partially filled containers are hazardous waste.",
+    "metadata": {"brand": "Pidilite", "category": "hazardous", "recyclable": false}
+  },
+  {
+    "id": "prod_012",
+    "text": "Asian Paints tins that are fully dry and empty can be placed in the metal recycling stream (dry-waste bin). Tins with liquid paint are hazardous waste and must go to a CPCB-authorised facility.",
+    "metadata": {"brand": "Asian Paints", "category": "hazardous", "recyclable": false}
+  },
+  {
+    "id": "prod_013",
+    "text": "Reliance Jio and other SIM cards contain gold and other metals. They are e-waste. Return them to Jio stores or authorised e-waste centres. Do not discard in regular bins.",
+    "metadata": {"brand": "Jio", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_014",
+    "text": "Syska, Havells, and Philips LED bulbs are e-waste. They contain electronic components and should be returned to the brand's take-back program or e-waste collection centres — not placed in regular bins.",
+    "metadata": {"brand": "Syska/Havells/Philips", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_015",
+    "text": "Colgate and Dabur toothpaste tubes are multi-layer plastic and aluminium laminates — not recyclable in standard streams. Place in the grey non-recyclable bin. Both brands have EPR commitments in India.",
+    "metadata": {"brand": "Colgate/Dabur", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_016",
+    "text": "Flipkart and Amazon India use bubble wrap, air pillows, and stretch film for packaging — all LDPE plastics. Check if your city's kabadiwala accepts them; otherwise place in the dry-waste bin for specialist sorting.",
+    "metadata": {"brand": "Flipkart/Amazon", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_017",
+    "text": "Dell India has an authorised e-waste take-back program. Old Dell laptops, desktops, monitors, and peripherals can be collected at no charge. Contact Dell India support to arrange pick-up or find a drop-off point.",
+    "metadata": {"brand": "Dell", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_018",
+    "text": "HP India offers a free recycling program for HP cartridges, computers, and printers through authorised partners. Empty ink and toner cartridges can be dropped at HP partner stores.",
+    "metadata": {"brand": "HP", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_019",
+    "text": "Duracell and Eveready alkaline batteries (AA, AAA, 9V) contain manganese dioxide and zinc. They are classified as solid waste — not hazardous — in India and can go in the dry-waste bin if no battery collection point is nearby. Prefer collection points where available.",
+    "metadata": {"brand": "Duracell/Eveready", "category": "dry_waste", "recyclable": false}
+  },
+  {
+    "id": "prod_020",
+    "text": "Surf Excel, Ariel, and other detergent cartons (cardboard boxes) are 100% recyclable paper/cardboard. Remove any plastic scoops inside and place the cardboard box flat in the dry-waste bin.",
+    "metadata": {"brand": "HUL/P&G", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_021",
+    "text": "Godrej Aer, All Out, and mosquito repellent devices contain electronic components and liquid chemicals. The liquid refill is hazardous waste; the electronic unit is e-waste. Dispose at separate collection points.",
+    "metadata": {"brand": "Godrej", "category": "hazardous", "recyclable": false}
+  },
+  {
+    "id": "prod_022",
+    "text": "Maaza, Frooti, and other mango drink Tetra Paks are multi-layer cartons. Rinse and check for Tetra Pak collection points in your city (Mumbai, Delhi, Bengaluru have active collection hubs).",
+    "metadata": {"brand": "Maaza/Frooti", "category": "dry_waste", "recyclable": false}
+  },
+  {
+    "id": "prod_023",
+    "text": "Hero and Honda motorcycle batteries are sealed lead-acid batteries — hazardous waste. The dealer is obligated under Battery Waste Management Rules 2022 to take back old batteries when selling new ones.",
+    "metadata": {"brand": "Hero/Honda", "category": "hazardous", "recyclable": true}
+  },
+  {
+    "id": "prod_024",
+    "text": "Tupperware and similar branded food containers are made of PP (polypropylene, code 5) — recyclable but rarely accepted in curbside streams. Check with your local recycler. Donate usable containers instead of discarding.",
+    "metadata": {"brand": "Tupperware", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_025",
+    "text": "LG India has a registered e-waste collection program. Old LG TVs, refrigerators, washing machines, and phones can be handed back during new appliance delivery or dropped at LG service centres.",
+    "metadata": {"brand": "LG", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_026",
+    "text": "Bosch and Whirlpool large appliances (washing machines, refrigerators) contain refrigerants and metal. They are e-waste. Dealers are required by law to take back old appliances under EPR obligations.",
+    "metadata": {"brand": "Bosch/Whirlpool", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_027",
+    "text": "Patanjali and Himalaya product bottles are typically HDPE (code 2) plastic — widely recyclable. Rinse and place in the dry-waste bin. Check that tubes are squeezed empty before disposal.",
+    "metadata": {"brand": "Patanjali/Himalaya", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_028",
+    "text": "Kirloskar and Crompton pump oil and lubricant containers are hazardous waste when they contain residual oil. Even small amounts of oil render plastic containers non-recyclable in standard streams.",
+    "metadata": {"brand": "Kirloskar/Crompton", "category": "hazardous", "recyclable": false}
+  },
+  {
+    "id": "prod_029",
+    "text": "Boat, boAt, and Noise earphones and headphones are e-waste under India's E-Waste Management Rules. Return to the brand's authorised service centres for safe recycling.",
+    "metadata": {"brand": "boAt/Noise", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_030",
+    "text": "Woodland and Red Tape shoes have rubber soles and synthetic uppers — non-recyclable through standard waste streams. Donate wearable shoes. Worn-out shoes with rubber soles can be dropped at rubber recycling points.",
+    "metadata": {"brand": "Woodland/Red Tape", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_031",
+    "text": "Fevistik glue sticks (Pidilite) are made of PVA plastic with a polypropylene barrel. When empty, the barrel (PP, code 5) can go in the dry-waste bin. Do not dispose of half-used ones in regular bins.",
+    "metadata": {"brand": "Pidilite", "category": "dry_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_032",
+    "text": "Maruti and Tata car tyres are hazardous waste under CPCB norms. Tyres can be retreaded, converted to rubber crumb for road surfacing, or used in civil construction. Return to authorised dealers or tyre collection centres.",
+    "metadata": {"brand": "Maruti/Tata", "category": "hazardous", "recyclable": true}
+  },
+  {
+    "id": "prod_033",
+    "text": "Cadbury Dairy Milk and 5 Star chocolate wrappers are aluminium-plastic laminate (non-recyclable). Place in the grey non-recyclable bin. Cadbury India has EPR commitments but no consumer take-back scheme yet.",
+    "metadata": {"brand": "Cadbury/Mondelez", "category": "non_recyclable", "recyclable": false}
+  },
+  {
+    "id": "prod_034",
+    "text": "Ola Electric and Ather scooter lithium batteries are e-waste. Contact the manufacturer's service centre for battery disposal. Do NOT attempt to puncture or disassemble — risk of fire.",
+    "metadata": {"brand": "Ola Electric/Ather", "category": "e_waste", "recyclable": true}
+  },
+  {
+    "id": "prod_035",
+    "text": "Dettol and Savlon antiseptic liquid plastic bottles (HDPE) are recyclable. Rinse thoroughly to remove chemical residue before placing in the dry-waste bin.",
+    "metadata": {"brand": "Dettol/Savlon", "category": "dry_waste", "recyclable": true}
+  }
+]

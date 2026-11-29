@@ -101,20 +101,24 @@
     "source_file": "automotive-fluids.md"
   },
   {
-    "item": "plastic shampoo bottle",
+    "item": "Bathroom Products",
     "aliases": [
-      "shampoo container",
-      "lotion bottle"
+      "Shampoo Bottles",
+      "Lotion Bottles",
+      "Mouthwash Bottles",
+      "Toilet Paper Rolls",
+      "Tissue Boxes",
+      "Bandage Boxes"
     ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
-    "reason": "Plastic bottles marked #1 or #2, such as shampoo and lotion bottles, are widely accepted for recycling and can be placed in the dry waste bin for processing.",
+    "reason": "These items are made of recyclable materials like plastic, cardboard, and paper, and can be easily processed into new products.",
     "preparation_steps": [
-      "Rinse the bottle to remove any remaining product",
-      "Remove any pumps or caps, as they may not be recyclable",
-      "Place the bottle in the recycling bin"
+      "Rinse bottles quickly to remove excess contents",
+      "Remove caps and lids",
+      "Flatten cardboard and paper products"
     ],
     "safety_notes": null,
     "special_facility_required": false,
@@ -223,44 +227,45 @@
     "source_file": "cartons.md"
   },
   {
-    "item": "CDs and Tapes",
+    "item": "CDs & Tapes",
     "aliases": [
-      "Compact Discs",
-      "Cassette Tapes",
-      "VHS Tapes",
-      "DVDs"
+      "CDs",
+      "DVDs",
+      "VHS tapes",
+      "audio tapes",
+      "video tapes"
     ],
-    "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
-    "recyclable": false,
-    "reason": "CDs and tapes are made of a mixture of different plastic resins, including polystyrene, polycarbonate, polypropylene, and polyethylene terephthalate, which are not widely accepted by curbside recycling programs due to limited market demand.",
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "They contain a mixture of different plastic resins and have limited recycling markets, but can be recycled through specialized facilities.",
     "preparation_steps": [
-      "Remove any paper sleeves or inserts, as these can be recycled with other paper",
-      "Consider donating or selling CDs and tapes to secondhand stores or online marketplaces",
-      "If recycling, ensure CDs and tapes are clean and free of debris"
+      "Remove any paper sleeves",
+      "Donate or sell to secondhand stores or online marketplaces",
+      "Use for DIY art projects"
     ],
     "safety_notes": null,
     "special_facility_required": true,
     "source_file": "cds-tapes.md"
   },
   {
-    "item": "cell phone",
+    "item": "Cell Phones",
     "aliases": [
-      "mobile phone",
-      "smartphone"
+      "Mobile Phones",
+      "Smartphones"
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
-    "reason": "Cell phones contain hazardous materials like lithium-ion batteries and require special transportation for recycling, making them unsuitable for regular waste streams and necessitating proper disposal through designated e-waste channels.",
+    "reason": "Cell phones contain hazardous materials like lithium-ion batteries and electronic components that require special handling and recycling.",
     "preparation_steps": [
-      "Transfer data from the old phone to the new one, with possible assistance from the store.",
-      "Factory reset the phone to remove all personal data and consider removing the SIM card as an added precaution.",
-      "Remove the cell phone battery, especially if it's a lithium-ion battery, as it requires special handling for recycling."
+      "Transfer data from your old phone to your new phone or a computer.",
+      "Factory reset your phone to remove all data.",
+      "Remove the SIM card and, if possible, the battery."
     ],
-    "safety_notes": "Handle cell phone batteries with care, as they can be hazardous if not disposed of properly.",
+    "safety_notes": "Lithium-ion batteries require special transportation for recycling.",
     "special_facility_required": true,
     "source_file": "cell-phones.md"
   },
@@ -304,44 +309,45 @@
     "source_file": "christmas-trees.md"
   },
   {
-    "item": "Clothing and Accessories",
+    "item": "Clothing & Accessories",
     "aliases": [
-      "Clothing",
-      "Accessories",
-      "Textiles"
+      "Textiles",
+      "Apparel",
+      "Fashion items"
     ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
-    "reason": "Clothing and accessories can be recycled through various channels, including clothing swaps, consignment stores, thrift stores, and specialized clothing recycling programs.",
+    "reason": "Clothing and accessories can be reused, repurposed, or recycled, reducing waste and supporting sustainable fashion practices.",
     "preparation_steps": [
-      "Sort clothing into great condition, good condition, and poor condition",
-      "Donate great-condition clothing to consignment stores or clothing swaps",
-      "Donate good-condition clothing to thrift stores or charity donations",
-      "Recycle poor-condition clothing through specialized clothing recycling programs"
+      "Sort items into three piles: great condition, good condition, and poor condition.",
+      "Donate great-condition items to clothing swaps or consignment stores.",
+      "Donate good-condition items to thrift stores or charity organizations.",
+      "Recycle poor-condition items through designated clothing recycling programs or drop-off locations."
     ],
     "safety_notes": null,
     "special_facility_required": false,
     "source_file": "clothing-accessories.md"
   },
   {
-    "item": "Computer Monitor",
+    "item": "Computer Monitors",
     "aliases": [
-      "CRT Monitor",
-      "LCD Screen"
+      "CRT monitors",
+      "LCD monitors",
+      "computer screens"
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
-    "reason": "Computer monitors contain toxic metals like lead and mercury, which need to be handled carefully and recycled responsibly.",
+    "reason": "Computer monitors contain toxic metals like lead and mercury that require special handling and recycling to prevent environmental contamination.",
     "preparation_steps": [
       "Unplug the DVI, HDMI or VGA cable from your monitor (as well as the CPU) to lighten the load and prevent tripping.",
       "Use a dolly or a rolling chair to transport the monitor to your car.",
       "Place a towel or blanket down in the car and put the monitor face down on top."
     ],
-    "safety_notes": "Handle with care, as CRT monitors can be heavy and fragile.",
+    "safety_notes": "Handle with care to avoid breaking and potential exposure to toxic materials.",
     "special_facility_required": true,
     "source_file": "computer-monitors.md"
   },
@@ -353,7 +359,7 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Computers contain valuable metals like gold, silver, and platinum that can be recovered and reused. They also contain hazardous materials that require special handling.",
     "preparation_steps": [
@@ -556,7 +562,7 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Large electronics contain hazardous metals like lead and mercury, which are toxic if released in the environment. Recycling them helps to prevent environmental pollution.",
     "preparation_steps": [
@@ -577,9 +583,9 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
-    "reason": "The glass, metal, and plastic used in LED bulbs are recyclable, and reusing these finite, non-renewable resources helps conserve the EarthÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s resources and reduces the volume of waste sent to landfills.",
+    "reason": "The glass, metal, and plastic used in LED bulbs are recyclable, and reusing these finite, non-renewable resources helps conserve the EarthÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢s resources and reduces the volume of waste sent to landfills.",
     "preparation_steps": [
       "Turn off the lamp or light before removing the LED bulb from the fixture.",
       "Wrap each bulb separately in a plastic bag to reduce breakage and to protect workers if bulbs do break, if required by the recycler.",
@@ -590,19 +596,21 @@
     "source_file": "led-light-bulbs.md"
   },
   {
-    "item": "Mattress",
+    "item": "Mattresses",
     "aliases": [
-      "Bed",
-      "Sleeping Pad"
+      "Bed mattresses",
+      "Sleeping mattresses"
     ],
     "category": "non_recyclable",
     "bin_color": "grey",
-    "bin_label": "Bulk Waste",
+    "bin_label": "Non-Recyclable Waste",
     "recyclable": false,
-    "reason": "Mattresses are bulky and contain a mix of materials that are difficult to recycle, making them non-recyclable in most cases. However, some companies may accept mattresses for recycling, but this is not a common practice.",
+    "reason": "Mattresses are typically too large and complex for curbside recycling, but can be recycled through specialized programs.",
     "preparation_steps": [
-      "Check with local recycling programs or hauling companies to see if they accept mattresses for recycling.",
-      "Consider donating a used mattress to a secondhand store or charity, but be aware that acceptance rules vary by location."
+      "Check with local retailers for take-back programs",
+      "Contact local recycling centers for bulk collection",
+      "Donate to second-hand stores that accept mattresses",
+      "Hire a professional hauler for large-scale recycling"
     ],
     "safety_notes": null,
     "special_facility_required": true,
@@ -926,7 +934,7 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Most small appliances are mainly composed of metal, like steel, and have useful materials that are pretty easy to recycle.",
     "preparation_steps": [
@@ -950,7 +958,7 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Small electronics contain heavy metals and other hazardous materials that can contaminate soil and water if not disposed of properly. Recycling them helps to conserve natural resources and reduce waste.",
     "preparation_steps": [
@@ -964,20 +972,20 @@
     "source_file": "small-electronics.md"
   },
   {
-    "item": "Steel Cans",
+    "item": "Tin or Steel Cans",
     "aliases": [
-      "Tin Cans",
-      "Bi-Metal Cans"
+      "Steel Cans",
+      "Bi-metal Cans"
     ],
     "category": "dry_waste",
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
-    "reason": "Steel cans are highly recyclable and can be recycled infinitely with no loss of quality, making them a valuable resource to recycle.",
+    "reason": "Steel cans are made of recyclable metal and can be recycled infinitely with no loss of quality.",
     "preparation_steps": [
-      "Most steel cans will have a paper label, which does not need to be removed.",
-      "Rinse your cans to remove any leftover food.",
-      "Completely remove the lid and insert it into the can, then pinch the top so it closes."
+      "Rinse cans to remove any leftover food",
+      "Remove the lid and insert it into the can",
+      "Pinch the top of the can to close it"
     ],
     "safety_notes": null,
     "special_facility_required": false,
@@ -1065,24 +1073,23 @@
     "source_file": "glass-bottles-jars.md"
   },
   {
-    "item": "Inkjet and Toner Cartridges",
+    "item": "Ink Cartridges",
     "aliases": [
-      "Ink Cartridges",
       "Toner Cartridges",
       "Printer Cartridges"
     ],
-    "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
-    "recyclable": false,
-    "reason": "Inkjet and toner cartridges are not recyclable through regular curbside recycling programs, but can be taken to participating office supply stores or mailed back to manufacturers for recycling.",
+    "category": "e_waste",
+    "bin_color": "red",
+    "bin_label": "E-Waste",
+    "recyclable": true,
+    "reason": "Ink cartridges contain hazardous materials like ink and metal, and can be reused or recycled to conserve natural resources and reduce landfill waste.",
     "preparation_steps": [
-      "Check with local office supply stores or manufacturers for specific recycling programs and guidelines.",
-      "Remove any labels and caps from the cartridges.",
-      "Empty any remaining ink from the cartridges."
+      "Check with local retailers like Office Depot, Staples, Best Buy, or Target for drop-off locations",
+      "Use the Earth911 recycling locator to find local options",
+      "Call ahead to confirm store policies"
     ],
-    "safety_notes": null,
-    "special_facility_required": true,
+    "safety_notes": "Ink cartridges may contain hazardous materials, handle with care",
+    "special_facility_required": false,
     "source_file": "ink-cartridges.md"
   },
   {
@@ -1093,7 +1100,7 @@
     ],
     "category": "e_waste",
     "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Large appliances contain recyclable metals and hazardous materials like Freon, which must be handled properly to prevent environmental harm.",
     "preparation_steps": [
@@ -1101,7 +1108,7 @@
       "Confirm whether the recycler removes Freon, or contact a professional to do the Freon removal before recycling.",
       "Ask the delivery company if it will haul away your old appliance.",
       "Consider donating still-working products.",
-      "Tape any doors with masking or duct tape so they don’t fly open during transport.",
+      "Tape any doors with masking or duct tape so they donÃ¢â‚¬â„¢t fly open during transport.",
       "Use a dolly to transport the appliance."
     ],
     "safety_notes": "Be cautious when handling large appliances, as they can be heavy and may contain hazardous materials.",
@@ -1109,9 +1116,9 @@
     "source_file": "large-appliances.md"
   },
   {
-    "item": "Scrap Metal",
+    "item": "Metal",
     "aliases": [
-      "Metal",
+      "Scrap Metal",
       "Ferrous Metal",
       "Nonferrous Metal"
     ],
@@ -1119,12 +1126,13 @@
     "bin_color": "blue",
     "bin_label": "Dry Recyclable",
     "recyclable": true,
-    "reason": "Scrap metal is valuable and can be recycled for money, helping to conserve limited supply materials and reduce landfill waste.",
+    "reason": "Metal is a valuable material that can be recycled to conserve natural resources and make new products, and it can also make you money.",
     "preparation_steps": [
-      "Check if the product is at least 50% metal.",
-      "Separate metal from other materials if possible.",
+      "Ensure the product is at least 50 percent metal.",
+      "Separate metal parts from non-metal parts if possible.",
       "Identify whether the metal is ferrous (iron and steel) or nonferrous (aluminum, copper, and other metals) using a magnet.",
-      "Use Earth911's recycling directory to find a scrap metal recycler near you and contact them for current payouts and minimum material requirements."
+      "Find a scrap metal recycler near you and contact them for current payouts and requirements.",
+      "Bring identification when recycling scrap metal."
     ],
     "safety_notes": null,
     "special_facility_required": true,
@@ -1246,197 +1254,59 @@
     "source_file": "gift-cards-gift-wrap.md"
   },
   {
-    "item": "Bathroom Products",
+    "item": "Acrylic Plaques and Awards",
     "aliases": [
-      "Shampoo Bottles",
-      "Lotion Bottles",
-      "Mouthwash Bottles",
-      "Toilet Paper Rolls",
-      "Tissue Boxes",
-      "Bandage Boxes"
-    ],
-    "category": "dry_waste",
-    "bin_color": "blue",
-    "bin_label": "Dry Recyclable",
-    "recyclable": true,
-    "reason": "These items are made of recyclable materials like plastic, cardboard, and paper, and can be easily processed into new products.",
-    "preparation_steps": [
-      "Rinse bottles quickly to remove excess contents",
-      "Remove caps and lids",
-      "Flatten cardboard and paper products"
-    ],
-    "safety_notes": null,
-    "special_facility_required": false,
-    "source_file": "bathroom-products.md"
-  },
-  {
-    "item": "CDs & Tapes",
-    "aliases": [
-      "CDs",
-      "DVDs",
-      "VHS tapes",
-      "audio tapes",
-      "video tapes"
-    ],
-    "category": "e_waste",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
-    "recyclable": true,
-    "reason": "They contain a mixture of different plastic resins and have limited recycling markets, but can be recycled through specialized facilities.",
-    "preparation_steps": [
-      "Remove any paper sleeves",
-      "Donate or sell to secondhand stores or online marketplaces",
-      "Use for DIY art projects"
-    ],
-    "safety_notes": null,
-    "special_facility_required": true,
-    "source_file": "cds-tapes.md"
-  },
-  {
-    "item": "Cell Phones",
-    "aliases": [
-      "Mobile Phones",
-      "Smartphones"
-    ],
-    "category": "e_waste",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
-    "recyclable": true,
-    "reason": "Cell phones contain hazardous materials like lithium-ion batteries and electronic components that require special handling and recycling.",
-    "preparation_steps": [
-      "Transfer data from your old phone to your new phone or a computer.",
-      "Factory reset your phone to remove all data.",
-      "Remove the SIM card and, if possible, the battery."
-    ],
-    "safety_notes": "Lithium-ion batteries require special transportation for recycling.",
-    "special_facility_required": true,
-    "source_file": "cell-phones.md"
-  },
-  {
-    "item": "Clothing & Accessories",
-    "aliases": [
-      "Textiles",
-      "Apparel",
-      "Fashion items"
-    ],
-    "category": "dry_waste",
-    "bin_color": "blue",
-    "bin_label": "Dry Recyclable",
-    "recyclable": true,
-    "reason": "Clothing and accessories can be reused, repurposed, or recycled, reducing waste and supporting sustainable fashion practices.",
-    "preparation_steps": [
-      "Sort items into three piles: great condition, good condition, and poor condition.",
-      "Donate great-condition items to clothing swaps or consignment stores.",
-      "Donate good-condition items to thrift stores or charity organizations.",
-      "Recycle poor-condition items through designated clothing recycling programs or drop-off locations."
-    ],
-    "safety_notes": null,
-    "special_facility_required": false,
-    "source_file": "clothing-accessories.md"
-  },
-  {
-    "item": "Computer Monitors",
-    "aliases": [
-      "CRT monitors",
-      "LCD monitors",
-      "computer screens"
-    ],
-    "category": "e_waste",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
-    "recyclable": true,
-    "reason": "Computer monitors contain toxic metals like lead and mercury that require special handling and recycling to prevent environmental contamination.",
-    "preparation_steps": [
-      "Unplug the DVI, HDMI or VGA cable from your monitor (as well as the CPU) to lighten the load and prevent tripping.",
-      "Use a dolly or a rolling chair to transport the monitor to your car.",
-      "Place a towel or blanket down in the car and put the monitor face down on top."
-    ],
-    "safety_notes": "Handle with care to avoid breaking and potential exposure to toxic materials.",
-    "special_facility_required": true,
-    "source_file": "computer-monitors.md"
-  },
-  {
-    "item": "Ink Cartridges",
-    "aliases": [
-      "Toner Cartridges",
-      "Printer Cartridges"
-    ],
-    "category": "e_waste",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
-    "recyclable": true,
-    "reason": "Ink cartridges contain hazardous materials like ink and metal, and can be reused or recycled to conserve natural resources and reduce landfill waste.",
-    "preparation_steps": [
-      "Check with local retailers like Office Depot, Staples, Best Buy, or Target for drop-off locations",
-      "Use the Earth911 recycling locator to find local options",
-      "Call ahead to confirm store policies"
-    ],
-    "safety_notes": "Ink cartridges may contain hazardous materials, handle with care",
-    "special_facility_required": false,
-    "source_file": "ink-cartridges.md"
-  },
-  {
-    "item": "Mattresses",
-    "aliases": [
-      "Bed mattresses",
-      "Sleeping mattresses"
+      "Lucite",
+      "Polymethyl Methacrylate (PMMA)"
     ],
     "category": "non_recyclable",
     "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_label": "Non-Recyclable",
     "recyclable": false,
-    "reason": "Mattresses are typically too large and complex for curbside recycling, but can be recycled through specialized programs.",
+    "reason": "Not accepted by local transfer stations",
     "preparation_steps": [
-      "Check with local retailers for take-back programs",
-      "Contact local recycling centers for bulk collection",
-      "Donate to second-hand stores that accept mattresses",
-      "Hire a professional hauler for large-scale recycling"
+      "Separate from wood or metal attachments",
+      "Take to local kabadiwala or municipal collection"
     ],
     "safety_notes": null,
     "special_facility_required": true,
-    "source_file": "mattresses.md"
+    "source_file": "acrylic-plaques-and-awards.md"
   },
   {
-    "item": "Metal",
+    "item": "Christmas Tree",
     "aliases": [
-      "Scrap Metal",
-      "Ferrous Metal",
-      "Nonferrous Metal"
+      "Xmas Tree"
     ],
-    "category": "dry_waste",
-    "bin_color": "blue",
-    "bin_label": "Dry Recyclable",
+    "category": "wet_waste",
+    "bin_color": "green",
+    "bin_label": "Wet Waste",
     "recyclable": true,
-    "reason": "Metal is a valuable material that can be recycled to conserve natural resources and make new products, and it can also make you money.",
+    "reason": "Reduces methane",
     "preparation_steps": [
-      "Ensure the product is at least 50 percent metal.",
-      "Separate metal parts from non-metal parts if possible.",
-      "Identify whether the metal is ferrous (iron and steel) or nonferrous (aluminum, copper, and other metals) using a magnet.",
-      "Find a scrap metal recycler near you and contact them for current payouts and requirements.",
-      "Bring identification when recycling scrap metal."
-    ],
-    "safety_notes": null,
-    "special_facility_required": true,
-    "source_file": "metal.md"
-  },
-  {
-    "item": "Tin or Steel Cans",
-    "aliases": [
-      "Steel Cans",
-      "Bi-metal Cans"
-    ],
-    "category": "dry_waste",
-    "bin_color": "blue",
-    "bin_label": "Dry Recyclable",
-    "recyclable": true,
-    "reason": "Steel cans are made of recyclable metal and can be recycled infinitely with no loss of quality.",
-    "preparation_steps": [
-      "Rinse cans to remove any leftover food",
-      "Remove the lid and insert it into the can",
-      "Pinch the top of the can to close it"
+      "Remove ornaments and decorations",
+      "Take to local municipal collection"
     ],
     "safety_notes": null,
     "special_facility_required": false,
-    "source_file": "tin-or-steel-cans.md"
+    "source_file": "christmas-trees.md"
+  },
+  {
+    "item": "Gift Cards",
+    "aliases": [
+      "Plastic Gift Cards",
+      "PVC Gift Cards"
+    ],
+    "category": "hazardous",
+    "bin_color": "red",
+    "bin_label": "Hazardous Waste",
+    "recyclable": true,
+    "reason": "Contains PVC",
+    "preparation_steps": [
+      "Take to local e-waste collection",
+      "Give to municipal hazardous waste collection"
+    ],
+    "safety_notes": "Handle with care, may be sharp",
+    "special_facility_required": true,
+    "source_file": "gift-cards-gift-wrap.md"
   }
 ]

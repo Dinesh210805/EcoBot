@@ -25,10 +25,10 @@ OUTPUT_FILE = Path(__file__).resolve().parents[1] / "data" / "processed" / "disp
 
 SLEEP_BETWEEN_CALLS = 1.0
 MAX_RETRIES_PER_KEY = 4
-MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+MODEL = "openai/gpt-oss-120b"
 STAGE = "convert_to_json"
 
-DISTILL_PROMPT = """You are a waste disposal data extraction expert. Given raw markdown scraped from an earth911.com recycling guide page, extract a structured disposal guide entry.
+DISTILL_PROMPT = """You are a waste disposal data extraction expert focused on Indian cities. Given raw markdown from a recycling guide, extract a structured disposal guide entry.
 
 Return a JSON object with EXACTLY this schema:
 {
@@ -36,26 +36,31 @@ Return a JSON object with EXACTLY this schema:
   "aliases": ["<alternative name 1>", "<alternative name 2>"],
   "category": "<one of: wet_waste | dry_waste | hazardous | e_waste | sanitary | construction | non_recyclable>",
   "bin_color": "<one of: green | blue | red | black | grey>",
-  "bin_label": "<human-readable bin label, e.g. 'Wet Waste', 'Dry Recyclable', 'Hazardous Waste'>",
+  "bin_label": "<use EXACTLY one of: Wet Waste | Dry Recyclable | Hazardous Waste | E-Waste | Sanitary Waste | Construction & Demolition Waste | Non-Recyclable>",
   "recyclable": true or false,
-  "reason": "<1-2 sentence explanation of why it goes in that bin>",
-  "preparation_steps": ["<step 1>", "<step 2>", "<step 3>"],
+  "reason": "<1-2 sentence explanation tailored for Indian disposal context>",
+  "preparation_steps": ["<step 1>", "<step 2>"],
   "safety_notes": "<safety warning if hazardous, or null>",
   "special_facility_required": true or false
 }
 
-Category mapping:
-- wet_waste -> green bin (food scraps, garden waste, organic)
-- dry_waste -> blue bin (paper, cardboard, glass, clean plastic, metal)
-- hazardous -> red bin (batteries, chemicals, paint, pesticides, motor oil)
-- e_waste -> red bin (electronics, cables, appliances)
-- sanitary -> black bin (diapers, sanitary pads, medical waste)
-- construction -> grey bin (rubble, tiles, wood from demolition)
-- non_recyclable -> grey bin (contaminated/multi-layer plastics, dirty packaging)
+Category -> bin mapping (STRICT — bin_label must match):
+- wet_waste -> green -> "Wet Waste"
+- dry_waste -> blue -> "Dry Recyclable"
+- hazardous -> red -> "Hazardous Waste"
+- e_waste -> red -> "E-Waste"
+- sanitary -> black -> "Sanitary Waste"
+- construction -> grey -> "Construction & Demolition Waste"
+- non_recyclable -> grey -> "Non-Recyclable"
 
-Rules:
-- preparation_steps must have at least 1 step
-- reason must be at least 15 characters
+Indian context rules:
+- Reference Indian systems: kabadiwala, municipal corporation, dry/wet waste segregation
+- Never reference US/EU-specific terms (curbside, mail-in programs, Earth911, TerraCycle)
+- preparation_steps should be practical for Indian households (e.g., "take to local kabadiwala", "give to municipal collection")
+
+JSON rules:
+- preparation_steps must have 1-3 steps
+- reason must be 15-120 characters
 - Return ONLY valid JSON, no markdown fences, no extra text"""
 
 
