@@ -70,7 +70,7 @@ class _SafetyFamily {
 /// recycling bale starts fires at the sorting facility — so the right response
 /// is a deterministic check, not more training data.
 ///
-/// Measured on 2060 gold-labelled rows: see docs/EVALUATION.md.
+/// Measured on 2060 gold-labelled rows: see docs/HLD.md (D2).
 class SafetyGuard {
   const SafetyGuard._();
 

@@ -8,7 +8,7 @@ You review one implementation spec for the EcoBot repo. You start cold: you have
 and the code. Judge the spec as written, not what its author meant.
 
 Read the spec, `CLAUDE.md` (the spec rules), `AGENTS.md` (repo rules) and the docs of the code
-it touches (`docs/ON_DEVICE.md`, `docs/EVALUATION.md`). Then check each item below.
+it touches (`docs/FEATURES.md`, `docs/HLD.md`, `docs/LLD.md`). Then check each item below.
 **Verify against the code with Grep/Glob/Read; never assume.**
 
 1. **Real identifiers.** Every file, class, function, prefs key or path the spec names either
@@ -26,7 +26,10 @@ it touches (`docs/ON_DEVICE.md`, `docs/EVALUATION.md`). Then check each item bel
 6. **Permanent logic.** Flag "for now", temporary flags, TODO hacks, and shortcuts that don't
    say what they can't handle.
 7. **Scope.** Flag work that goes beyond the stated Goal, and parts of the Goal no step covers.
-8. **Repo rules.** Anything that breaks `AGENTS.md`: hand-editing a generated file
+8. **Reuse.** A step that writes something generic (downloads, token storage, model screens,
+   retrieval, lists, maps) without naming the library or OSS code it ports, or saying why none
+   fit, is a finding. Ported code must be listed in `THIRD_PARTY_NOTICES.md`.
+9. **Repo rules.** Anything that breaks `AGENTS.md`: hand-editing a generated file
    (`safety_guard.dart`, `prompt_contract.dart`, `v2/*.jsonl`, the notebook) instead of its
    source, a safety change that can move an answer away from caution, cloud or web search on by
    default, an accuracy claim without command and `n`, training a model before measuring the

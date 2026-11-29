@@ -1,6 +1,6 @@
 """Metric definitions for EcoBot classification.
 
-Every number EcoBot reports — in `docs/EVALUATION.md`, in the notebook, in the
+Every number EcoBot reports — in `docs/HLD.md`, in the notebook, in the
 in-app evaluation screen — is defined exactly once, here.
 
 Design notes that matter more than the code

@@ -23,7 +23,8 @@ takes text or a photo. Classification runs on the phone; cloud providers are opt
 - `data/finetuning/v2/`: train/val/test split. `test.jsonl` is the gold set.
 - `fine_tuning/ecobot_gemma4_unsloth.ipynb`: QLoRA notebook for Colab/Kaggle (generated).
 
-Design docs: `docs/ON_DEVICE.md` (architecture), `docs/EVALUATION.md`, `docs/MODEL_CARD.md`.
+Design docs: `docs/FEATURES.md` (scope), `docs/HLD.md` (architecture, evidence), `docs/LLD.md` (modules, schema).
+Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOFF.md`.
 
 ## Build and test
 ```
@@ -69,6 +70,32 @@ in the same commit. `safety_guard_test.dart` pins the lexicon term count so a ha
 | `sanitary` | Black |
 | `construction`, `non_recyclable` | Grey |
 
+## Code style: scalable, plain, easy to read
+Write code that a new teammate (or a fresh AI session) understands in one read.
+
+**Scalable means it grows by data, not by code.**
+- New items, aliases, facilities and models are rows in `assets/pack/pack.json` or
+  `assets/models.json`, never `if` branches or Dart constants.
+- One entry point per job: `ClassificationService.classify()`, `ModelManager`,
+  `Retriever.retrieve()`. Callers never reach past them.
+- Logic in pure functions (input → output, no I/O) so it can be tested without a phone.
+  I/O (SQLite, files, network, model) stays at the edges, in services.
+
+**Plain means no cleverness and no speculation.**
+- No interface with one implementation, no factory for one product, no config for a value
+  that never changes, no "for later" hooks. Add the abstraction when the second case arrives.
+- Explicit over clever: named variables over chained one-liners, `switch` over maps of
+  closures, early returns over nesting (max 3 levels).
+- Functions ≲ 40 lines, files ≲ 400 lines. One file, one concern. Split when a file needs a
+  table of contents.
+- Immutable models (`final` fields, `copyWith`). Model states as `sealed` classes or enums,
+  not strings or bool flags.
+- Failure is explicit: a tier that can't answer returns `null`, and errors are caught at the
+  service edge and turned into a user message. Never swallow an error silently.
+- Names say what something is in the domain: `binLabel`, `packVersion`, `retrieveTop3`. Not
+  `data`, `helper`, `manager2`.
+- Prefer the library's way (flutter_edge_ai, Riverpod, sqflite) over a wrapper around it.
+
 ## Comment standard
 Comments are read by humans **and** by coding agents arriving cold. Write them so that a reader
 with no chat history can change the code safely.
@@ -90,4 +117,4 @@ interviewing the user and approved before any code. `CLAUDE.md` has the workflow
 ## Before you commit
 - Code that nothing references is dead. Delete it, don't leave it "for later".
 - Run `flutter test` and the safety pytest. Both must pass.
-- Update `docs/ON_DEVICE.md` / `docs/EVALUATION.md` when you change what they describe.
+- Update `docs/FEATURES.md` status and `docs/HLD.md` / `docs/LLD.md` when you change what they describe.

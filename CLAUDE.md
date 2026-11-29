@@ -1,5 +1,40 @@
 @AGENTS.md
 
+# Session protocol: mandatory, no exceptions
+
+Context is lost between sessions, so it is kept in four files, and they are kept current.
+
+| File | Holds | Rule |
+|---|---|---|
+| `docs/HANDOFF.md` | where we are, the next action, open questions, gotchas, the prompt for the next session | Overwritten at every session end |
+| `README.md` → Progress | status of every step | Tick and strike through with a timestamp; never delete a line |
+| `docs/PLAN.md` | what each step is, and where sessions break (`⟂ new session`) | Edit only when the plan changes, and say why |
+| `docs/specs/...` | the detailed design and the step checkboxes for the current phase | As in section 4 below |
+
+**At session start**, before anything else:
+1. Read `docs/HANDOFF.md`, the README Progress list, the current phase in `docs/PLAN.md`, and
+   the open spec.
+2. State in one line where we are and what you will do. If HANDOFF and the code disagree (for
+   example a step marked done but tests red), say so and stop for direction.
+
+**When a step finishes** (its Done-when check passed and was shown):
+1. Tick it in the spec.
+2. In the README, change `- [ ] P1.2 Text` to `- [x] ~~P1.2 Text~~ — done YYYY-MM-DD HH:MM`.
+   Get the time from `date "+%Y-%m-%d %H:%M"`; never guess it.
+
+**At session end.** End at the first `⟂ new session` mark in PLAN, or when the context is
+about 60% used, or after one compaction, whichever comes first:
+1. Make sure the working tree is green: tests pass, or revert to the last green commit and
+   say so.
+2. Rewrite `docs/HANDOFF.md` completely: timestamp, phase and step, branch, last commit,
+   uncommitted files, what was done, the exact next action, open questions, gotchas learned,
+   and a **paste-ready prompt** that tells the next session what to read and do first.
+3. Ask the user to commit, or commit if they already said to. Then tell them: "Start a new
+   session and paste the prompt from docs/HANDOFF.md."
+
+Never end a session without step 2. A gotcha that cost time goes into HANDOFF, and into AGENTS.md
+if it is permanent.
+
 # How Claude works in this repo
 
 Every non-trivial task goes **interview → spec → spec review → user approval → small steps, each
@@ -86,6 +121,11 @@ check whether an open spec already covers it and extend that one instead.
   shortcut says what it can't handle and what would replace it.
 - **No over-engineering.** No interface with one implementation, no config for a fixed value, no
   step for a need nobody has yet. Prefer reusing what the repo already has.
+- **Reuse before writing.** Before designing a part, look for code that already does it:
+  the `flutter_edge_ai` / `flutter_gemma` example app, Google AI Edge Gallery, pub.dev packages,
+  other OSS. Each step names what it copies or ports (file, repo, licence), or says why nothing
+  fit. Ported code keeps its copyright header and goes into `THIRD_PARTY_NOTICES.md`. Reuse never
+  lowers the bar: ported code meets the same tests and comment standard as our own.
 - **Measure before you train.** Any spec that trains or swaps a model first runs the stock model
   on `data/finetuning/v2/test.jsonl` and states the bar it must beat.
 - **No 100% perfection.** Aim for reliable and done; polish can be its own later spec.

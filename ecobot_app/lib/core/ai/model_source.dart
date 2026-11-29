@@ -18,7 +18,7 @@ import 'package:ecobot_app/core/config/app_config.dart';
 /// Kept behind one interface because the bundling decision has a hard external
 /// constraint (APK size) that can only be settled by building. If the bundled
 /// APK turns out to be untenable, this is one constant to flip rather than a
-/// rewrite. See docs/ON_DEVICE.md for the measured sizes.
+/// rewrite. See docs/HLD.md section 5 for the measured sizes.
 abstract interface class ModelSource {
   /// Human-readable name for Settings.
   String get label;

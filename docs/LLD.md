@@ -1,0 +1,409 @@
+# EcoBot — Low-Level Design
+
+> **Last reviewed:** 2026-11-29. Implements [HLD.md](HLD.md). Names marked `(new)` don't exist
+> yet; everything else is a real identifier in `ecobot_app/lib/` or `scripts/`.
+
+## 1. Module map
+
+```
+ecobot_app/lib/
+├── main.dart, app_shell.dart        app start, bottom navigation
+├── providers.dart                   Riverpod wiring: the only place objects are constructed
+├── features/                        screens; no business logic
+│   ├── scan/ (new, from eco_ai/)    input box, camera button, result card
+│   ├── history/  nearby/ (from map/)  settings/ (incl. models, diagnostics)
+├── core/
+│   ├── services/classification_service.dart   the cascade; single guard exit
+│   ├── services/history_service.dart
+│   ├── ai/prompt_contract.dart      GENERATED: schema, bin table, validate, repair
+│   ├── ai/safety_guard.dart         GENERATED: caution-only lexicon
+│   ├── ai/gemma_service.dart        on-device inference
+│   ├── ai/model_manager.dart (new)  allowlist + device check + file check; replaces edge_model_service.dart + model_source.dart
+│   ├── ai/hf_token_store.dart (new) ported from flutter_gemma example services/auth_token_service.dart
+│   ├── ai/cloud_classifier.dart, providers/   optional cloud adapters
+│   ├── data/pack_loader.dart (new)  loads assets/pack/pack.json, re-seeds SQLite
+│   ├── data/lookup.dart (new)       exact / alias / keyword tier; replaces bundled_classifier.dart
+│   ├── rag/retriever.dart (new)     hybrid BM25 + vectors, RRF; replaces knowledge_base.dart
+│   ├── db/app_database.dart         schema + migrations
+│   ├── geo/                         location, haversine
+│   └── eval/on_device_eval.dart     golden-set runner (Diagnostics)
+└── models/                          WasteClassification, Facility, WasteItem
+```
+
+**Rule:** `features/` read state through providers and call services. Services never import
+`features/`. Generated files are never edited by hand (see [AGENTS.md](../AGENTS.md)).
+
+**Deleted in v1:** `bundled_classifier.dart` (its 1322 lines of data move into the pack),
+`knowledge_base.dart`, `edge_model_service.dart`, `model_source.dart`, `search/exa_search.dart`,
+`eco/eco_impact.dart`, `services/chat_service.dart`, `features/onboarding/` (setup moves into
+one first-run model card on Scan). Dependencies removed: `speech_to_text`,
+`flutter_local_notifications`, `csv`, `file_picker`. Replaced: `flutter_gemma*` → `flutter_edge_ai`,
+`flutter_edge_ai_litertlm`, `flutter_edge_ai_embeddings`, and its SQLite RAG store (same author,
+renamed upstream). Added: `flutter_secure_storage`, `material_symbols_icons`, `flutter_svg`.
+
+## 2. The answer contract
+
+One JSON object, produced by every tier, defined in `scripts/finetune/schema.py` and generated
+into `PromptContract`.
+
+```json
+{
+  "category": "wet_waste|dry_waste|hazardous|e_waste|sanitary|construction|non_recyclable|unknown",
+  "bin_color": "set from category by code, never trusted from the model",
+  "bin_label": "set from category by code",
+  "recyclable": true,
+  "confidence": "high|medium|low",
+  "reason": "one sentence",
+  "preparation_steps": ["..."],
+  "safety_notes": "string or null",
+  "special_facility_required": false,
+  "clarification_question": "required when confidence is low or category is unknown"
+}
+```
+
+Processing of raw model text, in order:
+1. `PromptContract.extractJson(raw)`: strip fences and take the first JSON object.
+2. `PromptContract.validate(answer)`: returns a list of errors.
+3. `PromptContract.repair(answer)`: overwrites `bin_color` / `bin_label` from the category
+   and fills missing optional fields. If it is still invalid, the tier returns `null` and the
+   cascade falls through.
+
+Domain object: `WasteClassification` (fields mirror the contract plus `id`, `itemName`,
+`source`, `timestamp`). The cascade wraps it in `ClassificationResult`, which adds `method`,
+`responseTimeMs`, `retrievedNotes` and `safetyOverride`.
+
+## 3. Text classification sequence (F1, F3, F5, F6)
+
+```mermaid
+sequenceDiagram
+    participant UI as Scan screen
+    participant CS as ClassificationService
+    participant DB as SQLite
+    participant LK as Lookup
+    participant RT as Retriever
+    participant GM as GemmaService
+    participant SG as SafetyGuard
+    UI->>CS: classify("purana charger")
+    CS->>CS: normalise via alias map
+    CS->>DB: correction for "old charger"?
+    DB-->>CS: none
+    CS->>LK: match("old charger")
+    LK-->>CS: miss or low confidence
+    CS->>RT: top3("old charger")
+    RT-->>CS: 3 passages
+    CS->>GM: classify(item, context)
+    GM-->>CS: JSON answer or null on timeout
+    CS->>CS: extractJson, validate, repair
+    CS->>SG: guard(item, answer)
+    SG-->>CS: answer, raised to e_waste if needed
+    CS->>DB: insert history row
+    CS-->>UI: ClassificationResult with method and notes
+```
+
+`classify()` is the only public entry. `_applyGuardrail` runs on every return path. That is
+the invariant the safety tests protect.
+
+**Clarification (F3):** when the result has `clarificationQuestion`, the result card shows the
+question with a text field. The reply calls `classify("<original item>: <reply>")`, so it is
+the same entry and the same guard. At most 2 clarification rounds; after that the result stays
+`unknown` with a "take it to a dry-waste collection point and ask" step.
+
+**Correction (F6):** `CorrectionStore.save(normalisedItem, category)` (new) writes to
+`corrections`. The cascade checks corrections before lookup and builds the answer from the
+pack's category template. The guard still runs. If the guard overrides a correction, the UI
+shows "EcoBot kept this as hazardous because it contains a battery".
+
+## 4. Photo sequence (F2)
+
+```mermaid
+sequenceDiagram
+    participant UI as Scan screen
+    participant GM as GemmaService
+    participant CS as ClassificationService
+    UI->>UI: image_picker, resize to 768px, JPEG
+    UI->>GM: describe(imageBytes)
+    GM-->>UI: name and material, e.g. "plastic water bottle, PET"
+    UI->>UI: show "Is this a plastic water bottle?" with an editable field
+    UI->>CS: classify(confirmedName)
+    CS-->>UI: result, same path as text
+```
+
+- `GemmaService.describe(Uint8List image)` (new) opens a session with `supportImage: true`
+  (available in `flutter_gemma` 1.5.2). The prompt asks for a short noun phrase only, not a
+  classification.
+- With no on-device model, the cloud vision call is used only if the user set a key. Otherwise
+  the screen asks the user to type the name.
+- The photo is not stored. History keeps the confirmed name only.
+- **Verify first:** that the published E2B `.litertlm` includes the vision encoder. If it
+  doesn't, F2 needs a different model file; that is the first step of the F2 spec.
+
+## 5. Model lifecycle (F10)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Checking
+    Checking --> Unsupported: RAM or storage below allowlist
+    Checking --> Absent: supported, no file
+    Checking --> Verifying: file present
+    Absent --> Downloading: user taps Download
+    Downloading --> Downloading: interrupted, library restarts with backoff
+    Downloading --> NeedsToken: 401 or 403
+    NeedsToken --> Downloading: token saved
+    Downloading --> Verifying: bytes complete
+    Verifying --> Ready: size and SHA-256 match
+    Verifying --> Absent: mismatch, file deleted
+    Ready --> Loaded: first classify or warm-up
+    Loaded --> Ready: unload on low memory
+    Ready --> Absent: user deletes model
+    Unsupported --> [*]
+```
+
+`ModelManager` (new) owns this state machine and exposes it as a Riverpod `Notifier`, so the
+Scan banner and Settings → Models render from one state. It is a thin layer: the transfer itself
+is the library's installer (`installModel(...).fromNetwork(url, token:).withProgress(...)`),
+which already runs large downloads in an Android foreground service, retries with backoff and
+throws a typed `DownloadException` (401/403/404/429/5xx). Hugging Face's CDN doesn't support
+resuming, so an interrupted download restarts; we don't fight that.
+
+- **Allowlist** `assets/models.json` (new), schema ported from Edge Gallery's
+  `model_allowlists/*.json`:
+
+  ```json
+  {"id": "gemma-4-e2b", "kind": "llm", "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
+   "sizeInBytes": 2588147712, "sha256": "<pinned>", "minDeviceMemoryInGb": 6, "llmSupportImage": true,
+   "gated": false, "defaultConfig": {"maxTokens": 1024, "maxOutputTokens": 384, "temperature": 0.2}}
+  ```
+
+  Entries: Gemma 4 E2B (default), Gemma 4 E4B (opt-in), EmbeddingGemma 2 Text 270M
+  (`kind: "embedder"`, 164,626,432 bytes). `minDeviceMemoryInGb` starts at Edge Gallery's
+  published values for the same model class (6 GB for E2B, 8 GB for E4B) and is corrected by
+  the F12 benchmark. Swapping a model means editing this file, not code.
+- **Device check:** total RAM ≥ `minDeviceMemoryInGb`, and free storage ≥ 1.2 × `sizeInBytes`.
+- **File check:** size, then SHA-256 in a background isolate, before the first load. A
+  mismatch deletes the file.
+- **Token:** `HfTokenStore` (new, ported from the `flutter_gemma` example's
+  `auth_token_service.dart`) keeps an optional token in `flutter_secure_storage`. It is passed
+  only to `huggingface.co` URLs. `NeedsToken` shows: accept the licence on the model page (link),
+  create a read token (link), paste.
+- **Lookup-only mode:** while the LLM isn't `Ready`/`Loaded`, `GemmaService.isReady` is false
+  and the cascade skips the model tier (it already does this). While the embedder is missing,
+  `Retriever` runs BM25 only.
+
+## 6. Inference control
+
+- **Single flight.** `GemmaService` keeps one model instance and runs one generation at a
+  time. A second call waits on the same `Future` lock. LiteRT-LM can't run two sessions on one
+  model in parallel anyway.
+- **Timeout.** Each generation has a timeout (start at 20 s; set it from the measured p95 × 2).
+  On timeout, it returns `null` and the cascade falls through.
+- **Output cap.** `maxTokens` is sized to the contract, so a run-on can't stall the UI.
+- **Warm-up.** After `Ready`, one short prompt loads the model while the user types, hiding
+  the cold-load cost.
+- **Not built:** a result cache. Lookup and corrections already serve repeats instantly; add a
+  cache only if the measured model p95 shows repeated slow queries matter.
+
+## 7. Retrieval (F13)
+
+```mermaid
+flowchart LR
+    Q["Query, after alias normalise"] --> B["BM25 over documents, in memory"]
+    Q --> E{"Embedder ready?"}
+    E -- yes --> V["EmbeddingGemma 2 query vector"] --> K["sqlite-vec KNN, top 10"]
+    E -- no --> F
+    B -- "top 10" --> F["RRF: score = sum of 1 / (60 + rank)"]
+    K --> F
+    F --> T["Top 3 passages into the prompt"]
+```
+
+- **Index build:** on first launch, and after a pack version bump, `Retriever.index(documents)`
+  builds BM25 in memory (~226 docs, milliseconds). It also embeds every document into the
+  library's SQLite vector store **in a background isolate**. BM25 serves queries until that
+  finishes. Each vector row stores `doc_id` and `pack_version`, so a bump replaces them
+  cleanly.
+- **Query:** BM25 top 10 and vector top 10 (when ready), fused with RRF (k = 60), top 3 returned.
+  RRF uses only ranks, so BM25 scores and cosine distances never need calibrating against each
+  other.
+- **Prompt budget:** 3 passages, each cut at 600 characters, so input stays well inside
+  `maxTokens`.
+- **Port:** BM25 follows `scripts/eval/retrieval_eval.py` (k1 = 1.5, b = 0.75, the same tokenizer),
+  so the Python floor and the phone rank identically. The test feeds both the same 20 queries and
+  compares their top-3 lists.
+- **Measured switch:** Diagnostics runs the golden set three ways (no retrieval, BM25, hybrid)
+  and the leak-free alias set two ways (BM25, hybrid). The one with numbers stays the default.
+
+## 8. UI (F14)
+
+Simple and calm: Material 3, one accent colour (green), system font, no animations beyond
+the standard Material transitions. Every screen answers one question.
+
+```mermaid
+flowchart LR
+    subgraph NAV["Bottom navigation"]
+        S["Scan"]
+        H["History"]
+        N["Nearby"]
+    end
+    S --> R["Result card"]
+    R -- "Wrong?" --> C["Pick the right category"]
+    R -- "needs facility" --> N
+    R -- "question" --> S
+    G["Settings gear"] --> M["Models, Cloud keys, Diagnostics, About"]
+```
+
+| Screen | What is on it, top to bottom |
+|---|---|
+| **Scan** | Model status banner only when it matters ("Download the offline model, 2.6 GB"); one text field "What are you throwing away?" with a camera icon button; recent 3 items as chips |
+| **Result card** | Big bin block: bin colour + category label + icon (e.g. 🔋 "Hazardous, red bin"); safety note in an error-coloured box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; footer: confidence, "Why?" (source + passages), "Wrong?" |
+| **Clarify** | The question in plain words, a text field, two or three suggested answers as chips when the model gives them |
+| **History** | Search field; list rows with icon, item, bin colour dot + label, date; swipe to delete |
+| **Nearby** | List first (works offline): name, distance, accepts, "Directions" button; a map toggle when online |
+| **Settings** | Models (status, size, delete, HF token), Cloud provider (off by default), Diagnostics, About + licences |
+
+Rules:
+- **Never colour alone.** Every bin shows colour + text label + icon. Category colours are the
+  CPCB bin colours, darkened where needed to reach 4.5:1 contrast for text.
+- **Words a layperson uses.** "Wet waste (kitchen)", not `wet_waste`; "Not sure? Tell me more",
+  not "low confidence".
+- **Touch targets ≥ 48 dp**, semantic labels on every icon button, layouts that reflow at 200%
+  text.
+- **All strings in ARB** from day one, so the v1.1 Hindi UI is a translation, not a refactor.
+- **Icons:** Material Symbols Rounded for the UI (`material_symbols_icons`). One Fluent Emoji
+  flat SVG per category and for common items (battery, bottle, banana peel, phone, paint can),
+  bundled under `assets/icons/`. Only the files we use ship.
+- **Ported:** the model download and downloaded-models screens start from the `flutter_gemma`
+  example (`model_download_screen.dart`, `downloaded_models_screen.dart`), restyled to this
+  layout.
+
+## 9. Data pack (F9)
+
+Built by `scripts/build_pack.py` (new) and written to `ecobot_app/assets/pack/pack.json`:
+
+```json
+{
+  "version": 3,
+  "built_at": "2026-12-01",
+  "items":      [{"name": "newspaper", "category": "dry_waste", "steps": ["..."], "safety": null}],
+  "aliases":    [{"alias": "raddi", "item": "newspaper"}],
+  "keywords":   [{"pattern": "battery", "category": "hazardous", "confidence": "high"}],
+  "documents":  [{"id": "dg-12", "title": "Paint cans", "text": "..."}],
+  "facilities": [{"name": "...", "lat": 12.97, "lng": 77.59, "accepts": ["e_waste"],
+                  "source": "CPCB authorised recyclers list", "source_date": "2026-10-01"}]
+}
+```
+
+- **Sources:** `data/processed/*.json` (documents, items), the keyword rules now hard-coded in
+  `bundled_classifier.dart`, `data/facilities.csv`, and the CPCB recycler list from
+  `scraping/crawl_cpcb.py`.
+- **Build-time validation:** every category is in the contract enum, every alias points to an
+  item, every facility has coordinates and a source. A bad row fails the build, not the phone.
+- **On the phone:** `PackLoader.ensureSeeded()` compares `pack.version` to `meta.pack_version`.
+  If they differ, it replaces `items`, `aliases`, `keywords` and `facilities` in one
+  transaction. `history` and `corrections` are never touched. Then `Retriever.index(documents)`
+  runs (§7).
+
+## 10. SQLite schema (target, schema version 3)
+
+```mermaid
+erDiagram
+    META {
+        text key PK
+        text value
+    }
+    ITEMS {
+        integer id PK
+        text name
+        text category
+        text steps_json
+        text safety_notes
+        integer special_facility
+    }
+    ALIASES {
+        text alias PK
+        integer item_id FK
+    }
+    KEYWORDS {
+        integer id PK
+        text pattern
+        text category
+        text confidence
+    }
+    FACILITIES {
+        integer id PK
+        text name
+        real lat
+        real lng
+        text accepts_json
+        text address
+        text phone
+        text source
+        text source_date
+    }
+    HISTORY {
+        text id PK
+        text item_name
+        text input_kind
+        text category
+        text confidence
+        text method
+        integer response_ms
+        integer safety_override
+        text model_id
+        integer pack_version
+        text created_at
+    }
+    CORRECTIONS {
+        text item_key PK
+        text category
+        text created_at
+    }
+    ITEMS ||--o{ ALIASES : "known as"
+```
+
+Migration 2 → 3 (in `AppDatabase.onUpgrade`):
+1. Create `meta`, `aliases`, `keywords`, `corrections`. Rename `waste_items` → `items`.
+2. Add to `history`: `input_kind`, `method`, `response_ms`, `safety_override`, `model_id`,
+   `pack_version`. Existing rows get `NULL`.
+3. Drop `complaints`, `gamification`, `collection_schedule` (features cut).
+4. Set `meta.schema_version = 3`. `PackLoader` then seeds.
+
+Test: `migration_test.dart` (new) builds a v2 database with history rows, upgrades it, and
+checks the rows survive and the dropped tables are gone.
+
+`history.model_id` and `pack_version` record *what* produced each answer. That makes a
+reported bad answer reproducible.
+
+## 11. Keys and privacy (F11)
+
+- Provider keys move from `shared_preferences` (plain text today, `providers.dart`) to
+  `flutter_secure_storage` (Android Keystore). There is a one-time migration on first launch,
+  then the old prefs entries are deleted.
+- `cloudClassifierProvider` builds no client when no key is set. Test: with empty keys,
+  `CloudClassifier.isAvailable` is false and no `dio` instance targets a provider host.
+- Nothing is logged off the phone. There's no analytics SDK and no crash reporter in v1.
+
+## 12. Diagnostics (F12)
+
+- **Versions:** app version, `pack.version`, `model_id`, schema version.
+- **Golden run:** `OnDeviceEval` runs `assets/eval/golden.jsonl` through `classify()`. It
+  reports accuracy, unknown rate, guard-override count, p50 and p95 latency, `n`, the device
+  model and Android version. The metric definitions mirror `scripts/eval/metrics.py`.
+- **Export:** JSONL of eval rows plus `corrections` via the share sheet. `scripts/eval/run_eval.py`
+  reads the same format, so phone and laptop numbers are directly comparable.
+
+## 13. Testing
+
+| Level | What | Where |
+|---|---|---|
+| Property | Guard can only raise caution, over lexicon × categories | `scripts/eval/test_safety.py`, `test/safety_guard_test.dart` |
+| Contract | extract, validate and repair on malformed model output | `test/prompt_contract_test.dart` |
+| Unit | Cascade order and fall-through with fake tiers; corrections still guarded | `test/classification_service_test.dart` (new) |
+| Unit | BM25 matches the Python ranking; RRF fusion; BM25-only when no embedder | `test/retriever_test.dart` (new) |
+| Widget | Result card: label + icon present for every category; 200% text, no overflow | `test/result_card_test.dart` (new) |
+| Unit | Model state machine: restart, size/SHA mismatch, 401 → NeedsToken, unsupported device | `test/model_manager_test.dart` (new) |
+| Migration | v2 → v3 keeps history | `test/migration_test.dart` (new) |
+| Build | Pack schema validation; generated Dart matches Python | `scripts/build_pack.py`, `emit_dart_*.py` in CI |
+| Accuracy | Golden set offline and on a real phone | `scripts/eval/run_eval.py`, Diagnostics |
+
+CI (`.github/workflows/ci.yml`, new): `flutter analyze`, `flutter test`,
+`pytest scripts/eval/test_safety.py`, and a regenerate-then-`git diff --exit-code` step for the
+generated files and the pack.

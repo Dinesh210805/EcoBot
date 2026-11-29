@@ -1,0 +1,79 @@
+# EcoBot — Features (v1 scope)
+
+> **Last reviewed:** 2026-11-29. Status is checked against the code on that date.
+> **built** = works today · **partial** = exists but misses part of the acceptance check · **to build** = not started.
+
+## What the product is
+
+A person in an Indian city is holding something they want to throw away. EcoBot tells them, in a
+few seconds and without a network, **which bin it goes in, how to prepare it, and whether it is
+dangerous**, and if it needs a special facility, **where the nearest one is**.
+
+Three promises decide every feature below:
+
+1. **Works offline.** Every core feature runs on the phone. Cloud is an opt-in extra.
+2. **Never confidently wrong about something dangerous.** A battery is never told "blue bin".
+3. **Honest when unsure.** An uncertain answer asks one question instead of guessing.
+
+Who it is for: households segregating under municipal dry/wet/hazardous rules (CPCB national
+convention; see the category table in [AGENTS.md](../AGENTS.md)). Mid-range Android phones.
+
+---
+
+## v1 features
+
+Each feature has one acceptance check. A feature is done when its check passes on a real phone.
+
+| ID | Feature | Acceptance check | Status |
+|---|---|---|---|
+| **F1** | **Classify by text, offline.** Typed item → category, bin, steps, safety note, confidence. Understands Hinglish names (*raddi*, *thermocol*). | Airplane mode on, model downloaded: "old phone charger", "raddi", "banana peel" each return the right category. | partial: works; lookup is split over two tiers and data is hard-coded in Dart (→ F9) |
+| **F2** | **Classify by photo, on the phone.** Photo → "Is this a *plastic water bottle*?" → user confirms or edits the name → same pipeline as F1. | Airplane mode: photo of a bottle produces a name to confirm; after confirming, a result appears. No network call is made. | to build: photo goes to the cloud today |
+| **F3** | **Ask when unsure.** A low-confidence or unknown item shows one specific question; the answer goes back through F1. | "cell" → the app asks whether it is a battery; answering "AA battery" returns `e_waste`/`hazardous`. | partial: the question is produced, but the screen has no reply flow |
+| **F4** | **Safety guard.** A deterministic check after every answer, from any source, that can only make an answer *more* cautious. | `pytest scripts/eval/test_safety.py` (443) and `safety_guard_test.dart` (392) pass. | built |
+| **F5** | **Explainable result.** The result card shows the bin as a colour **plus a label and an icon**, steps, safety note, confidence, and a "Why?" panel: which source answered and which knowledge passages were used. | Result for "paint can" shows the source (e.g. on-device model) and the 1–3 passages used. | partial: `retrievedNotes` and `safetyOverride` exist but are not shown |
+| **F6** | **Correct a wrong answer.** "Wrong?" → pick the right category. Stored on the phone, used first next time for the same item, still passed through the safety guard. | Correct "tetra pak" to `dry_waste`; asking again returns `dry_waste` with the source "your correction". Correcting "AA battery" to `dry_waste` is refused by the guard. | to build |
+| **F7** | **History.** Past results on the phone: search, open, delete one, delete all. | Search "bottle" finds it; delete one removes only that row. | partial: list + clear-all only |
+| **F8** | **Drop-off finder.** For e-waste, hazardous and other special-facility items: authorised facilities sorted by distance, works offline as a list, map when online, "Directions" opens the maps app. Every facility carries its source and date. | With location on, an `e_waste` result offers the nearest authorised recycler, offline. | partial: map exists, but only 15 hand-entered rows |
+| **F9** | **Versioned data pack.** Items, aliases, keyword rules, guides and facilities ship as one generated, versioned JSON asset. A new version re-seeds the database on the next launch. | Bump the pack version → on launch the app re-seeds once, and history and corrections survive. | to build |
+| **F10** | **Model management.** A device check (RAM, free storage) against a model allowlist picks what the phone can run. The download runs in a foreground service and restarts with backoff after interruption, and the file is checked (size + SHA-256) before use. Optional Hugging Face token for gated models, stored in the keystore. Delete and re-download in Settings. Until the model is ready, the app works in lookup-only mode and says so. | Kill the app mid-download → it restarts and completes; a truncated file is rejected before loading; a 401/403 shows "accept the licence on Hugging Face" with a link; with no model, "banana peel" still answers. | partial: downloads, with no device check, file check or token screen; three overlapping classes |
+| **F11** | **Optional cloud.** Bring your own key (Groq, Gemini, OpenAI-compatible). Keys live in the OS keystore. With no key, the app makes no network call except model download, map tiles and facility directions. | Fresh install, no key: the network log shows no calls to an LLM provider. | partial: keys are stored in plain `shared_preferences` |
+| **F12** | **Diagnostics and on-device eval.** Settings → Diagnostics: app, pack and model versions; run the golden set on this phone (accuracy, p50/p95 latency); export results and corrections as JSONL for the offline harness. | Run the golden set on a phone → a report with `n`, device and p95; the export opens in `scripts/eval/run_eval.py`. | partial: the eval screen exists; export is missing |
+| **F13** | **Grounded answers (on-device RAG).** Before the model answers, the app retrieves the 3 most relevant knowledge passages with **hybrid search**: BM25 keyword ranking plus EmbeddingGemma 2 vectors, fused by reciprocal rank fusion. With no embedder downloaded, BM25 alone still works. | On the leak-free alias set, hybrid recall@3 ≥ BM25 recall@3 (53.9%), and on the golden set accuracy with retrieval on ≥ off. Both are shown in Diagnostics with `n`. | partial: vector-only retrieval with the gated EmbeddingGemma-300M |
+| **F14** | **Simple, obvious UI.** Three tabs (Scan, History, Nearby) and a settings gear. One big input ("What are you throwing away?") with a camera button. The result card puts the bin first: colour + label + icon, then steps. No jargon, no chat. | A first-time user gets a result in ≤ 3 taps from launch; TalkBack reads every control; no overflow at 200% font size; every category is distinguishable in greyscale. | partial: 5+ screens, a 1503-line settings screen, results inside a chat view |
+
+### Engineering features (not visible to users, still required for v1)
+
+| ID | Feature | Acceptance check | Status |
+|---|---|---|---|
+| **E1** | **One source of truth.** Prompt, schema, safety lexicon and data pack are generated from `scripts/` into Dart. Nothing is hand-copied. | Editing `scripts/finetune/safety.py` without regenerating fails CI. | built for prompt and safety; data pack → F9 |
+| **E2** | **CI gates.** GitHub Actions runs `flutter analyze`, `flutter test`, `pytest`, and a generated-file drift check on every push. | A PR that hand-edits `safety_guard.dart` goes red. | to build |
+| **E3** | **Schema migrations.** Versioned SQLite migrations, tested from every past version. | Migration test opens a v2 database and upgrades it with history intact. | partial: migrations exist; dead tables (see Cut) remain |
+| **E4** | **Release build.** Signed AAB with R8 and the model downloaded at runtime (never inside the APK). The version screen shows app, pack and model versions. | `flutter build appbundle --release` succeeds and the AAB is under Play's base-module size limit (record the measured size here). | to build |
+| **E5** | **Runtime upgrade.** Move from `flutter_gemma` 1.5.2 to its renamed successor `flutter_edge_ai` (2.8), which adds EmbeddingGemma 2 `.litertlm` support. | App builds, F1 and F13 pass on a phone with the new packages. | to build |
+| **E6** | **Licences.** `THIRD_PARTY_NOTICES.md` lists every ported file, model and icon set with its licence. | Every file ported from another project carries its original copyright header. | partial: the file exists and grows with each port |
+
+---
+
+## Cut, on purpose
+
+| Was planned | Why it is out |
+|---|---|
+| Voice input | The keyboard's mic already does voice typing in every Indian language Gboard supports. An in-app recogniser adds a permission and a dependency for nothing. |
+| Exa / web search fallback | It breaks offline use, sends the query off the phone, and a search snippet is not a classification. F3 (ask) is the better dead end. |
+| Gamification (trees, streaks, organisms saved, CO₂) | It doesn't help anyone put an item in the right bin, and the CO₂ numbers can't be defended. |
+| Scrap prices, sell links, rate alerts | Needs a live data feed nobody maintains. A wrong price is worse than none. |
+| Complaints, collection calendar, reminders | Ward-level schedules differ per city and have no reliable source. It's a different product. |
+| Accounts, sync, leaderboards, community stats | Needs a server, which contradicts the on-device promise. History stays on the phone. |
+| Chat mode | One item in, one answer out is the job. A chat UI hides the result card. |
+| Gemini Nano via Android AICore | It would be a second inference engine with different behaviour, and only a few phones have it. One engine, one eval. |
+| Hugging Face OAuth sign-in | It's the right way to ship gated models to the public (Edge Gallery does it), but v1's models are ungated. A pasted token covers developers. See HLD D8. |
+| Qdrant-edge vector store | ~226 documents. The SQLite store is enough. |
+| Agent, function calling, "thinking" mode | One item in, one structured answer out. Tool use adds latency and failure modes and no accuracy. |
+| Bundling the model inside the APK | Gemma 4 E2B is 2.6 GB. It exceeds store limits and the copy can't be freed after extraction. |
+
+## Next, after v1 (only with evidence)
+
+- **Hindi UI** (strings in ARB from day one; translation is v1.1).
+- **More cities' facilities**: add rows to the pack, no code change.
+- **Fine-tune Gemma**: only if stock Gemma misses the accuracy bar on `data/finetuning/v2/test.jsonl`
+  (see [HLD §8](HLD.md#8-decisions-and-evidence)).
