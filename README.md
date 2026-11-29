@@ -59,7 +59,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P2.3 Keys in secure storage (F11)~~ — done 2026-11-29 13:02
 
 **Phase 3 — Retrieval**
-- [ ] P3.1 BM25 `Retriever` matching Python (F13)
+- [x] ~~P3.1 BM25 `Retriever` matching Python (F13)~~ — done 2026-11-29 20:05
 - [ ] P3.2 EmbeddingGemma 2 + RRF hybrid (F13)
 - [ ] P3.3 Retrieval ablation numbers in HLD D3
 

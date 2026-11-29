@@ -135,6 +135,45 @@ class BM25:
         return scores
 
 
+# Shared queries for the Dart parity test (docs/specs/rag/feature-hybrid-retrieval.md, P3.1).
+PARITY_QUERIES = (
+    # Python "NOT IN TOP-3" misses
+    "Tin Cans", "Cardboard", "Newspaper", "Plastic Bag", "Glass", "Paperboard", "Cell Phones",
+    # alias queries
+    "raddi", "PMMA", "agarbatti remains",
+    # multi-token
+    "agarbatti ash", "old tube light", "plastic bottle cap", "PET bottle",
+    # repeated token
+    "paper paper paper",
+    # no hits: only the tie-break decides
+    "zzqx lorem",
+    # near ties (top-1 and top-2 within 2%)
+    "energy saving bulb", "cement debris", "fluorescent tube", "lead-acid batteries",
+)
+PACK_PATH = ROOT / "ecobot_app" / "assets" / "pack" / "pack.json"
+
+
+def pack_passages() -> list[str]:
+    """The passage texts the app ships, in pack order."""
+    pack = json.loads(PACK_PATH.read_text(encoding="utf-8"))
+    return [doc["text"] for doc in pack["documents"]]
+
+
+def parity_fixture() -> dict:
+    """Top-3 indices and scores for PARITY_QUERIES over the shipped passages."""
+    bm25 = BM25(pack_passages())
+    queries = []
+    for query in PARITY_QUERIES:
+        scores = bm25.score(query)
+        top3 = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:3]
+        queries.append({"query": query, "top3": top3, "scores": [scores[i] for i in top3]})
+    return {
+        "source": "ecobot_app/assets/pack/pack.json documents",
+        "documents": len(bm25.docs),
+        "queries": queries,
+    }
+
+
 def main() -> None:
     doc_ids, doc_texts, queries = build_corpus()
     if not queries:
@@ -257,4 +296,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if "--parity-fixture" in sys.argv:
+        target = Path(sys.argv[sys.argv.index("--parity-fixture") + 1])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fixture = json.dumps(parity_fixture(), indent=2, ensure_ascii=False) + "\n"
+        target.write_text(fixture, encoding="utf-8")
+        print(f"parity fixture written to {target}")
+    else:
+        main()

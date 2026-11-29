@@ -1,6 +1,6 @@
 # Hybrid retrieval: BM25 that matches Python, vectors when an embedder exists, and a retrieval switch in Diagnostics (P3.1–P3.3, F13, F12)
 
-> **Status:** planned. **Written:** 2026-11-29. **Branch:** main.
+> **Status:** in progress. **Written:** 2026-11-29. **Branch:** main.
 
 ## 1. Goal
 
@@ -97,6 +97,8 @@ passages instead of none, and with an embedder it returns the hybrid set.
   - `flutter test test/retriever_test.dart` passes its parity group: for all 20 queries, the top-3 indices equal the
     fixture and each score is within 1e-9.
   - `python -m pytest scripts/eval/test_retrieval_parity.py -q` passes.
+  - **Result (2026-11-29 20:05):** `retriever_test.dart` 22 of 22 pass (20 parity queries, the shipped-passage count, tokeniser);
+    `test_retrieval_parity.py` 2 of 2 pass; full `flutter test` 493 passing. The parity uses the shipped pack, so the Python floor (98.3% / 53.9%) is unchanged.
 
 ### P3.2a Retrieval wired to the app with BM25 only; `knowledge_base.dart` deleted (F13)
 
