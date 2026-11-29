@@ -5,9 +5,8 @@
 
 **Updated:** 2026-11-29 08:56
 **Phase / step:** Setup done → next is **P0.1** (Phase 0, session S1)
-**Branch:** `main` · **Last commit:** `d76330c`
-**Uncommitted:** the docs rewrite (FEATURES, HLD, LLD, PLAN, HANDOFF, README, THIRD_PARTY_NOTICES,
-CLAUDE.md, AGENTS.md, spec-reviewer) plus deleted old docs. Commit before starting S1.
+**Branch:** `main` · **Last commit:** `b0dee78` (docs rewrite) + this handoff update
+**Uncommitted:** nothing.
 
 ## Done last session
 - Removed the FastAPI server stack and stale docs. Wrote FEATURES (F1–F14, E1–E6), HLD, LLD,
