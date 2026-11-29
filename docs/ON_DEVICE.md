@@ -4,10 +4,6 @@ Status: **the pipeline is wired and green; the fine-tuned model has not been tra
 The app currently downloads Google's stock `gemma-4-E4B-it.litertlm`. Everything else — RAG,
 prompt contract, cascade — is in place and works with the stock model.
 
-> Note: `CLAUDE.md` still describes the earlier FastAPI + ChromaDB + Ollama + Llama-3 server
-> architecture. That backend still exists in `backend/`, but it is no longer the direction.
-> This document describes what the Flutter app actually does.
-
 ---
 
 ## The stack
@@ -273,4 +269,4 @@ Classification still works without it — only knowledge-base retrieval is disab
 - [ ] Show `ClassificationResult.retrievedNotes` and `.safetyOverride` in a "why?" panel — makes
       on-device answers auditable rather than a black box
 - [ ] Fill the accuracy table in [EVALUATION.md](EVALUATION.md) — every other section is measured
-- [ ] Delete or archive `backend/` once the app is fully on-device
+- [x] Delete the FastAPI `backend/` (removed; recover from git history if needed)

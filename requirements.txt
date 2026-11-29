@@ -1,44 +1,15 @@
-# Web Framework
-fastapi==0.115.5
-uvicorn[standard]==0.32.1
-python-multipart==0.0.12
+# Python tooling only: data pipeline, dataset build, offline eval.
+# The app itself is Flutter (ecobot_app/). Fine-tune deps (unsloth, torch, trl)
+# are installed inside fine_tuning/ecobot_gemma4_unsloth.ipynb on Colab/Kaggle.
 
-# LLM APIs
-groq==0.11.0
-google-generativeai==0.8.3
-
-# Vector DB
-chromadb==0.5.20
-sentence-transformers==3.2.1
-
-# Exa Search
-exa-py==2.12.1
-
-# HTTP client (Ollama)
-httpx>=0.28.1
-
-# Database
-# sqlite3 is in stdlib
-
-# Pydantic + Settings
-pydantic>=2.10.6
-pydantic-settings==2.6.1
-
-# Rate Limiting
-slowapi==0.1.9
-
-# Image processing
-Pillow~=10.4
-
-# Utilities
-python-dotenv==1.0.1
-aiofiles==24.1.0
-
-# Scraping pipeline
+# Scraping (scraping/crawl_*.py, get_earth911_urls.py)
 crawl4ai==0.4.247
 pdfplumber==0.11.4
-tqdm==4.67.1
-pandas==2.2.3
+httpx>=0.28.1
 
-# Logging
-structlog==24.4.0
+# Groq distillation + augmentation (scraping/convert_to_json.py, augment_dataset.py)
+groq==0.11.0
+python-dotenv==1.0.1
+
+# Tests (scripts/eval/test_safety.py)
+pytest

@@ -16,7 +16,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from groq import Groq
-from backend.config import get_settings
+import os
+
+from dotenv import load_dotenv
 from scraping.tracker import mark_done, mark_failed, completed_keys
 
 DISPOSAL_GUIDES = Path(__file__).resolve().parents[1] / "data" / "processed" / "disposal_guides.json"
@@ -92,12 +94,13 @@ def guide_to_output(guide: dict) -> dict:
     }
 
 
-def build_clients(settings) -> list[Groq]:
-    keys = [settings.groq_api_key]
-    if settings.groq_api_key_2:
-        keys.append(settings.groq_api_key_2)
-    if settings.groq_api_key_3:
-        keys.append(settings.groq_api_key_3)
+def build_clients() -> list[Groq]:
+    """One Groq client per key in GROQ_API_KEY, GROQ_API_KEY_2, GROQ_API_KEY_3 (from .env), for round-robin."""
+    load_dotenv()
+    names = ("GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3")
+    keys = [os.environ[n] for n in names if os.environ.get(n)]
+    if not keys:
+        raise SystemExit("Set GROQ_API_KEY in .env")
     return [Groq(api_key=k) for k in keys]
 
 
@@ -151,8 +154,7 @@ def load_guides() -> list[dict]:
 
 
 def main() -> None:
-    settings = get_settings()
-    clients = build_clients(settings)
+    clients = build_clients()
     print(f"Loaded {len(clients)} Groq API key(s) -- round-robin enabled")
 
     print("Loading disposal guides...")

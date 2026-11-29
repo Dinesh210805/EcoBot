@@ -17,7 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from groq import Groq
-from backend.config import get_settings
+import os
+
+from dotenv import load_dotenv
 from scraping.tracker import mark_done, mark_failed, completed_keys
 
 INPUT_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "earth911"
@@ -64,13 +66,13 @@ JSON rules:
 - Return ONLY valid JSON, no markdown fences, no extra text"""
 
 
-def build_clients(settings) -> list[Groq]:
-    """Build Groq clients for all configured API keys."""
-    keys = [settings.groq_api_key]
-    if settings.groq_api_key_2:
-        keys.append(settings.groq_api_key_2)
-    if settings.groq_api_key_3:
-        keys.append(settings.groq_api_key_3)
+def build_clients() -> list[Groq]:
+    """One Groq client per key in GROQ_API_KEY, GROQ_API_KEY_2, GROQ_API_KEY_3 (from .env), for round-robin."""
+    load_dotenv()
+    names = ("GROQ_API_KEY", "GROQ_API_KEY_2", "GROQ_API_KEY_3")
+    keys = [os.environ[n] for n in names if os.environ.get(n)]
+    if not keys:
+        raise SystemExit("Set GROQ_API_KEY in .env")
     return [Groq(api_key=k) for k in keys]
 
 
@@ -143,8 +145,7 @@ def distill_file(clients: list[Groq], md_path: Path, key_index: int) -> tuple[di
 
 
 def main(limit: int | None = None) -> None:
-    settings = get_settings()
-    clients = build_clients(settings)
+    clients = build_clients()
     print(f"Loaded {len(clients)} Groq API key(s) — round-robin enabled")
 
     if not INPUT_DIR.exists():
