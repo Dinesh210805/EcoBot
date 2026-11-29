@@ -1,6 +1,6 @@
 # Pack loader, schema v3 and the Lookup tier (P1.3–P1.5, E3, F9, F1)
 
-> **Status:** in progress. **Written:** 2026-11-29. **Branch:** main.
+> **Status:** done. **Written:** 2026-11-29. **Branch:** main.
 
 ## 1. Goal
 
@@ -253,7 +253,7 @@ ask the clarifying question
   prints nothing.
 
 ### Step 4. Docs
-- [ ] done
+- [x] done
 
 **What changes:** `docs/LLD.md` §1 and §9–§10 (v3 DDL as built: drop-and-recreate instead of
 rename, `keywords(id, pattern, item_id)`, no `meta.schema_version`, no `corrections` until
@@ -261,7 +261,8 @@ P4.2, history `safety_override` as TEXT); `docs/FEATURES.md` F1/F9 status; `AGEN
 line ("bundled lookup" → `Lookup`) and test count; README Progress P1.3–P1.5.
 
 **Done when:** `grep -n "schema_version\|Rename\|bundled lookup\|CORRECTIONS" docs/LLD.md AGENTS.md`
-prints nothing, `grep -n "waste_items" docs/LLD.md AGENTS.md | grep -v -i "drop"` prints nothing, and `grep -c "lookup_keyword" docs/LLD.md` prints at least 1.
+prints nothing, `grep -n "waste_items" docs/LLD.md AGENTS.md | grep -v -i "drop\|waste_items.csv"` prints
+nothing (the CSV source file keeps its name; only the table is gone), and `grep -c "lookup_keyword" docs/LLD.md` prints at least 1.
 
 ## 5. Left out on purpose
 

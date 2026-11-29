@@ -21,13 +21,13 @@ ecobot_app/lib/
 │   ├── ai/model_manager.dart (new)  allowlist + device check + file check; replaces edge_model_service.dart + model_source.dart
 │   ├── ai/hf_token_store.dart (new) ported from flutter_gemma example services/auth_token_service.dart
 │   ├── ai/cloud_classifier.dart, providers/   optional cloud adapters
-│   ├── data/pack_loader.dart (new)  loads assets/pack/pack.json, re-seeds SQLite
-│   ├── data/lookup.dart (new)       exact / alias / keyword tier; replaces bundled_classifier.dart
+│   ├── data/pack_loader.dart        loads assets/pack/pack.json, re-seeds SQLite on a new version
+│   ├── data/lookup.dart             exact / alias / keyword tier (in-memory LookupIndex)
 │   ├── rag/retriever.dart (new)     hybrid BM25 + vectors, RRF; replaces knowledge_base.dart
 │   ├── db/app_database.dart         schema + migrations
 │   ├── geo/                         location, haversine
 │   └── eval/on_device_eval.dart     golden-set runner (Diagnostics)
-└── models/                          WasteClassification, Facility, WasteItem
+└── models/                          WasteClassification
 ```
 
 **Rule:** `features/` read state through providers and call services. Services never import
@@ -88,7 +88,7 @@ sequenceDiagram
     CS->>DB: correction for "old charger"?
     DB-->>CS: none
     CS->>LK: match("old charger")
-    LK-->>CS: miss or low confidence
+    LK-->>CS: miss, or a keyword guess (held back)
     CS->>RT: top3("old charger")
     RT-->>CS: 3 passages
     CS->>GM: classify(item, context)
@@ -99,6 +99,11 @@ sequenceDiagram
     CS->>DB: insert history row
     CS-->>UI: ClassificationResult with method and notes
 ```
+
+**Lookup (F1):** `LookupIndex.find` tries the exact name, then the exact alias, then the first
+keyword pattern the normalised query contains. A name or alias hit answers at once at `high`
+(method `lookup`). A keyword hit is a substring guess: it is held back and returned at `medium`
+(method `lookup_keyword`) only if the model, cloud and web tiers give nothing.
 
 `classify()` is the only public entry. `_applyGuardrail` runs on every return path. That is
 the invariant the safety tests protect.
@@ -312,10 +317,10 @@ Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.jso
   category in `prompt_contract.dart`; the lookup tier sets confidence by match kind (P1.5).
 - **On the phone:** `PackLoader.ensureSeeded()` compares `pack.version` to `meta.pack_version`.
   If they differ, it replaces `items`, `aliases`, `keywords` and `facilities` in one
-  transaction. `history` and `corrections` are never touched. Then `Retriever.index(documents)`
+  transaction. `history` is never touched. Then `Retriever.index(documents)`
   runs (§7).
 
-## 10. SQLite schema (target, schema version 3)
+## 10. SQLite schema (schema version 3)
 
 ```mermaid
 erDiagram
@@ -325,10 +330,12 @@ erDiagram
     }
     ITEMS {
         integer id PK
-        text name
+        text name UK
         text category
-        text steps_json
+        text reason
+        integer recyclable
         text safety_notes
+        text steps_json
         integer special_facility
     }
     ALIASES {
@@ -338,8 +345,7 @@ erDiagram
     KEYWORDS {
         integer id PK
         text pattern
-        text category
-        text confidence
+        integer item_id FK
     }
     FACILITIES {
         integer id PK
@@ -348,6 +354,9 @@ erDiagram
         real lng
         text accepts_json
         text address
+        text city
+        text pincode
+        text hours
         text phone
         text source
         text source_date
@@ -355,33 +364,43 @@ erDiagram
     HISTORY {
         text id PK
         text item_name
-        text input_kind
         text category
         text confidence
+        text input_kind
         text method
         integer response_ms
-        integer safety_override
+        text safety_override
         text model_id
         integer pack_version
-        text created_at
-    }
-    CORRECTIONS {
-        text item_key PK
-        text category
-        text created_at
+        text timestamp
     }
     ITEMS ||--o{ ALIASES : "known as"
+    ITEMS ||--o{ KEYWORDS : "guessed from"
 ```
 
-Migration 2 → 3 (in `AppDatabase.onUpgrade`):
-1. Create `meta`, `aliases`, `keywords`, `corrections`. Rename `waste_items` → `items`.
-2. Add to `history`: `input_kind`, `method`, `response_ms`, `safety_override`, `model_id`,
-   `pack_version`. Existing rows get `NULL`.
-3. Drop `complaints`, `gamification`, `collection_schedule` (features cut).
-4. Set `meta.schema_version = 3`. `PackLoader` then seeds.
+DDL: `AppDatabase.createSchemaV3` in `lib/core/db/app_database.dart`. `items`, `aliases`,
+`keywords` and `facilities` belong to the pack and are replaced wholesale by `PackLoader`;
+`history` and `meta` belong to the phone. `meta` holds only `pack_version`; the schema version
+is SQLite's `PRAGMA user_version`. `history` also keeps its v2 columns (`bin_color`,
+`bin_label`, `recyclable`, `reason`, `preparation_steps`, `safety_notes`,
+`special_facility_required`, `source`), which are still written. `keywords.id` keeps the pack
+order: the first pattern the query contains wins.
 
-Test: `migration_test.dart` (new) builds a v2 database with history rows, upgrades it, and
-checks the rows survive and the dropped tables are gone.
+Migration 2 → 3 (`AppDatabase.migrate`):
+1. Drop the seeded tables `waste_items` and `facilities`, and the cut features' tables
+   `complaints`, `gamification`, `collection_schedule`.
+2. Create `meta`, `items`, `aliases`, `keywords`, `facilities` (the same DDL as a fresh install).
+3. `ADD COLUMN` to `history`: `input_kind`, `method`, `response_ms`, `safety_override`,
+   `model_id`, `pack_version`, each only if missing. Existing rows get `NULL`.
+4. On launch, `PackLoader.ensureSeeded` fills the pack tables.
+
+No table or column is renamed: Android's system SQLite on older API levels has no
+`RENAME COLUMN`/`DROP COLUMN`, and the laptop's ffi SQLite does, so a test could pass where a
+phone fails. The `corrections` table arrives with F6 (P4.2) as a v3 → v4 step.
+
+Test: `test/migration_test.dart` builds a v2 file from the frozen v2 DDL with history rows,
+upgrades it, checks the rows survive and the dropped tables are gone, and checks a fresh v3
+schema equals a migrated one column for column.
 
 `history.model_id` and `pack_version` record *what* produced each answer. That makes a
 reported bad answer reproducible.

@@ -11,8 +11,8 @@ EcoBot is an Android app that tells you which bin a waste item goes in, for Indi
 takes text or a photo. Classification runs on the phone; cloud providers are opt-in.
 
 - `ecobot_app/`: the Flutter app. It is the product.
-  - `lib/core/ai/`: classifier cascade (`classification_service.dart` drives it): bundled
-    lookup → on-device Gemma 4 (`gemma_service.dart`, LiteRT-LM) → cloud provider (opt-in) →
+  - `lib/core/ai/`: classifier cascade (`classification_service.dart` drives it): pack
+    `Lookup` (`lib/core/data/lookup.dart`) → on-device Gemma 4 (`gemma_service.dart`, LiteRT-LM) → cloud provider (opt-in) →
     Exa search (opt-in). `safety_guard.dart` and `prompt_contract.dart` are **generated**.
   - `lib/core/rag/`: on-device RAG (EmbeddingGemma + sqlite-vec) over `assets/data/*.json`.
   - `lib/features/`: screens (eco_ai, map, history, settings, onboarding, evaluation).
@@ -28,7 +28,7 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 416 tests
+cd ecobot_app && flutter test                        # 442 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
 python -m pytest scripts/test_build_pack.py -q       # data pack merge + validation
