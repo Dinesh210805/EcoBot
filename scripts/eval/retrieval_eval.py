@@ -52,8 +52,8 @@ def build_corpus() -> tuple[list[str], list[str], list[tuple[str, int, bool]]]:
     """Return (doc_ids, doc_texts, queries).
 
     `queries` is a list of (query_text, relevant_doc_index, is_alias).
-    Document rendering mirrors `KnowledgeBase._toDocument` in the Flutter app,
-    so the text being scored is the text the app actually embeds.
+    This is the text that build_pack.py ships as pack.json `documents`, which
+    the app reads and scores, so the text scored here is the text the app uses.
     """
     doc_ids: list[str] = []
     doc_texts: list[str] = []
