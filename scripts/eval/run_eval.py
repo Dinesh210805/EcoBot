@@ -98,6 +98,9 @@ def ollama_backend(model: str, base_url: str = "http://localhost:11434") -> Back
             "model": model,
             "messages": messages,
             "stream": False,
+            # Gemma 4 thinks by default in Ollama; thinking can spend all of
+            # num_predict and leave the answer empty. The phone never thinks.
+            "think": False,
             "options": {"temperature": 0, "num_predict": 400},
         }).encode()
         request = urllib.request.Request(

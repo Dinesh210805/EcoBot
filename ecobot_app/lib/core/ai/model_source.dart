@@ -42,8 +42,8 @@ abstract interface class ModelSource {
 ///
 /// **The cost, stated plainly.** Peak storage is roughly 2x the model: the copy
 /// inside the APK cannot be deleted, and the extracted copy is what actually
-/// gets loaded. For E2B (~1.1 GB) that is ~2.2 GB of the user's storage
-/// permanently. E4B (~2.5 GB) would be ~5 GB, which is not defensible on a
+/// gets loaded. For E2B (2.59 GB) that is ~5.2 GB of the user's storage
+/// permanently. E4B (3.66 GB) would be ~7.3 GB, which is not defensible on a
 /// mid-range phone — if you bundle, bundle E2B.
 class BundledAssetModelSource implements ModelSource {
   const BundledAssetModelSource();

@@ -1,40 +1,207 @@
-{"item": "Construction and Demolition (C&D) Materials", "category": "construction", "confidence": "high", "expects_question": false}
-{"item": "Shingles", "category": "construction", "confidence": "medium", "expects_question": false}
-{"item": "milk cartons", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "TV ka remote", "category": "e_waste", "confidence": "high", "expects_question": false}
 {"item": "Tetra Pak carton", "category": "dry_waste", "confidence": "medium", "expects_question": false}
+{"item": "old sponge", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "onion peel, kya yeh kitchen waste ke bin mein daalne layak hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "ande ke chhilke", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "ye purane dawaiyon ka dabba kahan dalu?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Household furniture", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Aluminum Foil", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Cardboard", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "purana toothbrush, kaise dispose karun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Should this thermocol piece go in the recycling bin or the raddi?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Diwali ki foil decorations, kabadi wale ko dena hai?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Construction and Demolition (C&D) Materials", "category": "construction", "confidence": "high", "expects_question": false}
 {"item": "wired earphones", "category": "e_waste", "confidence": "high", "expects_question": false}
-{"item": "broken laptop", "category": "e_waste", "confidence": "medium", "expects_question": false}
+{"item": "the leftover roofing shingles from house renovation, what bin should I use?", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "Waxed Multi-Layered Cardboard", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "AC remote", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "ande ke chhilke", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "onion skin", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "the fluorescent tube strip from my ceiling light", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "purana fluorescent tube ko kaunse dustbin me daalna?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye acrylic plaque award kahan daalun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Container Glass", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "earthen pot", "category": "wet_waste", "confidence": "medium", "expects_question": false}
+{"item": "purana joota, kaunse dustbin mein daalu?", "category": "dry_waste", "confidence": "high", "expects_question": false}
 {"item": "ye paint ka dabba kahan daalun?", "category": "hazardous", "confidence": "high", "expects_question": false}
-{"item": "how do I throw away a battery", "category": "hazardous", "confidence": "low", "expects_question": true}
-{"item": "watch battery", "category": "hazardous", "confidence": "medium", "expects_question": false}
+{"item": "ye chip packet kahan dalu?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Plastic Bottles & Jugs", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "mud lamp", "category": "wet_waste", "confidence": "high", "expects_question": false}
 {"item": "purana mattress ko kabadi wale ko dena hai?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
-{"item": "packet", "category": "non_recyclable", "confidence": "low", "expects_question": true}
-{"item": "Paper Cups", "category": "non_recyclable", "confidence": "medium", "expects_question": false}
-{"item": "flushable wipe", "category": "sanitary", "confidence": "high", "expects_question": false}
-{"item": "thanks", "category": "unknown", "confidence": "low", "expects_question": true}
-{"item": "ye fish waste kahan daalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
-{"item": "coconut shell", "category": "wet_waste", "confidence": "medium", "expects_question": false}
-{"item": "the leftover broken chunks from a construction brick", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "Large Appliances", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "broken laptop", "category": "e_waste", "confidence": "medium", "expects_question": false}
+{"item": "ye purana paint can kahan daalun?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye old mobile phone ka disposal kaise karu?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Xmas Tree", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Frozen Food Packaging", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana TV, isko kabadi mein daalna hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "ye packing peanuts kahan dalu?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Plastic Jugs", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ka ye condom waste, kabadi wale ko dena chahiye?", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "my acrylic award, is it recyclable or not?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana akhbar", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "my old acrylic award, recycle karna chahiye?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "ye kadak carton kaunse waste category mein daalun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "my old acrylic award, recycle karna chahiye?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "EPS foam", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Spray Cans", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye bathroom ka shampoo bottle kahan dalu?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "EPS foam", "category": "non_recyclable", "confidence": "high", "expects_question": false}
 {"item": "ye shredded paper kahan daalna hai, raddi bin ya recycle?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "the broken fluorescent tub - kaise dispose karun?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye kadak carton kaunse waste category mein daalun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Frozen Food Packaging", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ke wet wipes ko kaise classify karna hai, compost ya plastic bin?", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "Mattresses", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "ye old mobile phone ka disposal kaise karu?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "baby wipes", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "my wilted flowers, where should I throw them?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "home syringe", "category": "hazardous", "confidence": "medium", "expects_question": false}
+{"item": "my old earphones, which waste bin should I put them in?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "egg shells ko kaunse dustbin mein daalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Dry Cleaning Bags", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "mitti ka ghada", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "the fluorescent tube strip from my ceiling light", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "lead acid battery", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "the leftover broken chunks from a construction brick", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "metal scrap", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "ye Christmas tree ka dabba kahan dalu?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "thermocol packaging ko raddi mein dena hai?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "kadak newspaper bundle ko kaise classify karna hai?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "autorickshaw battery", "category": "hazardous", "confidence": "medium", "expects_question": false}
+{"item": "egg shells", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "thermocol packaging ko raddi mein dena hai?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Shingles", "category": "construction", "confidence": "medium", "expects_question": false}
+{"item": "the leftover broken chunks from a construction brick", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "copper wire scraps", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "how do I throw away a wrapper", "category": "non_recyclable", "confidence": "low", "expects_question": true}
+{"item": "TV ka remote", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "mango pit", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Plastic Bottles & Jugs", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "purana TV, isko kabadi mein daalna hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Cooking Utensils", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ye gift card raddi mein daalna sahi hoga kya?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Tissue Boxes", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "broken glass pieces", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "egg shells", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "the broken fluorescent tub - kaise dispose karun?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "soy cartons", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "purana fluorescent tube ko kaunse dustbin me daalna?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "onion peel, kya yeh kitchen waste ke bin mein daalne layak hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "my acrylic award, is it recyclable or not?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "sukhe phool", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Small Devices", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Should this thermocol piece go in the recycling bin or the raddi?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "scouring pad", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Automotive Fluids", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye packing peanuts kahan dalu?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "old toothbrush", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad bache CDs aur tapes ko kaise dispose karun, pooja ke raddi mein ya alag?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "watch battery", "category": "hazardous", "confidence": "medium", "expects_question": false}
+{"item": "TV Dinner Boxes", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "mud lamp", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "coconut shell", "category": "wet_waste", "confidence": "medium", "expects_question": false}
+{"item": "Paper Cups", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "AC remote", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "thermocol sheet", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Acrylic Awards", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "broken cup", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "ye purane dawaiyon ka dabba kahan dalu?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "kabadi wale ko dena hai? insecticide spray ka container.", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Construction and Demolition (C&D) Materials", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "old magazines", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Small Devices", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "mango pit", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ye gift card raddi mein daalna sahi hoga kya?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "empty cement bag", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "watch cell", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "thanks", "category": "unknown", "confidence": "low", "expects_question": true}
+{"item": "Scrap Metal", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ka ye condom waste, kabadi wale ko dena chahiye?", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad bachi hui syringe, raddi mein daalun kya?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "the styrofoam packing from the gift, how should I classify it?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "kharab anaj", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "packet", "category": "non_recyclable", "confidence": "low", "expects_question": true}
+{"item": "Tablets", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad bachi hui syringe, raddi mein daalun kya?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Large Appliances", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "watermelon rind", "category": "wet_waste", "confidence": "medium", "expects_question": false}
+{"item": "Fluorescent Tubes", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Plastic Jugs", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Acrylic Awards", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana joota, kaunse dustbin mein daalu?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "old toothbrush", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "snack wrapper", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana phone ko kabadi wale ko dena hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Wine Corks", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "ye paper bag ko kahan rakhun, recycle karna hai ya raddi?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Paper Cups", "category": "non_recyclable", "confidence": "medium", "expects_question": false}
+{"item": "used needle", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Container Glass", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Frozen Food Packaging", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Waxed Multi-Layered Cardboard", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "is sprey ko kahan phenkna hai, recycle ya hazardous?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "ye purana paint can kahan daalun?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "broken remote", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Cardboard", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "ye chip packet kahan dalu?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "how do I throw away a battery", "category": "hazardous", "confidence": "low", "expects_question": true}
+{"item": "bug killer", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Construction Waste", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "ye fish waste kahan daalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "purana akhbar", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "flushable wipe", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "Diwali ki foil decorations, kabadi wale ko dena hai?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Tablets", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "milk cartons", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "the styrofoam packing from the gift, how should I classify it?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana phone ko kabadi wale ko dena hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad ke wet wipes ko kaise classify karna hai, compost ya plastic bin?", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "scouring pad", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "sukhe phool", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "ye acrylic plaque award kahan daalun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "wired earphones", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "watch cell", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "bug killer", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Dry Cleaning Bags", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Mattresses", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "ye nariyal ka chilka kahan dalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "used needle", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Automotive Fluids", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "mitti ka ghada", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "Gift Cards, Gift Wrap", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "Diwali ke baad bache CDs aur tapes ko kaise dispose karun, pooja ke raddi mein ya alag?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "ye paint ka dabba kahan daalun?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "Paper Cups", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "broken crockery", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "broken cup", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "is sprey ko kahan phenkna hai, recycle ya hazardous?", "category": "hazardous", "confidence": "high", "expects_question": false}
+{"item": "which bin for tube?", "category": "unknown", "confidence": "low", "expects_question": true}
 {"item": "copper wire scraps", "category": "e_waste", "confidence": "high", "expects_question": false}
 {"item": "old paint can ko raddi mein daalna hai ya kabadi wale ko dena?", "category": "hazardous", "confidence": "high", "expects_question": false}
-{"item": "autorickshaw battery", "category": "hazardous", "confidence": "medium", "expects_question": false}
-{"item": "my acrylic award, is it recyclable or not?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
-{"item": "how do I throw away a wrapper", "category": "non_recyclable", "confidence": "low", "expects_question": true}
-{"item": "Diwali ke baad ke wet wipes ko kaise classify karna hai, compost ya plastic bin?", "category": "sanitary", "confidence": "high", "expects_question": false}
-{"item": "which bin for tube?", "category": "unknown", "confidence": "low", "expects_question": true}
-{"item": "sukhe phool", "category": "wet_waste", "confidence": "high", "expects_question": false}
-{"item": "earthen pot", "category": "wet_waste", "confidence": "medium", "expects_question": false}
-{"item": "the leftover roofing shingles from house renovation, what bin should I use?", "category": "construction", "confidence": "high", "expects_question": false}
-{"item": "Wine Corks", "category": "dry_waste", "confidence": "high", "expects_question": false}
-{"item": "purana phone ko kabadi wale ko dena hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
-{"item": "ye purane dawaiyon ka dabba kahan dalu?", "category": "hazardous", "confidence": "high", "expects_question": false}
-{"item": "home syringe", "category": "hazardous", "confidence": "medium", "expects_question": false}
-{"item": "purana mattress ko kabadi wale ko dena hai?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
-{"item": "Diwali ke baad ka ye condom waste, kabadi wale ko dena chahiye?", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "my old earphones, which waste bin should I put them in?", "category": "e_waste", "confidence": "high", "expects_question": false}
 {"item": "thermos", "category": "unknown", "confidence": "low", "expects_question": true}
-{"item": "ye nariyal ka chilka kahan dalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
-{"item": "watermelon rind", "category": "wet_waste", "confidence": "medium", "expects_question": false}
-{"item": "Construction and Demolition (C&D) Materials", "category": "construction", "confidence": "high", "expects_question": false}
 {"item": "worn cotton clothes", "category": "dry_waste", "confidence": "high", "expects_question": false}
-{"item": "purana phone ko kabadi wale ko dena hai?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "thermocol sheet", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "raddi (old newspaper)", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "egg shells ko kaunse dustbin mein daalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "my wilted flowers, where should I throw them?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "diwali ke baad bache hue LED bulbs ko kaise dispose karun?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "TV Dinner Boxes", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "raddi papers", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Tissue Boxes", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "the leftover roofing shingles from house renovation, what bin should I use?", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "snack wrapper", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "purana mattress ko kabadi wale ko dena hai?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "ye Christmas tree ka dabba kahan dalu?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "murjhaye phool", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "ye nariyal ka chilka kahan dalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "purana toothbrush, kaise dispose karun?", "category": "non_recyclable", "confidence": "high", "expects_question": false}
+{"item": "onion skin", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "diwali ke baad bache hue LED bulbs ko kaise dispose karun?", "category": "e_waste", "confidence": "high", "expects_question": false}
+{"item": "ye fish waste kahan daalna hai?", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "flushable wipe", "category": "sanitary", "confidence": "high", "expects_question": false}
+{"item": "ye bathroom ka shampoo bottle kahan dalu?", "category": "dry_waste", "confidence": "high", "expects_question": false}
+{"item": "Construction Waste", "category": "construction", "confidence": "high", "expects_question": false}
+{"item": "puja flowers / nirmalya", "category": "wet_waste", "confidence": "high", "expects_question": false}
+{"item": "pesticide ki bottle ko kaunse bin mein daalna chahiye?", "category": "hazardous", "confidence": "high", "expects_question": false}

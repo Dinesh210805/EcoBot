@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:ecobot_app/providers.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/provider_models.dart';
+import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/core/ai/providers/cloud_provider.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
@@ -918,7 +919,7 @@ class _EdgeModelCard extends ConsumerWidget {
                       ),
                       if (!hasModel)
                         Text(
-                          'Gemma 4 E4B · 8B MoE (3.65 GB)',
+                          AppConfig.edgeModelLabel,
                           style: TextStyle(
                             fontSize: 12,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -1271,7 +1272,7 @@ class _EdgeModelActions extends StatelessWidget {
           child: FilledButton.icon(
             onPressed: () => model.downloadModel(onProgress: (_) {}),
             icon: const Icon(Icons.download, size: 18),
-            label: const Text('Download Gemma 4 E4B (3.65 GB)'),
+            label: const Text('Download ${AppConfig.edgeModelLabel}'),
           ),
         ),
         const SizedBox(height: 8),
@@ -1482,7 +1483,7 @@ class _EdgeModelActions extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Model'),
         content: const Text(
-          'Delete the downloaded Gemma 4 E4B model? (~5 GB freed)',
+          'Delete the downloaded ${AppConfig.edgeModelLabel} model?',
         ),
         actions: [
           TextButton(

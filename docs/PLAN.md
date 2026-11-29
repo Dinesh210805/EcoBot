@@ -36,9 +36,14 @@ Decides whether fine-tuning (Phase 9) happens. Spec: `docs/specs/eval/feature-st
 
 | Step | What | Done when |
 |---|---|---|
-| P0.1 | Point the app at Gemma 4 **E2B** (`AppConfig.edgeModelFileName`/`edgeModelUrl`); export the full 212-row test set for the phone (`scripts/eval/export_golden.py`) | App downloads E2B; the golden asset has 212 rows |
-| P0.2 | Run the in-app Evaluation screen on your phone (in chunks if it gets hot) | A report with accuracy, unknown rate, p50/p95, `n`, device |
-| P0.3 | Set the accuracy bar, write the result into HLD D4: fine-tune yes or no | HLD D4 has the number, `n`, device, decision |
+| P0.1 | Point the app at Gemma 4 **E2B** (`AppConfig.edgeModelFileName`/`edgeModelUrl`); export 207 rows of the test set for the phone (`scripts/eval/export_golden.py`); laptop proxy run through Ollama | App shows E2B; the golden asset has 207 rows; proxy report written |
+| P0.2 | Run the in-app Evaluation screen on your phone | A report with accuracy, unknown rate, p50/p95, `n`, device |
+| P0.3 | Write the result into HLD D4 against the bar in the spec: fine-tune yes or no | HLD D4 has the number, `n`, device, decision |
+
+**Changed 2026-11-29.** 207 rows, not 212: the 5 multi-turn rows need a conversation the
+in-app runner does not send. P0.2 and P0.3 wait for the 2.59 GB model download (metered
+connection), so they may run alongside P1.2–P1.5, which don't depend on the model. They must
+run **before P1.1** lands (P1.1 replaces the runtime being measured), or be re-run after it.
 
 ⟂ new session
 

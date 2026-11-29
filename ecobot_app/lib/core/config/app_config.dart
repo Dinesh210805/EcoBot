@@ -23,7 +23,7 @@ class AppConfig {
   /// sideloaded personal build, so a large APK is fine — bundling just removes
   /// the first-run download and the Hugging Face account from the equation.
   ///
-  /// Bundle E2B (~1.1 GB), not E4B (~2.5 GB): the asset copy inside the APK
+  /// Bundle E2B (2.59 GB), not E4B (3.66 GB): the asset copy inside the APK
   /// cannot be freed after extraction, so on-device storage is roughly 2x the
   /// model either way.
   static const ModelSourceKind modelSource = ModelSourceKind.auto;
@@ -38,13 +38,12 @@ class AppConfig {
   // these three constants at your own HF repo — the notebook's final cell
   // prints the exact replacement lines.
   //
-  // Footprint note: E4B is ~2.5 GB on device, E2B ~1.1 GB. On mid-range Indian
-  // Android phones E2B is very likely the better default; benchmark both
-  // before shipping rather than assuming bigger is better.
-  static const String edgeModelFileName = 'gemma-4-E4B-it.litertlm';
+  // E2B (2.59 GB) is the default; E4B (3.66 GB) ships only if the golden set
+  // shows it is worth the extra 1.1 GB (docs/HLD.md D5).
+  static const String edgeModelFileName = 'gemma-4-E2B-it.litertlm';
   static const String edgeModelUrl =
-      'https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm/resolve/main/gemma-4-E4B-it.litertlm';
-  static const String edgeModelLabel = 'Gemma 4 E4B';
+      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm';
+  static const String edgeModelLabel = 'Gemma 4 E2B';
 
   // On-device embedding model for RAG. ~180 MB — two orders of magnitude
   // smaller than the generative model, and it is what makes offline semantic

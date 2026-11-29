@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io' show ProcessInfo;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:ecobot_app/core/ai/gemma_service.dart';
@@ -84,6 +83,12 @@ class EvalSummary {
       n == 0 ? 0 : outcomes.where((o) => o.parsed).length / n;
   double get schemaValidity =>
       n == 0 ? 0 : outcomes.where((o) => o.schemaValid).length / n;
+
+  /// Share of outcomes the model answered as `unknown`. An unparsed answer is
+  /// not counted here; [jsonValidity] covers it.
+  double get unknownRate => n == 0
+      ? 0
+      : outcomes.where((o) => o.predictedCategory == 'unknown').length / n;
 
   List<EvalOutcome> get criticalMisses =>
       outcomes.where((o) => o.isCriticalMiss).toList();
@@ -183,6 +188,7 @@ class EvalSummary {
         'n': n,
         'accuracy': accuracy,
         'macro_f1': macroF1,
+        'unknown_rate': unknownRate,
         'json_validity': jsonValidity,
         'schema_validity': schemaValidity,
         'critical_misses': criticalMisses.length,
@@ -288,6 +294,7 @@ class OnDeviceEvaluator {
       ..writeln('')
       ..writeln('accuracy        ${_pct(summary.accuracy)}')
       ..writeln('macro-F1        ${summary.macroF1.toStringAsFixed(3)}')
+      ..writeln('unknown rate    ${_pct(summary.unknownRate)}')
       ..writeln('JSON valid      ${_pct(summary.jsonValidity)}')
       ..writeln('schema valid    ${_pct(summary.schemaValidity)}')
       ..writeln('')
