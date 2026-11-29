@@ -18,8 +18,11 @@ ecobot_app/lib/
 │   ├── ai/prompt_contract.dart      GENERATED: schema, bin table, validate, repair
 │   ├── ai/safety_guard.dart         GENERATED: caution-only lexicon
 │   ├── ai/gemma_service.dart        on-device inference
-│   ├── ai/model_manager.dart (new)  allowlist + device check + file check; replaces edge_model_service.dart + model_source.dart
-│   ├── ai/hf_token_store.dart (new) ported from flutter_gemma example services/auth_token_service.dart
+│   ├── ai/model_manager.dart        ModelState machine: restore, download, verify, import, delete
+│   ├── ai/model_catalog.dart        parses assets/models.json (the allowlist)
+│   ├── ai/model_installer.dart      flutter_gemma installer, SHA-256, RAM / free storage
+│   ├── ai/model_state.dart          sealed ModelState
+│   ├── ai/hf_token_store.dart       HF token in the keystore (ported from the flutter_gemma example)
 │   ├── ai/cloud_classifier.dart, providers/   optional cloud adapters
 │   ├── data/pack_loader.dart        loads assets/pack/pack.json, re-seeds SQLite on a new version
 │   ├── data/lookup.dart             exact / alias / keyword tier (in-memory LookupIndex)
@@ -34,10 +37,11 @@ ecobot_app/lib/
 `features/`. Generated files are never edited by hand (see [AGENTS.md](../AGENTS.md)).
 
 **Deleted in v1:** `bundled_classifier.dart` (its 1322 lines of data move into the pack),
-`knowledge_base.dart`, `edge_model_service.dart`, `model_source.dart`, `search/exa_search.dart`,
+`knowledge_base.dart`, `edge_model_service.dart` and `model_source.dart` (gone in P2.2), `search/exa_search.dart`,
 `eco/eco_impact.dart`, `services/chat_service.dart`, `features/onboarding/` (setup moves into
 one first-run model card on Scan). Dependencies removed: `speech_to_text`,
-`flutter_local_notifications`, `csv`, `file_picker`. Replaced: `flutter_gemma*` → `flutter_edge_ai`,
+`flutter_local_notifications`, `csv`. (`file_picker` stays: Models → "use a model file already
+on this phone".) Replaced: `flutter_gemma*` → `flutter_edge_ai`,
 `flutter_edge_ai_litertlm`, `flutter_edge_ai_embeddings`, and its SQLite RAG store (same author,
 renamed upstream). Added: `flutter_secure_storage`, `material_symbols_icons`, `flutter_svg`.
 
@@ -148,49 +152,57 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Checking
     Checking --> Unsupported: RAM or storage below allowlist
-    Checking --> Absent: supported, no file
-    Checking --> Verifying: file present
-    Absent --> Downloading: user taps Download
-    Downloading --> Downloading: interrupted, library restarts with backoff
+    Checking --> Absent: no file (lowMemory flag = RAM warning)
+    Checking --> Downloading: model.downloading set (re-attach after a kill)
+    Checking --> Ready: size matches and model.verified marker
+    Checking --> Verifying: file present, not yet verified
+    Absent --> Downloading: user taps Download (needs 1.2 x size free)
+    Absent --> Verifying: user picks a file on the phone (matched by size)
     Downloading --> NeedsToken: 401 or 403
-    NeedsToken --> Downloading: token saved
+    Downloading --> Absent: cancelled
+    Downloading --> Failed: network or server error
+    NeedsToken --> Downloading: token saved, Download again
     Downloading --> Verifying: bytes complete
-    Verifying --> Ready: size and SHA-256 match
-    Verifying --> Absent: mismatch, file deleted
-    Ready --> Loaded: first classify or warm-up
-    Loaded --> Ready: unload on low memory
+    Verifying --> Ready: size and SHA-256 match (other model's file deleted)
+    Verifying --> Failed: mismatch, file deleted
+    Failed --> Downloading: Download again
     Ready --> Absent: user deletes model
-    Unsupported --> [*]
 ```
 
-`ModelManager` (new) owns this state machine and exposes it as a Riverpod `Notifier`, so the
-Scan banner and Settings → Models render from one state. It is a thin layer: the transfer itself
-is the library's installer (`installModel(...).fromNetwork(url, token:).withProgress(...)`),
-which already runs large downloads in an Android foreground service, retries with backoff and
-throws a typed `DownloadException` (401/403/404/429/5xx). Hugging Face's CDN doesn't support
-resuming, so an interrupted download restarts; we don't fight that.
+`ModelManager` owns this state machine and exposes it as a Riverpod `Notifier`, so Settings and
+the Models screen render from one state, and `main.dart` loads the model into `GemmaService` on
+`Ready` (unloads when it leaves `Ready`). It is a thin layer: the transfer itself is the
+library's installer (`installModel(...).fromNetwork(url, token:, foreground: true)`), which runs
+large downloads as a WorkManager foreground task (it survives the app being killed), and throws
+a typed `DownloadException` (401/403/404/429/5xx). Hugging Face's CDN doesn't support resuming,
+so an interrupted transfer restarts; we don't fight that. One model is installed at a time.
+Spec: `docs/specs/ai/feature-model-manager.md`.
 
 - **Allowlist** `assets/models.json` (new), schema ported from Edge Gallery's
   `model_allowlists/*.json`:
 
   ```json
-  {"id": "gemma-4-e2b", "kind": "llm", "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
-   "sizeInBytes": 2588147712, "sha256": "<pinned>", "minDeviceMemoryInGb": 6, "llmSupportImage": true,
-   "gated": false, "defaultConfig": {"maxTokens": 1024, "maxOutputTokens": 384, "temperature": 0.2}}
+  {"id": "gemma-4-e2b", "name": "Gemma 4 E2B", "url": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm",
+   "sizeInBytes": 2588147712, "sha256": "1819381…a63c", "minDeviceMemoryInGb": 6,
+   "licenseUrl": "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm", "isDefault": true}
   ```
 
-  Entries: Gemma 4 E2B (default), Gemma 4 E4B (opt-in), EmbeddingGemma 2 Text 270M
-  (`kind: "embedder"`, 164,626,432 bytes). `minDeviceMemoryInGb` starts at Edge Gallery's
+  Entries: Gemma 4 E2B (default), Gemma 4 E4B (opt-in). EmbeddingGemma 2 Text 270M joins in
+  P3.2 with a `kind` field; `llmSupportImage` comes with P7.1. Sizes are unique, because an
+  imported file is matched to its entry by size. `minDeviceMemoryInGb` starts at Edge Gallery's
   published values for the same model class (6 GB for E2B, 8 GB for E4B) and is corrected by
   the F12 benchmark. Swapping a model means editing this file, not code.
-- **Device check:** total RAM ≥ `minDeviceMemoryInGb`, and free storage ≥ 1.2 × `sizeInBytes`.
+- **Device check:** total RAM (`/proc/meminfo`) below `minDeviceMemoryInGb` (decimal GB) shows a
+  warning but allows the download; free storage (`StatFs` over the `com.ecobot.ecobot_app/device`
+  channel) below 1.2 × `sizeInBytes` refuses it.
 - **File check:** size, then SHA-256 in a background isolate, before the first load. A
   mismatch deletes the file.
 - **Token:** `HfTokenStore` (new, ported from the `flutter_gemma` example's
   `auth_token_service.dart`) keeps an optional token in `flutter_secure_storage`. It is passed
-  only to `huggingface.co` URLs. `NeedsToken` shows: accept the licence on the model page (link),
-  create a read token (link), paste.
-- **Lookup-only mode:** while the LLM isn't `Ready`/`Loaded`, `GemmaService.isReady` is false
+  only to `huggingface.co` URLs. The Models screen always has the token field (the current
+  embedder is gated); `NeedsToken` adds: accept the licence on the model page (link), then retry.
+  Cloud keys live in the same keystore (`ApiConfig.secretKeys`), moved from prefs on first start.
+- **Lookup-only mode:** while the model isn't `Ready` and loaded, `GemmaService.isReady` is false
   and the cascade skips the model tier (it already does this). While the embedder is missing,
   `Retriever` runs BM25 only.
 

@@ -54,9 +54,9 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P1.5 `Lookup` tier replaces the bundled classifier (F1)~~ — done 2026-11-29 12:02
 
 **Phase 2 — Models**
-- [ ] P2.1 Model allowlist + `ModelManager` (F10)
-- [ ] P2.2 Models screen + HF token, ported (F10)
-- [ ] P2.3 Keys in secure storage (F11)
+- [x] ~~P2.1 Model allowlist + `ModelManager` (F10)~~ — done 2026-11-29 12:48
+- [x] ~~P2.2 Models screen + HF token, ported (F10)~~ — done 2026-11-29 13:00 (phone check pending, see the spec)
+- [x] ~~P2.3 Keys in secure storage (F11)~~ — done 2026-11-29 13:02
 
 **Phase 3 — Retrieval**
 - [ ] P3.1 BM25 `Retriever` matching Python (F13)

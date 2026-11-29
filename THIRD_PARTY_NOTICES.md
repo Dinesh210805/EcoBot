@@ -7,7 +7,7 @@ with what changed.
 | Work | Used for | Licence | Source |
 |---|---|---|---|
 | flutter_edge_ai / flutter_gemma (© Sasha Denisov) | LLM and embedding runtime, model downloads, vector store | MIT | https://github.com/DenisovAV/flutter_gemma |
-| flutter_gemma example app (© Sasha Denisov) | Model download, downloaded-models and token screens (copied, adapted) | MIT | `example/lib/` in the repository above |
+| flutter_gemma example app (© Sasha Denisov) | `services/model_download_service.dart` → `GemmaModelInstaller.download`; `services/auth_token_service.dart` → `HfTokenStore` (keystore instead of prefs); `model_download_screen.dart` → `ModelsScreen` (adapted) | MIT | `example/lib/` in the repository above |
 | Google AI Edge Gallery (© Google LLC) | Model allowlist schema, download gating, HF OAuth pattern (ported from Kotlin, not copied) | Apache-2.0 | https://github.com/google-ai-edge/gallery |
 | Material Symbols (© Google LLC) | UI icons | Apache-2.0 | https://github.com/google/material-design-icons |
 | Fluent Emoji (© Microsoft) | Category and item illustrations | MIT | https://github.com/microsoft/fluentui-emoji |

@@ -4,36 +4,38 @@ import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 import 'package:flutter_gemma_rag_sqlite/flutter_gemma_rag_sqlite.dart';
 
+import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 
-/// Owns the on-device Gemma 4 runtime.
+/// Owns the on-device Gemma 4 runtime (LiteRT-LM through `flutter_gemma`).
 ///
-/// Replaces the `MethodChannel('com.ecobot.ecobot_app/litertlm')` in
-/// [EdgeModelService], which had no native implementation behind it — every
-/// call would have thrown `MissingPluginException` at runtime. `flutter_gemma`
-/// binds the same LiteRT-LM C++ engine Google ships, over `dart:ffi`, with GPU
-/// and NPU delegation.
-///
-/// [EdgeModelService] keeps its job: resumable download, progress, cancel, and
-/// discovery of a side-loaded model file. This class only takes over from the
-/// point where a `.litertlm` exists on disk.
+/// - Contract: takes over once a checked `.litertlm` is on disk; getting it
+///   there is `ModelManager`'s job, and `main.dart` calls [loadFromFile] when
+///   the manager reports `ModelReady`.
+/// - Reads: the Hugging Face token from [HfTokenStore] on [initialise].
 class GemmaService {
-  GemmaService({this.maxTokens = 2048});
+  GemmaService({this.maxTokens = 2048, HfTokenStore? tokenStore})
+    : _tokenStore = tokenStore ?? const HfTokenStore();
 
   /// Prefill + decode budget. The prompt is ~600 tokens once RAG notes are in,
   /// and the JSON answer is ~180, so 2048 leaves room for a follow-up turn
   /// without paying for KV cache the phone will never use.
   final int maxTokens;
 
-  bool _initialised = false;
+  Future<void>? _initialising;
   bool _modelReady = false;
   bool _embedderReady = false;
-  String _token = '';
+  String? _modelId;
+  final HfTokenStore _tokenStore;
   String? _lastError;
   InferenceModel? _model;
 
   bool get isReady => _modelReady;
+
+  /// The allowlist id of the loaded model (`assets/models.json`); null when
+  /// none is loaded.
+  String? get modelId => _modelReady ? _modelId : null;
 
   /// True once EmbeddingGemma is installed and RAG retrieval can work.
   bool get isEmbedderReady => _embedderReady;
@@ -41,24 +43,33 @@ class GemmaService {
   /// Last actionable setup error, for display in Settings. Null when healthy.
   String? get lastError => _lastError;
 
-  /// Registers the engine and backends. Safe to call more than once.
+  /// Registers the engine and backends. Safe to call more than once; a token
+  /// saved later takes effect on the next app start.
   ///
   /// Must run before any other flutter_gemma call, including the knowledge
   /// base seed — the RAG store needs an embedding backend registered or every
   /// `addDocument` fails.
-  Future<void> initialise({String huggingFaceToken = ''}) async {
-    if (_initialised) return;
-    _token = huggingFaceToken;
+  ///
+  /// Why one shared future: `ModelManager`'s installer and the start-up
+  /// bootstrap call this at the same time; both must wait for one init.
+  Future<void> initialise() {
+    return _initialising ??= _initialise().catchError((Object error) {
+      _initialising = null; // let the next call retry
+      throw error;
+    });
+  }
+
+  Future<void> _initialise() async {
+    final token = await _tokenStore.read();
     await FlutterGemma.initialize(
       // EmbeddingGemma-300M is a gated repo: without a token its download
       // returns HTTP 401 and on-device retrieval never starts. The generative
       // model may also be gated depending on which repo it is pulled from.
-      huggingFaceToken: huggingFaceToken.isEmpty ? null : huggingFaceToken,
+      huggingFaceToken: token,
       inferenceEngines: const [LiteRtLmEngine()],
       embeddingBackends: const [LiteRtEmbeddingBackend()],
       vectorStore: SqliteVectorStore(),
     );
-    _initialised = true;
   }
 
   /// Downloads and installs EmbeddingGemma-300M if it is not already present.
@@ -73,7 +84,7 @@ class GemmaService {
   /// retrieval, the model just answers unaided.
   Future<bool> installEmbedder() async {
     try {
-      await initialise(huggingFaceToken: _token);
+      await initialise();
       await FlutterGemma.installEmbedder()
           .modelFromNetwork(AppConfig.embedderModelUrl)
           .tokenizerFromNetwork(AppConfig.embedderTokenizerUrl)
@@ -105,7 +116,7 @@ class GemmaService {
   /// Returns false rather than throwing: a missing or corrupt model is an
   /// expected state (the user may never have downloaded it), and the cascade
   /// has to carry on without it.
-  Future<bool> loadFromFile(String path) async {
+  Future<bool> loadFromFile(String path, {required String modelId}) async {
     try {
       await initialise();
       // gemma4, not gemmaIt: `gemmaIt` selects the Gemma 3 `<start_of_turn>`
@@ -113,8 +124,10 @@ class GemmaService {
       // silent — no exception, just worse answers.
       await FlutterGemma.installModel(
         modelType: ModelType.gemma4,
+        fileType: ModelFileType.litertlm,
       ).fromFile(path).install();
       _model = await FlutterGemma.getActiveModel(maxTokens: maxTokens);
+      _modelId = modelId;
       _modelReady = true;
       return true;
     } on Exception catch (error) {
@@ -124,9 +137,16 @@ class GemmaService {
     }
   }
 
+  /// Frees the model's native memory (weights and KV cache).
+  ///
+  /// - Why close: `getActiveModel` closes the old instance only when a
+  ///   different model is loaded; after Delete nothing replaces it, and a
+  ///   dropped reference would keep ~2.6 GB resident.
   Future<void> unload() async {
+    final model = _model;
     _model = null;
     _modelReady = false;
+    await model?.close();
   }
 
   /// Classifies [item], optionally grounded on retrieved [context] notes.

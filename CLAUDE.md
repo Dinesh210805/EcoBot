@@ -58,6 +58,17 @@ Goal: understand what the user actually wants to hold in their hand at the end.
   the code or the conversation already answers.
 - **Ask with `AskUserQuestion`**: at most 4 questions per round, 2–4 options each, your
   recommended option first. Run as many rounds as needed; let each round build on the last.
+- **Ask in plain words, not tech talk.** The user must understand every question without
+  knowing the code. For each question:
+  - Start with one or two sentences on *why* you are asking: what happens in the app today and
+    what the choice changes for the person using it.
+  - Describe options by what the user will see or feel ("the app warns but still lets you
+    download"), not by code ("set `lowMemory` on `ModelAbsent`").
+  - No file names, class names, flags or jargon (SHA-256, 401, allowlist, state machine) in the
+    question or options. If a term can't be avoided, explain it in a few words.
+  - Give a short real example where it helps ("e.g. your phone has 6 GB of memory, the bigger
+    model wants 8 GB").
+  - The playback summary follows the same rule: plain words, what the user gets.
 - **Cover all of these** (skip one only if it is already clear):
   1. The problem, in the user's words. What happens today that is wrong or missing?
   2. Who uses it, and when (scan by text, scan by photo, map, history, offline at home)?

@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/app_shell.dart';
+import 'package:ecobot_app/core/ai/hf_token_store.dart';
+import 'package:ecobot_app/core/ai/model_catalog.dart';
+import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/features/onboarding/onboarding_screen.dart';
@@ -15,13 +19,20 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await _loadDataPack();
 
-  final apiConfig = await ApiConfig.load();
   final prefs = await SharedPreferences.getInstance();
+  await const HfTokenStore().migrateFromPrefs(prefs);
+  final apiConfig = await ApiConfig.load();
   final setupComplete = prefs.getBool('setup_complete') ?? false;
+  final catalog = ModelCatalog.parse(
+    await rootBundle.loadString('assets/models.json'),
+  );
 
   runApp(
     ProviderScope(
-      overrides: [apiConfigProvider.overrideWithValue(apiConfig)],
+      overrides: [
+        apiConfigProvider.overrideWithValue(apiConfig),
+        modelCatalogProvider.overrideWithValue(catalog),
+      ],
       child: EcoBotApp(apiConfig: apiConfig, setupComplete: setupComplete),
     ),
   );
@@ -58,6 +69,11 @@ class EcoBotApp extends ConsumerStatefulWidget {
 
 class _EcoBotAppState extends ConsumerState<EcoBotApp> {
   late final bool _firstLaunch;
+
+  /// Engine + embedder + knowledge-base seed. The model loads after it, so a
+  /// 2.6 GB load never runs alongside first-run embedding.
+  late final Future<bool> _bootstrap;
+
   @override
   void initState() {
     super.initState();
@@ -65,20 +81,47 @@ class _EcoBotAppState extends ConsumerState<EcoBotApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.apiConfig.applyTo(ref.read(cloudClassifierProvider));
 
-      // Bring up the on-device stack in the background: LiteRT-LM engine,
-      // EmbeddingGemma, the RAG index, then the generative model if it has
-      // been downloaded. Deliberately not awaited — first-run embedding of the
-      // knowledge base takes a few seconds and the UI must stay interactive.
-      // Every stage degrades independently, so a failure here leaves the app
-      // working on the SQLite and bundled tiers rather than blocking startup.
+      // Bring up the engine, EmbeddingGemma and the RAG index in the
+      // background. Not awaited: first-run embedding takes a few seconds and
+      // the UI must stay interactive. A failure leaves the pack lookup working.
+      _bootstrap = bootstrapOnDeviceAi(
+        gemma: ref.read(gemmaServiceProvider),
+        knowledgeBase: ref.read(knowledgeBaseProvider),
+      ).catchError((Object error) {
+        debugPrint('[EcoBot] on-device bootstrap failed: $error');
+        return false;
+      });
       unawaited(
-        bootstrapOnDeviceAi(
-          gemma: ref.read(gemmaServiceProvider),
-          knowledgeBase: ref.read(knowledgeBaseProvider),
-          edgeModel: ref.read(edgeModelServiceProvider),
-        ).then((ready) => debugPrint('[EcoBot] on-device model ready: $ready')),
+        _bootstrap.then((ready) => debugPrint('[EcoBot] retrieval: $ready')),
+      );
+
+      // The generative model follows ModelManager: load on Ready, unload when
+      // it leaves Ready (delete, or a download of the other model).
+      ref.listenManual(
+        modelManagerProvider,
+        _onModelState,
+        fireImmediately: true,
       );
     });
+  }
+
+  void _onModelState(ModelState? previous, ModelState next) {
+    final gemma = ref.read(gemmaServiceProvider);
+    if (next is ModelReady) {
+      unawaited(_loadAfterBootstrap(next));
+    } else if (previous is ModelReady) {
+      unawaited(gemma.unload());
+    }
+  }
+
+  Future<void> _loadAfterBootstrap(ModelReady ready) async {
+    await _bootstrap;
+    // The user may have deleted or replaced the model meanwhile.
+    if (!mounted || ref.read(modelManagerProvider) is! ModelReady) return;
+    final ok = await ref
+        .read(gemmaServiceProvider)
+        .loadFromFile(ready.path, modelId: ready.entry.id);
+    debugPrint('[EcoBot] ${ready.entry.id} loaded: $ok');
   }
 
   ThemeData _buildDarkTheme() {

@@ -84,7 +84,7 @@ flowchart TB
 | `PromptContract` | The answer schema, the category → bin table, validation and repair of model output. Generated. | **[built]** |
 | `SafetyGuard` | Deterministic lexicon check that can only raise caution. Generated. | **[built]** |
 | `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | **[partial]**: text only |
-| `ModelManager` (new) | Allowlist, device check, file check, token, delete: a thin layer over the library's installer. Replaces `EdgeModelService` + `ModelSource` | **[to build]** |
+| `ModelManager` | Allowlist, device check, file check, import, token, delete: a thin layer over the library's installer. Replaced `EdgeModelService` + `ModelSource` | built (P2.1–P2.2); phone check open |
 | `Retriever` (new) | Hybrid search over ~226 knowledge documents: BM25 in memory + EmbeddingGemma 2 vectors in sqlite-vec, fused by RRF. Replaces `KnowledgeBase` | **[to build]** |
 | `PackLoader` (new) | Loads the versioned data pack and re-seeds SQLite when the version changes | **[to build]** |
 | `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | **[partial]**: keys in plain prefs |

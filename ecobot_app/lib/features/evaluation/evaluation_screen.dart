@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart' as share_plus;
 
 import 'package:ecobot_app/core/ai/safety_guard.dart';
-import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
 import 'package:ecobot_app/providers.dart';
 
@@ -109,7 +108,11 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
           ],
           if (done > 0) ...[
             const SizedBox(height: 20),
-            _Results(summary: _summary, useRag: _useRag),
+            _Results(
+              summary: _summary,
+              useRag: _useRag,
+              modelId: ref.read(gemmaServiceProvider).modelId ?? 'no model',
+            ),
             const SizedBox(height: 20),
             _PerItem(outcomes: _outcomes),
           ],
@@ -229,9 +232,14 @@ class _Progress extends StatelessWidget {
 }
 
 class _Results extends StatelessWidget {
-  const _Results({required this.summary, required this.useRag});
+  const _Results({
+    required this.summary,
+    required this.useRag,
+    required this.modelId,
+  });
   final EvalSummary summary;
   final bool useRag;
+  final String modelId;
 
   @override
   Widget build(BuildContext context) {
@@ -325,7 +333,7 @@ class _Results extends StatelessWidget {
   String _report() => OnDeviceEvaluator.formatReport(
         summary,
         'this device',
-        '${AppConfig.edgeModelLabel} (${SafetyGuard.lexiconTermCount}-term guardrail)',
+        '$modelId (${SafetyGuard.lexiconTermCount}-term guardrail)',
         useRag,
       );
 

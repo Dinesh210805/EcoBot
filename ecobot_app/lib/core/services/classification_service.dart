@@ -4,7 +4,6 @@ import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
-import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/knowledge_base.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
@@ -68,7 +67,10 @@ class ClassificationService {
     return _applyGuardrail(itemName.trim(), result);
   }
 
-  ClassificationResult _applyGuardrail(String item, ClassificationResult result) {
+  ClassificationResult _applyGuardrail(
+    String item,
+    ClassificationResult result,
+  ) {
     final original = result.classification;
     final guarded = SafetyGuard.guard(item, original.toContract());
 
@@ -167,7 +169,7 @@ class ClassificationService {
       method: notes.isEmpty ? 'on_device' : 'on_device_rag',
       responseTimeMs: stopwatch.elapsedMilliseconds,
       retrievedNotes: notes,
-      modelId: AppConfig.edgeModelFileName,
+      modelId: gemma.modelId,
     );
   }
 
@@ -294,7 +296,7 @@ class ClassificationResult {
     this.modelId,
   });
 
-  /// Which model answered (`AppConfig.edgeModelFileName` on device, the
+  /// Which model answered (`GemmaService.modelId` on device, the
   /// provider name in the cloud); null for lookup and question answers.
   final String? modelId;
 

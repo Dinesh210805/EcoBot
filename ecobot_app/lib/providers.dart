@@ -2,11 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
-import 'package:ecobot_app/core/ai/model_source.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
-import 'package:ecobot_app/core/ai/edge_model_service.dart';
 import 'package:ecobot_app/core/geo/location_service.dart';
 import 'package:ecobot_app/core/rag/knowledge_base.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
@@ -14,6 +12,7 @@ import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
 import 'package:ecobot_app/core/services/chat_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
@@ -25,15 +24,6 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
 
 final locationServiceProvider = Provider<LocationService>((ref) {
   return LocationService();
-});
-
-final edgeModelServiceProvider = ChangeNotifierProvider<EdgeModelService>((
-  ref,
-) {
-  // No ref.onDispose here: ChangeNotifierProvider already calls dispose() on
-  // the notifier it holds. Adding a manual disposal made it a double-dispose,
-  // which trips "A EdgeModelService was used after being disposed".
-  return EdgeModelService();
 });
 
 /// The data pack index, loaded once after `main` has seeded the database.
@@ -61,36 +51,25 @@ final knowledgeBaseProvider = Provider<KnowledgeBase>((ref) {
   return KnowledgeBase();
 });
 
-/// Brings up the on-device stack: engine -> model (if present) -> RAG index.
+/// Brings up the on-device engine, the embedder and the RAG index.
 ///
-/// Call once at startup and await it behind the splash screen. Returns whether
-/// the generative model is live; retrieval and the rest of the cascade work
-/// either way, so a `false` here degrades the app rather than breaking it.
-/// Takes its collaborators explicitly rather than a `Ref`, because Riverpod's
-/// `Ref` and `WidgetRef` are unrelated types and this needs calling from both
-/// provider scope and widget scope.
+/// - Contract: returns whether retrieval is live; the cascade works either
+///   way. The generative model is not loaded here: `main.dart` loads it when
+///   `ModelManager` reports `ModelReady`.
+/// - Takes its collaborators explicitly rather than a `Ref`, because
+///   Riverpod's `Ref` and `WidgetRef` are unrelated types.
 Future<bool> bootstrapOnDeviceAi({
   required GemmaService gemma,
   required KnowledgeBase knowledgeBase,
-  required EdgeModelService edgeModel,
-  String huggingFaceToken = '',
 }) async {
-  await gemma.initialise(huggingFaceToken: huggingFaceToken);
+  await gemma.initialise();
 
   // Order matters: the embedder must be installed before the knowledge base is
   // seeded, or every addDocument call fails and the index ends up empty with
   // no error surfaced anywhere.
-  if (await gemma.installEmbedder()) {
-    await knowledgeBase.seed();
-  }
-
-  // The model source is a strategy: bundled-in-APK or downloaded. Both are
-  // implemented; AppConfig.modelSource selects. See core/ai/model_source.dart.
-  final source = await resolveModelSource(edgeModel);
-  if (!await source.isAvailable()) return false;
-  final path = await source.resolve();
-  if (path == null || path.isEmpty) return false;
-  return gemma.loadFromFile(path);
+  if (!await gemma.installEmbedder()) return false;
+  await knowledgeBase.seed();
+  return true;
 }
 
 final cloudClassifierProvider = Provider<CloudClassifier>((ref) {
@@ -133,15 +112,6 @@ class ApiConfig {
   String openaiModel;
   String exaApiKey;
 
-  /// Hugging Face access token.
-  ///
-  /// Required, not optional: EmbeddingGemma-300M is a **gated** repo, so the
-  /// embedder download returns HTTP 401 without it and on-device retrieval
-  /// never comes up. A read-only token from
-  /// https://huggingface.co/settings/tokens is enough, after accepting the
-  /// licence on the model page.
-  String huggingFaceToken;
-
   CloudProviderType activeProvider;
   String groqModel;
   String geminiModel;
@@ -156,7 +126,6 @@ class ApiConfig {
     this.openaiBaseUrl = 'https://api.openai.com/v1',
     this.openaiModel = 'gpt-4o-mini',
     this.exaApiKey = '',
-    this.huggingFaceToken = '',
     this.activeProvider = CloudProviderType.groq,
     this.groqModel = 'meta-llama/llama-3.3-70b-versatile',
     this.geminiModel = 'gemini-2.0-flash',
@@ -165,7 +134,26 @@ class ApiConfig {
     this.topP = 1.0,
   });
 
+  /// The key the active provider needs; empty means "not set up".
+  String get _activeKey => switch (activeProvider) {
+    CloudProviderType.groq => groqApiKey,
+    CloudProviderType.gemini => geminiApiKey,
+    CloudProviderType.openai ||
+    CloudProviderType.openrouter ||
+    CloudProviderType.together ||
+    CloudProviderType.custom => openaiApiKey,
+  };
+
+  /// Points [classifier] at the active provider.
+  ///
+  /// - Contract: with no key for the active provider, no client is built and
+  ///   the classifier has no provider, so nothing leaves the phone (F11).
   Future<void> applyTo(CloudClassifier classifier) async {
+    classifier.setProviderType(activeProvider);
+    if (_activeKey.isEmpty) {
+      classifier.clearProvider();
+      return;
+    }
     switch (activeProvider) {
       case CloudProviderType.groq:
         classifier.setProvider(
@@ -234,18 +222,43 @@ class ApiConfig {
         );
         break;
     }
-    classifier.setProviderType(activeProvider);
   }
 
+  /// Prefs keys of the secrets, which live in the keystore under the same
+  /// names. Everything else ApiConfig saves is not secret and stays in prefs.
+  static const secretKeys = [
+    'groq_api_key',
+    'gemini_api_key',
+    'openai_api_key',
+    'exa_api_key',
+  ];
+
+  /// Moves secrets that older builds wrote to plain prefs into the keystore.
+  ///
+  /// - Contract: idempotent; a key already moved is not in prefs any more,
+  ///   so a later run never overwrites a newer keystore value.
+  static Future<void> migrateSecrets(
+    SharedPreferences prefs,
+    FlutterSecureStorage storage,
+  ) async {
+    for (final key in secretKeys) {
+      final old = prefs.getString(key);
+      if (old == null) continue;
+      if (old.isNotEmpty) await storage.write(key: key, value: old);
+      await prefs.remove(key);
+    }
+  }
+
+  /// - Writes: the keystore for [secretKeys], prefs for the rest.
   Future<void> save() async {
+    const storage = FlutterSecureStorage();
+    await storage.write(key: 'groq_api_key', value: groqApiKey);
+    await storage.write(key: 'gemini_api_key', value: geminiApiKey);
+    await storage.write(key: 'openai_api_key', value: openaiApiKey);
+    await storage.write(key: 'exa_api_key', value: exaApiKey);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('groq_api_key', groqApiKey);
-    await prefs.setString('gemini_api_key', geminiApiKey);
-    await prefs.setString('openai_api_key', openaiApiKey);
     await prefs.setString('openai_base_url', openaiBaseUrl);
     await prefs.setString('openai_model', openaiModel);
-    await prefs.setString('exa_api_key', exaApiKey);
-    await prefs.setString('hf_token', huggingFaceToken);
     await prefs.setString('groq_model', groqModel);
     await prefs.setString('gemini_model', geminiModel);
     await prefs.setDouble('temperature', temperature);
@@ -255,18 +268,21 @@ class ApiConfig {
   }
 
   static Future<ApiConfig> load() async {
+    const storage = FlutterSecureStorage();
     final prefs = await SharedPreferences.getInstance();
+    await migrateSecrets(prefs, storage);
+    Future<String> secret(String key) async =>
+        await storage.read(key: key) ?? '';
     final providerName = prefs.getString('active_provider') ?? 'groq';
 
     return ApiConfig(
-      groqApiKey: prefs.getString('groq_api_key') ?? '',
-      geminiApiKey: prefs.getString('gemini_api_key') ?? '',
-      openaiApiKey: prefs.getString('openai_api_key') ?? '',
+      groqApiKey: await secret('groq_api_key'),
+      geminiApiKey: await secret('gemini_api_key'),
+      openaiApiKey: await secret('openai_api_key'),
       openaiBaseUrl:
           prefs.getString('openai_base_url') ?? 'https://api.openai.com/v1',
       openaiModel: prefs.getString('openai_model') ?? 'gpt-4o-mini',
-      exaApiKey: prefs.getString('exa_api_key') ?? '',
-      huggingFaceToken: prefs.getString('hf_token') ?? '',
+      exaApiKey: await secret('exa_api_key'),
       groqModel:
           prefs.getString('groq_model') ?? 'meta-llama/llama-3.3-70b-versatile',
       geminiModel: prefs.getString('gemini_model') ?? 'gemini-2.0-flash',

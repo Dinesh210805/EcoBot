@@ -20,6 +20,11 @@ class CloudClassifier {
     _provider = provider;
   }
 
+  /// Drops the provider, so nothing is sent off the phone.
+  void clearProvider() {
+    _provider = null;
+  }
+
   void setProviderType(CloudProviderType type) {
     _providerType = type;
   }

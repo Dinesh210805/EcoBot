@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:ecobot_app/core/ai/model_catalog.dart';
+import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/main.dart';
 import 'package:ecobot_app/providers.dart';
 
@@ -21,7 +25,12 @@ void main() {
     final config = ApiConfig();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [apiConfigProvider.overrideWithValue(config)],
+        overrides: [
+          apiConfigProvider.overrideWithValue(config),
+          modelCatalogProvider.overrideWithValue(
+            ModelCatalog.parse(File('assets/models.json').readAsStringSync()),
+          ),
+        ],
         child: EcoBotApp(apiConfig: config, setupComplete: true),
       ),
     );

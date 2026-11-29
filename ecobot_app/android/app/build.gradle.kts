@@ -43,7 +43,6 @@ android {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
-    implementation("com.google.ai.edge.litertlm:litertlm-android:0.14.0")
 }
 
 flutter {

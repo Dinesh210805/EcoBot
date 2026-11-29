@@ -77,9 +77,15 @@ Spec: `docs/specs/ai/feature-model-manager.md`. Ports: `flutter_gemma` example s
 
 | Step | What | Done when |
 |---|---|---|
-| P2.1 | **F10** `assets/models.json` allowlist + `ModelManager` state machine (unit-tested with a fake installer) | `model_manager_test.dart` covers restart, size/SHA mismatch, 401 → NeedsToken, unsupported |
-| P2.2 | **F10** Models screen (ported) + `HfTokenStore`; delete `edge_model_service.dart`, `model_source.dart` | On the phone: download, kill the app, it completes; delete works |
+| P2.1 | **F10** `assets/models.json` allowlist + `ModelManager` state machine (unit-tested with a fake installer) | `model_manager_test.dart` covers restart, size/SHA mismatch, 401 → NeedsToken, low-RAM warning |
+| P2.2 | **F10** Models screen (ported) + `HfTokenStore`; delete `edge_model_service.dart`, `model_source.dart` | `flutter test`, `flutter analyze`, `flutter build apk --debug` green. Then, separately, the spec's Phone check: download, kill the app, it completes; delete works; import E4B |
 | P2.3 | **F11** Keys → `flutter_secure_storage` with one-time migration from prefs | Test: old prefs key moves and is deleted; no client is built without a key |
+
+**Changed 2026-11-29.** P2.1 warns on low RAM instead of marking the phone unsupported (the
+minimums are Edge Gallery estimates; the user chose warn-and-allow). P2.2 is ticked on its
+laptop checks; the phone run needs the 2.59 GB E2B download, which waits for Wi-Fi, so it is a
+separate named check in `docs/specs/ai/feature-model-manager.md`. That same download unblocks
+Phase 0.
 
 ⟂ new session
 

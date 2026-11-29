@@ -71,6 +71,8 @@ dependencies:
   uuid: ^4.5.1
   intl: ^0.20.2
   shared_preferences: ^2.3.4
+  crypto: ^3.0.8
+  flutter_secure_storage: ^10.0.0
 
 dev_dependencies:
   flutter_test:
@@ -94,7 +96,5 @@ flutter:
     - assets/data/
     - assets/eval/
     - assets/pack/
-    # Bundled .litertlm goes here. Registered even when empty so that
-    # flipping AppConfig.modelSource is genuinely a one-constant change.
-    - assets/model/
+    - assets/models.json
     - assets/images/

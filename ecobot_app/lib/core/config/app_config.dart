@@ -1,49 +1,6 @@
-/// Where the on-device model comes from. See core/ai/model_source.dart.
-enum ModelSourceKind {
-  /// Use the bundled asset when it is present, otherwise download.
-  ///
-  /// The default, and the one that needs no decision: build without a model
-  /// asset and the app downloads on first use; drop `ecobot.litertlm` into
-  /// `assets/model/` and rebuild, and the same code ships it inside the APK.
-  auto,
-
-  /// Always the bundled asset. Fails visibly if it is missing, which is what
-  /// you want for a release build that is supposed to contain the model.
-  bundledAsset,
-
-  /// Always download / side-load. Small APK.
-  download,
-}
-
 class AppConfig {
-  /// Where the on-device model comes from.
-  ///
-  /// `auto` needs no decision: ship `assets/model/ecobot.litertlm` and the app
-  /// uses it; ship without and the app downloads on first use. This is a
-  /// sideloaded personal build, so a large APK is fine — bundling just removes
-  /// the first-run download and the Hugging Face account from the equation.
-  ///
-  /// Bundle E2B (2.59 GB), not E4B (3.66 GB): the asset copy inside the APK
-  /// cannot be freed after extraction, so on-device storage is roughly 2x the
-  /// model either way.
-  static const ModelSourceKind modelSource = ModelSourceKind.auto;
-
   static const String appName = 'EcoBot';
   static const String appVersion = '1.0.0';
-
-  // On-device generative model, LiteRT-LM format.
-  //
-  // Points at Google's stock instruction-tuned build until the fine-tune is
-  // exported. After running fine_tuning/ecobot_gemma4_unsloth.ipynb, repoint
-  // these three constants at your own HF repo — the notebook's final cell
-  // prints the exact replacement lines.
-  //
-  // E2B (2.59 GB) is the default; E4B (3.66 GB) ships only if the golden set
-  // shows it is worth the extra 1.1 GB (docs/HLD.md D5).
-  static const String edgeModelFileName = 'gemma-4-E2B-it.litertlm';
-  static const String edgeModelUrl =
-      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm';
-  static const String edgeModelLabel = 'Gemma 4 E2B';
 
   // On-device embedding model for RAG. ~180 MB — two orders of magnitude
   // smaller than the generative model, and it is what makes offline semantic
@@ -52,7 +9,6 @@ class AppConfig {
       'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/main/embeddinggemma-300M_seq256_mixed-precision.tflite';
   static const String embedderTokenizerUrl =
       'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/main/sentencepiece.model';
-  static const int edgeModelChunkSizeMb = 10;
 
   static const int maxImageWidth = 512;
   static const int maxImageHeight = 512;

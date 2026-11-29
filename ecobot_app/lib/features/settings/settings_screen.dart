@@ -1,16 +1,15 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:ecobot_app/providers.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/provider_models.dart';
-import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/core/ai/providers/cloud_provider.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
-import 'package:ecobot_app/core/ai/edge_model_service.dart';
+import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/ai/model_state.dart';
+import 'package:ecobot_app/features/models/models_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -23,7 +22,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late TextEditingController _keyCtrl;
   late TextEditingController _urlCtrl;
   late TextEditingController _exaCtrl;
-  late TextEditingController _hfCtrl;
   CloudProviderType _provider = CloudProviderType.groq;
   String _model = '';
   List<String> _fetchedModels = [];
@@ -45,7 +43,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _keyCtrl = TextEditingController(text: _keyFor(config));
     _urlCtrl = TextEditingController(text: config.openaiBaseUrl);
     _exaCtrl = TextEditingController(text: config.exaApiKey);
-    _hfCtrl = TextEditingController(text: config.huggingFaceToken);
     _temperature = config.temperature;
     _maxTokens = config.maxTokens;
     _topP = config.topP;
@@ -88,7 +85,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _keyCtrl.dispose();
     _urlCtrl.dispose();
     _exaCtrl.dispose();
-    _hfCtrl.dispose();
     super.dispose();
   }
 
@@ -223,7 +219,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     config.activeProvider = _provider;
     config.openaiBaseUrl = _urlCtrl.text.trim();
     config.exaApiKey = _exaCtrl.text.trim();
-    config.huggingFaceToken = _hfCtrl.text.trim();
     config.temperature = _temperature;
     config.maxTokens = _maxTokens;
     config.topP = _topP;
@@ -273,13 +268,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
           _buildParamsCard(theme),
           const SizedBox(height: 24),
-          _sectionHeader('Edge AI Model', Icons.memory),
+          _sectionHeader('On-device model', Icons.memory),
           const SizedBox(height: 8),
-          _EdgeModelCard(),
+          const _ModelRow(),
           const SizedBox(height: 24),
           _sectionHeader('Web Search Fallback', Icons.search),
           const SizedBox(height: 8),
-          _buildHuggingFaceCard(theme),
           _buildExaCard(theme),
         ],
       ),
@@ -608,74 +602,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildHuggingFaceCard(ThemeData theme) {
-    final hasToken = _hfCtrl.text.trim().isNotEmpty;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.download_outlined,
-                    size: 20, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(width: 8),
-                const Text('Hugging Face token',
-                    style:
-                        TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                const Spacer(),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: hasToken
-                        ? const Color(0xFF34D399).withAlpha(25)
-                        : const Color(0xFFEF4444).withAlpha(25),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    hasToken ? 'Configured' : 'Required',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: hasToken
-                          ? const Color(0xFF34D399)
-                          : const Color(0xFFEF4444),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'EmbeddingGemma is a gated model — without a token its download '
-              'returns HTTP 401 and knowledge-base retrieval stays off. '
-              'Accept the licence on the model page, then paste a read-only '
-              'token here and restart the app.',
-              style: TextStyle(
-                  fontSize: 12,
-                  height: 1.45,
-                  color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _hfCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'hf_...',
-                border: OutlineInputBorder(),
-                isDense: true,
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildExaCard(ThemeData theme) {
     final hasKey = _exaCtrl.text.trim().isNotEmpty;
     return Card(
@@ -883,622 +809,36 @@ class _ParamSlider extends StatelessWidget {
   }
 }
 
-class _EdgeModelCard extends ConsumerWidget {
+/// One Settings row: the on-device model's name and state; opens
+/// [ModelsScreen].
+class _ModelRow extends ConsumerWidget {
+  const _ModelRow();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final model = ref.watch(edgeModelServiceProvider);
-    final status = model.status;
-    final progress = model.downloadProgress;
-    final hasModel = model.modelPath != null;
-
+    final state = ref.watch(modelManagerProvider);
+    final (title, status) = switch (state) {
+      ModelChecking() => ('On-device model', 'Checking…'),
+      ModelAbsent(:final entry) => (entry.name, 'Not downloaded'),
+      ModelDownloading(:final entry, :final percent) => (
+        entry.name,
+        'Downloading $percent%',
+      ),
+      ModelNeedsToken(:final entry) => (entry.name, 'Needs a token'),
+      ModelVerifying(:final entry) => (entry.name, 'Checking file…'),
+      ModelReady(:final entry) => (entry.name, 'Ready'),
+      ModelFailed(:final entry) => (entry.name, 'Problem — tap to see'),
+    };
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.memory,
-                  size: 20,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Edge AI Model',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (!hasModel)
-                        Text(
-                          AppConfig.edgeModelLabel,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                _statusBadge(status, theme),
-              ],
-            ),
-            if (hasModel) ...[
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer.withAlpha(60),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: theme.colorScheme.primary.withAlpha(40),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.description,
-                          size: 16,
-                          color: theme.colorScheme.primary,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            model.modelPath!.split(RegExp(r'[/\\]')).last,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.primary,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      model.modelPath!,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            _EdgeModelActions(
-              model: model,
-              hasModel: hasModel,
-              status: status,
-              progress: progress,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _statusBadge(EdgeModelStatus status, ThemeData theme) {
-    final cs = theme.colorScheme;
-    switch (status) {
-      case EdgeModelStatus.notDownloaded:
-        return _badge('Not downloaded', cs.onSurface.withValues(alpha: 0.4));
-      case EdgeModelStatus.downloading:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 10,
-              height: 10,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.5,
-                color: cs.primary,
-              ),
-            ),
-            const SizedBox(width: 4),
-            _badge('Downloading', cs.primary),
-          ],
-        );
-      case EdgeModelStatus.downloaded:
-        return _badge('Downloaded', cs.primary);
-      case EdgeModelStatus.loading:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 10,
-              height: 10,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.5,
-                color: const Color(0xFFFB923C),
-              ),
-            ),
-            const SizedBox(width: 4),
-            _badge('Loading', const Color(0xFFFB923C)),
-          ],
-        );
-      case EdgeModelStatus.loaded:
-        return _badge('Ready', cs.primary);
-      case EdgeModelStatus.error:
-        return _badge('Error', cs.error);
-    }
-  }
-
-  Widget _badge(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withAlpha(25),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w500,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-class _EdgeModelActions extends StatelessWidget {
-  final EdgeModelService model;
-  final bool hasModel;
-  final EdgeModelStatus status;
-  final double progress;
-
-  const _EdgeModelActions({
-    required this.model,
-    required this.hasModel,
-    required this.status,
-    required this.progress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    if (status == EdgeModelStatus.downloading) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(value: progress, minHeight: 6),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                '${(progress * 100).toStringAsFixed(0)}%',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Downloading... Keep the app open.',
-            style: TextStyle(
-              fontSize: 11,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () => model.cancelDownload(),
-              icon: const Icon(Icons.cancel_outlined, size: 18),
-              label: const Text('Cancel'),
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (status == EdgeModelStatus.loading) {
-      return const Row(
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          SizedBox(width: 8),
-          Text('Loading model...', style: TextStyle(fontSize: 13)),
-        ],
-      );
-    }
-
-    if (status == EdgeModelStatus.error) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 16,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  'Failed. Check storage and try again.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (!hasModel) ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => model.downloadModel(onProgress: (_) {}),
-                icon: const Icon(Icons.refresh, size: 18),
-                label: const Text('Retry'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _scanForModels(context, model),
-                icon: const Icon(Icons.search, size: 18),
-                label: const Text('Scan Device for Models'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _pickModelFile(context),
-                icon: const Icon(Icons.folder_open, size: 18),
-                label: const Text('Browse Manually'),
-              ),
-            ),
-          ] else ...[
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _deleteModel(context, model),
-                icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text('Remove & Retry'),
-                style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => _pickModelFile(context),
-                icon: const Icon(Icons.folder_open, size: 18),
-                label: const Text('Browse Different File'),
-              ),
-            ),
-          ],
-        ],
-      );
-    }
-
-    if (hasModel && status != EdgeModelStatus.loaded) {
-      return Column(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: () async {
-                await model.loadModel();
-              },
-              icon: const Icon(Icons.play_arrow, size: 18),
-              label: const Text('Load Model'),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: () => _deleteModel(context, model),
-              icon: const Icon(Icons.delete_outline, size: 18),
-              label: const Text('Remove Model'),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-            ),
-          ),
-        ],
-      );
-    }
-
-    if (status == EdgeModelStatus.loaded) {
-      return Column(
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.check_circle,
-                size: 16,
-                color: const Color(0xFF34D399),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Model loaded and ready',
-                style: TextStyle(fontSize: 12, color: const Color(0xFF34D399)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await model.unloadModel();
-              },
-              icon: const Icon(Icons.unfold_less, size: 18),
-              label: const Text('Unload Model'),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton.icon(
-            onPressed: () => model.downloadModel(onProgress: (_) {}),
-            icon: const Icon(Icons.download, size: 18),
-            label: const Text('Download ${AppConfig.edgeModelLabel}'),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () => _scanForModels(context, model),
-            icon: const Icon(Icons.search, size: 18),
-            label: const Text('Scan Device for Models'),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: () => _pickModelFile(context),
-            icon: const Icon(Icons.folder_open, size: 18),
-            label: const Text('Browse Manually'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _scanForModels(
-    BuildContext context,
-    EdgeModelService model,
-  ) async {
-    final scaffold = ScaffoldMessenger.of(context);
-
-    scaffold.showSnackBar(
-      const SnackBar(
-        content: Text('Scanning device for models...'),
-        duration: Duration(seconds: 2),
-      ),
-    );
-
-    List<DiscoveredModel> found;
-    try {
-      found = await EdgeModelService.scanForModels();
-    } catch (_) {
-      found = [];
-    }
-
-    if (!context.mounted) return;
-
-    if (found.isEmpty) {
-      if (Platform.isAndroid) {
-        final usePicker = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: const Text('No Models Found'),
-            content: const Text(
-              'Android 11+ restricts file access. The scan found nothing.\n\n'
-              'Tap "Browse" to pick the model file manually from your phone storage.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Browse'),
-              ),
-            ],
-          ),
-        );
-        if (usePicker == true) {
-          await _pickModelFile(context);
-        }
-      } else {
-        scaffold.showSnackBar(
-          const SnackBar(
-            content: Text('No .litertlm or .gguf models found on device.'),
-          ),
-        );
-      }
-      return;
-    }
-
-    final selected = await showModalBottomSheet<DiscoveredModel>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Found Models',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${found.length} model${found.length == 1 ? '' : 's'} found',
-              style: TextStyle(
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: found.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
-                itemBuilder: (ctx, i) {
-                  final m = found[i];
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 4,
-                      vertical: 2,
-                    ),
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primaryContainer.withAlpha(80),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        Icons.memory,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    title: Text(
-                      m.fileName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                    subtitle: Text(
-                      '${m.sizeFormatted} • ${m.path}',
-                      style: const TextStyle(fontSize: 11),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: const Icon(Icons.chevron_right, size: 20),
-                    onTap: () => Navigator.pop(ctx, m),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (selected == null || !context.mounted) return;
-
-    try {
-      await model.useExternalModel(selected.path);
-      scaffold.showSnackBar(
-        SnackBar(content: Text('Loaded ${selected.fileName}')),
-      );
-    } catch (e) {
-      scaffold.showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
-  }
-
-  Future<void> _pickModelFile(BuildContext context) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-      allowMultiple: false,
-    );
-    if (result == null || result.files.isEmpty) return;
-    final path = result.files.single.path;
-    if (path == null) return;
-    try {
-      await model.useExternalModel(path);
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Loaded ${result.files.single.name}')),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
+      child: ListTile(
+        leading: const Icon(Icons.memory),
+        title: Text(title),
+        subtitle: Text(status),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('Error: $e')));
-      }
-    }
-  }
-
-  Future<void> _deleteModel(
-    BuildContext context,
-    EdgeModelService model,
-  ) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete Model'),
-        content: const Text(
-          'Delete the downloaded ${AppConfig.edgeModelLabel} model?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
-          ),
-        ],
+        ).push(MaterialPageRoute<void>(builder: (_) => const ModelsScreen())),
       ),
     );
-    if (confirm == true) {
-      await model.deleteModel();
-    }
   }
 }
