@@ -93,6 +93,7 @@ flutter:
   assets:
     - assets/data/
     - assets/eval/
+    - assets/pack/
     # Bundled .litertlm goes here. Registered even when empty so that
     # flipping AppConfig.modelSource is genuinely a one-constant change.
     - assets/model/

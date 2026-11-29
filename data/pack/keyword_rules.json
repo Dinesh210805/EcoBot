@@ -1,0 +1,1239 @@
+[
+ {
+  "patterns": [
+   "newspaper",
+   "news paper",
+   "magazine",
+   "journal",
+   "paper roll",
+   "old paper",
+   "scrap paper",
+   "raddi"
+  ],
+  "item": {
+   "name": "newspaper",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Paper is fully recyclable. Remove staples and keep dry.",
+   "steps": [
+    "Remove any plastic wrapping",
+    "Keep dry and clean",
+    "Stack flat or bundle"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "cardboard",
+   "carton",
+   "corrugated",
+   "box",
+   "shipping box",
+   "cereal box",
+   "pizza box",
+   "packaging box"
+  ],
+  "item": {
+   "name": "cardboard",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Cardboard is highly recyclable. Flatten before disposing.",
+   "steps": [
+    "Flatten to save space",
+    "Remove tape and labels",
+    "Keep dry"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "plastic bottle",
+   "pet bottle",
+   "water bottle",
+   "soda bottle",
+   "soft drink bottle",
+   "mineral water"
+  ],
+  "item": {
+   "name": "plastic bottle",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "PET bottles are valuable recyclables. Rinse before discarding.",
+   "steps": [
+    "Empty all liquid",
+    "Rinse thoroughly",
+    "Remove cap and crush"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "glass bottle",
+   "beer bottle",
+   "wine bottle",
+   "spirits bottle",
+   "liquor bottle",
+   "glass jar",
+   "mason jar",
+   "pickle jar"
+  ],
+  "item": {
+   "name": "glass bottle",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Glass is 100% recyclable infinitely without quality loss.",
+   "steps": [
+    "Rinse clean",
+    "Remove metal lid",
+    "Do not break"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "steel",
+   "aluminum can",
+   "tin can",
+   "soda can",
+   "beer can",
+   "canned food",
+   "metal can",
+   "tin foil",
+   "aluminium",
+   "aluminum"
+  ],
+  "item": {
+   "name": "steel",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Metals are highly valuable recyclables. Rinse cans before recycling.",
+   "steps": [
+    "Rinse clean",
+    "Crush if possible",
+    "Separate lids"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "plastic bag",
+   "carry bag",
+   "shopping bag",
+   "polythene",
+   "polybag",
+   "cling wrap",
+   "plastic wrap",
+   "packaging wrap"
+  ],
+  "item": {
+   "name": "plastic bag",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Plastic bags can be recycled at specialized collection points.",
+   "steps": [
+    "Clean and dry",
+    "Collect multiple bags into one"
+   ],
+   "safety_notes": "Do not put loose plastic bags in recycling — collect them together.",
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "plastic container",
+   "tupperware",
+   "takeaway box",
+   "yogurt cup",
+   "ice cream tub",
+   "milk bottle",
+   "shampoo bottle",
+   "detergent bottle",
+   "lotion bottle"
+  ],
+  "item": {
+   "name": "plastic container",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Hard plastic containers are recyclable. Rinse before discarding.",
+   "steps": [
+    "Empty contents",
+    "Rinse clean",
+    "Remove pump or nozzle"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "book",
+   "textbook",
+   "notebook",
+   "paperback",
+   "hardcover",
+   "spiral notebook",
+   "exercise book"
+  ],
+  "item": {
+   "name": "book",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Books are recyclable paper. Remove hard covers if present.",
+   "steps": [
+    "Remove plastic cover",
+    "Check if reusable first",
+    "Remove binding for hardcovers"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "envelope",
+   "letter",
+   "office paper",
+   "printer paper",
+   "a4 paper",
+   "notepad",
+   "writing paper",
+   "document"
+  ],
+  "item": {
+   "name": "envelope",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Office paper is high-grade recyclable material.",
+   "steps": [
+    "Remove staples and paperclips",
+    "Separate from plastic windows"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "clothes",
+   "clothing",
+   "fabric",
+   "textile",
+   "shirt",
+   "pant",
+   "dress",
+   "jean",
+   "trouser",
+   "jacket",
+   "coat",
+   "t-shirt",
+   "saree",
+   "sari",
+   "kurta",
+   "dhoti",
+   "shawl",
+   "blanket",
+   "bedsheet",
+   "towel",
+   "rag",
+   "cloth"
+  ],
+  "item": {
+   "name": "clothes",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Textiles can be reused or recycled. Donate wearable items.",
+   "steps": [
+    "Clean before donating",
+    "Separate wearable vs rag",
+    "Cut into rags if damaged"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "shoes",
+   "footwear",
+   "sneaker",
+   "sandal",
+   "slipper",
+   "boot",
+   "leather shoe"
+  ],
+  "item": {
+   "name": "shoes",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Shoes can be recycled or refurbished. Donate if usable.",
+   "steps": [
+    "Clean thoroughly",
+    "Donate if wearable",
+    "Check for recycling bins"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "rubber",
+   "tyre",
+   "tire",
+   "tube",
+   "bicycle tube",
+   "rubber mat",
+   "rubber hose"
+  ],
+  "item": {
+   "name": "rubber",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Rubber items need specialized recycling. Tyres are often accepted at service stations.",
+   "steps": [
+    "Take to tyre collection centre",
+    "Separate metal rims"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "fruit peel",
+   "vegetable peel",
+   "kitchen waste",
+   "food scrap",
+   "leftover",
+   "cooked food",
+   "rotten",
+   "spoiled",
+   "moldy"
+  ],
+  "item": {
+   "name": "fruit peel",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Wet waste goes to composting. Great for making organic fertilizer.",
+   "steps": [
+    "Drain excess water",
+    "Chop into small pieces for faster composting",
+    "Store in closed bin"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "banana",
+   "apple",
+   "orange",
+   "mango",
+   "grape",
+   "watermelon",
+   "papaya",
+   "guava",
+   "pineapple",
+   "pomegranate",
+   "coconut shell",
+   "coconut",
+   "fruit",
+   "vegetable",
+   "tomato",
+   "potato",
+   "onion",
+   "leafy",
+   "spinach",
+   "cabbage",
+   "cauliflower",
+   "carrot",
+   "cucumber",
+   "gourd",
+   "pumpkin",
+   "brinjal",
+   "ladyfinger",
+   "beans",
+   "peas"
+  ],
+  "item": {
+   "name": "banana",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Fruits and vegetables are organic wet waste, ideal for composting.",
+   "steps": [
+    "Use for composting",
+    "Separate from plastic packaging"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "eggshell",
+   "egg shell",
+   "nut shell",
+   "peanut shell",
+   "groundnut shell",
+   "seed",
+   "flower",
+   "leaf",
+   "leaves",
+   "twig",
+   "plant",
+   "weed",
+   "grass",
+   "garden"
+  ],
+  "item": {
+   "name": "eggshell",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Garden waste and natural shells compost well.",
+   "steps": [
+    "Dry before composting",
+    "Avoid chemically treated plants"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "tea bag",
+   "used tea",
+   "coffee ground",
+   "coffee powder",
+   "spent coffee"
+  ],
+  "item": {
+   "name": "tea bag",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Tea and coffee grounds are excellent for compost and garden soil.",
+   "steps": [
+    "Open tea bags and empty contents",
+    "Mix with dry leaves for balance"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "cooked rice",
+   "chapati",
+   "roti",
+   "bread",
+   "biscuit",
+   "cookie",
+   "cake",
+   "snack",
+   "namkeen",
+   "chips",
+   "packet food"
+  ],
+  "item": {
+   "name": "cooked rice",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Cooked food waste is wet organic matter suitable for composting.",
+   "steps": [
+    "Remove packaging",
+    "Drain oil if present"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "battery",
+   "aa battery",
+   "aaa battery",
+   "lithium battery",
+   "lead acid",
+   "alkaline",
+   "button cell",
+   "car battery",
+   "inverter battery",
+   "dry cell"
+  ],
+  "item": {
+   "name": "battery",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Batteries contain toxic metals and acids. Never throw in regular bins.",
+   "steps": [
+    "Tape the positive terminal",
+    "Place in a plastic bag",
+    "Take to battery collection centre"
+   ],
+   "safety_notes": "Do not crush or puncture. Tape terminals before disposal.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "paint",
+   "paint can",
+   "paint tin",
+   "thinner",
+   "turpentine",
+   "varnish",
+   "enamel",
+   "spray paint",
+   "wall paint",
+   "oil paint"
+  ],
+  "item": {
+   "name": "paint",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Paints and solvents contain chemicals harmful to the environment.",
+   "steps": [
+    "Seal container tightly",
+    "Label the contents",
+    "Take to hazardous waste facility"
+   ],
+   "safety_notes": "Never pour paint down the drain. Let latex paint dry before disposal.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "medicine",
+   "tablet",
+   "pill",
+   "capsule",
+   "syrup",
+   "expired drug",
+   "pharmacy",
+   "antibiotic",
+   "paracetamol",
+   "injection",
+   "vaccine vial",
+   "ointment",
+   "cream tube"
+  ],
+  "item": {
+   "name": "medicine",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Expired medicines are hazardous pharmaceutical waste.",
+   "steps": [
+    "Keep in original packaging",
+    "Remove personal details",
+    "Drop at nearest pharmacy"
+   ],
+   "safety_notes": "Do not flush medicines down the toilet. Take to a pharmacy for safe disposal.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "insecticide",
+   "pesticide",
+   "herbicide",
+   "fungicide",
+   "rat poison",
+   "mosquito repellent",
+   "rodenticide",
+   "chemical spray"
+  ],
+  "item": {
+   "name": "insecticide",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Pesticides and insecticides are toxic chemical waste.",
+   "steps": [
+    "Keep sealed",
+    "Do not empty container",
+    "Take to hazardous waste facility"
+   ],
+   "safety_notes": "Wear gloves when handling. Never mix with other waste.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "cleaner",
+   "bleach",
+   "acid",
+   "solvent",
+   "detergent pack",
+   "toilet cleaner",
+   "floor cleaner",
+   "drain cleaner",
+   "ammonia",
+   "disinfectant"
+  ],
+  "item": {
+   "name": "cleaner",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Cleaning chemicals are hazardous and need special disposal.",
+   "steps": [
+    "Keep in original bottle",
+    "Seal tightly",
+    "Take to collection centre"
+   ],
+   "safety_notes": "Do not mix different cleaners — toxic gases may form.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "cfl bulb",
+   "tubelight",
+   "fluorescent",
+   "mercury bulb",
+   "uv bulb",
+   "hpsv bulb",
+   "sodium vapour"
+  ],
+  "item": {
+   "name": "cfl bulb",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "CFL and fluorescent bulbs contain mercury vapor.",
+   "steps": [
+    "Wrap in newspaper",
+    "Handle carefully to avoid breakage",
+    "Take to e-waste collection centre"
+   ],
+   "safety_notes": "If broken, ventilate area and avoid contact. Use a damp cloth to collect fragments.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "mobile phone",
+   "smartphone",
+   "cellphone",
+   "phone charger",
+   "mobile charger",
+   "charger",
+   "phone battery",
+   "old phone"
+  ],
+  "item": {
+   "name": "mobile phone",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "Mobile phones contain precious metals and toxic components. Recycle properly.",
+   "steps": [
+    "Remove SIM card and memory card",
+    "Factory reset",
+    "Take to e-waste recycler"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "laptop",
+   "notebook computer",
+   "charger cable",
+   "laptop charger",
+   "power adapter"
+  ],
+  "item": {
+   "name": "laptop",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "Laptops are valuable e-waste with recoverable metals and components.",
+   "steps": [
+    "Backup and wipe data",
+    "Remove battery if possible",
+    "Take to certified e-waste recycler"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "tv",
+   "television",
+   "led tv",
+   "lcd tv",
+   "monitor",
+   "computer screen",
+   "display"
+  ],
+  "item": {
+   "name": "tv",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "TVs and monitors contain hazardous materials. Must be recycled at e-waste facilities.",
+   "steps": [
+    "Do not break the screen",
+    "Keep upright during transport",
+    "Take to e-waste collection centre"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "washing machine",
+   "refrigerator",
+   "fridge",
+   "ac",
+   "air conditioner",
+   "microwave",
+   "oven",
+   "toaster",
+   "mixer",
+   "grinder",
+   "fan",
+   "cooler",
+   "geyser",
+   "water heater",
+   "iron",
+   "kettle",
+   "induction",
+   "stove",
+   "chimney"
+  ],
+  "item": {
+   "name": "washing machine",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "Home appliances are e-waste with recoverable metals and refrigerants.",
+   "steps": [
+    "Disconnect and drain",
+    "Remove food items from fridge",
+    "Take to e-waste recycler"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "computer",
+   "cpu",
+   "desktop",
+   "keyboard",
+   "mouse",
+   "hard drive",
+   "printer",
+   "scanner",
+   "router",
+   "modem",
+   "speaker",
+   "headphone",
+   "earphone",
+   "earbud",
+   "cable",
+   "wire",
+   "usb",
+   "sd card",
+   "pen drive",
+   "memory card",
+   "harddisk",
+   "ssd"
+  ],
+  "item": {
+   "name": "computer",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "Computer peripherals and accessories are e-waste.",
+   "steps": [
+    "Wipe personal data from storage devices",
+    "Coil cables neatly",
+    "Take to e-waste centre"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "sanitary pad",
+   "napkin",
+   "tampon",
+   "menstrual",
+   "diaper",
+   "nappy",
+   "baby diaper",
+   "incontinence pad"
+  ],
+  "item": {
+   "name": "sanitary pad",
+   "category": "sanitary",
+   "recyclable": false,
+   "reason": "Sanitary waste is bio-hazardous. Wrap securely before discarding.",
+   "steps": [
+    "Wrap in paper or original wrapper",
+    "Dispose in black bin"
+   ],
+   "safety_notes": "Always wrap in newspaper or the wrapper provided. Do not flush.",
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "bandage",
+   "cotton",
+   "gauze",
+   "mask",
+   "surgical",
+   "glove",
+   "needle",
+   "syringe",
+   "medical waste",
+   "biohazard",
+   "tissue with blood"
+  ],
+  "item": {
+   "name": "bandage",
+   "category": "sanitary",
+   "recyclable": false,
+   "reason": "Medical waste is potentially infectious. Handle with care.",
+   "steps": [
+    "Double-bag in sealed plastic",
+    "Label as medical waste",
+    "Hand over to healthcare facility"
+   ],
+   "safety_notes": "Use gloves to handle. Needles must go in a puncture-proof container.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "tissue paper",
+   "used tissue",
+   "napkin paper",
+   "paper towel",
+   "kitchen roll",
+   "serviette",
+   "toilet paper",
+   "wet wipe",
+   "baby wipe"
+  ],
+  "item": {
+   "name": "tissue paper",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Used tissues and wipes cannot be recycled due to contamination.",
+   "steps": [
+    "Dispose in general waste bin"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "thermocol",
+   "thermocole",
+   "styrofoam",
+   "polystyrene",
+   "foam packaging",
+   "foam tray",
+   "cups",
+   "foam cup"
+  ],
+  "item": {
+   "name": "thermocol",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Thermocol cannot be recycled economically. Dispose in general waste.",
+   "steps": [
+    "Break into smaller pieces",
+    "Dispose in grey bin"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "cigarette butt",
+   "cigarette",
+   "tobacco",
+   "beedi",
+   "cigar",
+   "ash"
+  ],
+  "item": {
+   "name": "cigarette butt",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Cigarette butts contain plastic filters and toxins — non-recyclable.",
+   "steps": [
+    "Stub out completely",
+    "Dispose in general waste"
+   ],
+   "safety_notes": "Ensure fully extinguished before disposal.",
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "broken glass",
+   "mirror",
+   "window glass",
+   "windshield",
+   "ceramic",
+   "plate",
+   "cup",
+   "bowl",
+   "pottery",
+   "china",
+   "crockery",
+   "glassware",
+   "broken plate"
+  ],
+  "item": {
+   "name": "broken glass",
+   "category": "construction",
+   "recyclable": false,
+   "reason": "Ceramics, mirrors, and broken household glass are not recyclable with bottle glass.",
+   "steps": [
+    "Wrap in thick paper",
+    "Label as sharp",
+    "Dispose in C&D bin"
+   ],
+   "safety_notes": "Wrap sharp edges in newspaper before disposal.",
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "concrete",
+   "brick",
+   "cement",
+   "mortar",
+   "sand",
+   "gravel",
+   "stone",
+   "tile",
+   "granite",
+   "marble",
+   "slab"
+  ],
+  "item": {
+   "name": "concrete",
+   "category": "construction",
+   "recyclable": false,
+   "reason": "Construction debris needs separate collection. Can be crushed and reused.",
+   "steps": [
+    "Separate from organic waste",
+    "Load in sturdy bags",
+    "Arrange C&D pickup"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "wood",
+   "timber",
+   "plywood",
+   "mdf",
+   "particle board",
+   "sawdust",
+   "furniture",
+   "wooden plank",
+   "door",
+   "window frame"
+  ],
+  "item": {
+   "name": "wood",
+   "category": "construction",
+   "recyclable": true,
+   "reason": "Untreated wood can be recycled into particle board or used as fuel.",
+   "steps": [
+    "Remove nails and screws",
+    "Separate treated from untreated",
+    "Reuse if possible"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "paint brush",
+   "roller",
+   "sandpaper",
+   "masking tape",
+   "glue tube",
+   "sealant",
+   "silicone tube"
+  ],
+  "item": {
+   "name": "paint brush",
+   "category": "construction",
+   "recyclable": false,
+   "reason": "Construction tools and materials are general renovation waste.",
+   "steps": [
+    "Clean reusable tools",
+    "Dispose of used consumables"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "food wrapper",
+   "chocolate wrapper",
+   "biscuit wrapper",
+   "snack pack",
+   "chips packet",
+   "instant noodle pack",
+   "candy wrapper",
+   "confectionary"
+  ],
+  "item": {
+   "name": "food wrapper",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Multi-layered food wrappers cannot be recycled economically in India.",
+   "steps": [
+    "Empty food residue",
+    "Dispose in grey bin"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "laminated paper",
+   "plastic coated paper",
+   "milk carton",
+   "juice box",
+   "tetra pack",
+   "tetrapak"
+  ],
+  "item": {
+   "name": "laminated paper",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Tetra Pak containers can be recycled at specialized facilities.",
+   "steps": [
+    "Rinse clean",
+    "Cut open to dry",
+    "Flatten and collect"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "toothbrush",
+   "toothpaste tube",
+   "dental floss",
+   "soap wrapper",
+   "razor",
+   "razor blade",
+   "shaving razor",
+   "deodorant",
+   "perfume bottle"
+  ],
+  "item": {
+   "name": "toothbrush",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Personal care packaging is typically non-recyclable mixed material.",
+   "steps": [
+    "Empty contents",
+    "Dispose in grey bin"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "copper",
+   "brass",
+   "bronze",
+   "gold",
+   "silver",
+   "jewellery",
+   "ornament",
+   "metal scrap",
+   "iron",
+   "metal rod",
+   "pipe",
+   "metal sheet"
+  ],
+  "item": {
+   "name": "copper",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Metals are among the most valuable recyclables. Sell to a kabadiwala.",
+   "steps": [
+    "Separate by type",
+    "Clean off dirt",
+    "Weigh and sell"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "coconut husk",
+   "coir",
+   "coconut fiber",
+   "jute",
+   "gunny bag",
+   "hemp",
+   "natural fiber"
+  ],
+  "item": {
+   "name": "coconut husk",
+   "category": "wet_waste",
+   "recyclable": true,
+   "reason": "Natural fibers are compostable and biodegradable.",
+   "steps": [
+    "Cut into small pieces",
+    "Add to compost pile"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "oil",
+   "cooking oil",
+   "used oil",
+   "motor oil",
+   "engine oil",
+   "grease",
+   "ghee",
+   "butter"
+  ],
+  "item": {
+   "name": "oil",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Used cooking oil and motor oil must not go down the drain.",
+   "steps": [
+    "Cool completely",
+    "Pour into sealed bottle",
+    "Take to collection centre"
+   ],
+   "safety_notes": "Collect in sealed container. 1L of oil can contaminate 1M litres of water.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
+   "light bulb",
+   "led bulb",
+   "incandescent",
+   "halogen",
+   "lamp"
+  ],
+  "item": {
+   "name": "light bulb",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "LED bulbs are recyclable. Regular bulbs go in general waste.",
+   "steps": [
+    "Let cool before handling",
+    "Wrap in paper"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "pen",
+   "pencil",
+   "marker",
+   "highlighter",
+   "crayon",
+   "stationery",
+   "eraser",
+   "sharpener",
+   "scale",
+   "ruler"
+  ],
+  "item": {
+   "name": "pen",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Small stationery items are mixed materials and not recyclable.",
+   "steps": [
+    "Dispose in general waste"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "broom",
+   "mop",
+   "dustbin",
+   "bucket",
+   "mug",
+   "tub",
+   "tray",
+   "hanger",
+   "plastic hanger"
+  ],
+  "item": {
+   "name": "broom",
+   "category": "dry_waste",
+   "recyclable": true,
+   "reason": "Hard plastic household items can be recycled or reused.",
+   "steps": [
+    "Clean thoroughly",
+    "Disassemble if multi-material"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "pet waste",
+   "dog poop",
+   "cat litter",
+   "animal waste",
+   "bird dropping",
+   "cow dung",
+   "goat droppings"
+  ],
+  "item": {
+   "name": "pet waste",
+   "category": "wet_waste",
+   "recyclable": false,
+   "reason": "Animal waste is biodegradable but should be composted separately.",
+   "steps": [
+    "Collect in biodegradable bag",
+    "Add to dedicated compost pile"
+   ],
+   "safety_notes": "Wash hands after handling. Do not use in edible plant compost.",
+   "special_facility_required": false
+  }
+ }
+]

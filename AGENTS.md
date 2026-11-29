@@ -31,6 +31,8 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 cd ecobot_app && flutter test                        # 416 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
+python -m pytest scripts/test_build_pack.py -q       # data pack merge + validation
+python scripts/build_pack.py                         # rebuild assets/pack/pack.json
 python scripts/eval/audit_guardrail.py               # guardrail precision/recall vs gold
 python scripts/eval/retrieval_eval.py                # BM25 retrieval floor
 ```
@@ -47,6 +49,7 @@ read only by `scraping/convert_to_json.py` and `scraping/augment_dataset.py` (`G
 | `scripts/finetune/schema.py` | `python scripts/finetune/emit_dart_contract.py` | `ecobot_app/lib/core/ai/prompt_contract.dart` |
 | `scripts/finetune/schema.py` | `python scripts/finetune/build_dataset.py` | `data/finetuning/v2/*.jsonl` |
 | `scripts/finetune/*` | `python scripts/finetune/make_notebook.py` | `fine_tuning/ecobot_gemma4_unsloth.ipynb` |
+| `data/pack/*`, `data/processed/*`, `data/waste_items.csv`, `data/facilities.csv` | `python scripts/build_pack.py` (bump `data/pack/pack_version.txt` first) | `ecobot_app/assets/pack/pack.json` |
 
 A prompt change invalidates the training corpus and any trained model. Regenerate all of them
 in the same commit. `safety_guard_test.dart` pins the lexicon term count so a hand-edit fails.

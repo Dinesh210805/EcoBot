@@ -276,26 +276,40 @@ Rules:
 
 ## 9. Data pack (F9)
 
-Built by `scripts/build_pack.py` (new) and written to `ecobot_app/assets/pack/pack.json`:
+Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.json` (224 KB, v1:
+187 items, 498 aliases, 459 keyword patterns, 226 documents, 15 facilities). Spec:
+`docs/specs/data/feature-data-pack.md`.
 
 ```json
 {
-  "version": 3,
-  "built_at": "2026-12-01",
-  "items":      [{"name": "newspaper", "category": "dry_waste", "steps": ["..."], "safety": null}],
-  "aliases":    [{"alias": "raddi", "item": "newspaper"}],
-  "keywords":   [{"pattern": "battery", "category": "hazardous", "confidence": "high"}],
-  "documents":  [{"id": "dg-12", "title": "Paint cans", "text": "..."}],
+  "version": 1,
+  "items":      [{"name": "newspaper", "category": "dry_waste", "recyclable": true, "reason": "...",
+                  "steps": ["..."], "safety_notes": null, "special_facility_required": false}],
+  "aliases":    [{"alias": "raddi papers", "item": "newspaper bundle"}],
+  "keywords":   [{"pattern": "news paper", "item": "newspaper"}],
+  "documents":  [{"id": "india_specific-agarbatti ash", "text": "..."}],
   "facilities": [{"name": "...", "lat": 12.97, "lng": 77.59, "accepts": ["e_waste"],
-                  "source": "CPCB authorised recyclers list", "source_date": "2026-10-01"}]
+                  "address": "...", "city": "...", "pincode": "...", "hours": "...", "phone": "...",
+                  "source": "hand-entered, not yet checked against CPCB", "source_date": "2026-05-05"}]
 }
 ```
 
-- **Sources:** `data/processed/*.json` (documents, items), the keyword rules now hard-coded in
-  `bundled_classifier.dart`, `data/facilities.csv`, and the CPCB recycler list from
-  `scraping/crawl_cpcb.py`.
-- **Build-time validation:** every category is in the contract enum, every alias points to an
-  item, every facility has coordinates and a source. A bad row fails the build, not the phone.
+- **Sources, in priority order for items:** `data/processed/india_specific.json`,
+  `data/waste_items.csv`, `data/pack/keyword_rules.json` (the rules that were hard-coded in
+  `bundled_classifier.dart`; order matters, first substring hit wins),
+  `data/processed/disposal_guides.json`. Documents come from `retrieval_eval.build_corpus()`, so
+  their text is what the Python BM25 baseline scores. Facilities from `data/facilities.csv`.
+- **Merge:** names and aliases are keys (trimmed, lower case). The first row to claim a key owns
+  it; same-category duplicates merge their aliases. Two categories on one key fail the build
+  unless `data/pack/resolutions.json` picks one (or `null` to drop an ambiguous key) with a
+  one-line `why`. A resolution that no longer matches a conflict also fails.
+- **Validation:** every category is in the contract enum, every alias and keyword points to an
+  item, every facility is inside India with a source and an ISO date. A bad row fails the
+  build, not the phone. Every error is printed at once.
+- **Version:** `data/pack/pack_version.txt`, bumped by hand. The build fails if the content
+  changed but the number did not, or if it went down. No timestamp, so builds are byte-identical.
+- **Bin colour, label and confidence are not in the pack:** colour and label come from the
+  category in `prompt_contract.dart`; the lookup tier sets confidence by match kind (P1.5).
 - **On the phone:** `PackLoader.ensureSeeded()` compares `pack.version` to `meta.pack_version`.
   If they differ, it replaces `items`, `aliases`, `keywords` and `facilities` in one
   transaction. `history` and `corrections` are never touched. Then `Retriever.index(documents)`

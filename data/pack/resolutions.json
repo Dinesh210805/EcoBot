@@ -1,0 +1,8 @@
+[
+ {"key": "cfl bulb", "category": "hazardous", "why": "CFLs hold mercury; the safety guard already treats them as hazardous."},
+ {"key": "energy saving bulb", "category": "hazardous", "why": "In India this means a CFL (mercury), not an LED."},
+ {"key": "tube light", "category": "hazardous", "why": "Fluorescent tubes hold mercury."},
+ {"key": "fluorescent lamp", "category": "hazardous", "why": "Fluorescent lamps hold mercury."},
+ {"key": "tablets", "category": null, "why": "Medicine or a tablet computer; the model asks which."},
+ {"key": "gift cards", "category": "non_recyclable", "why": "A plastic card has nothing hazardous in it."}
+]
