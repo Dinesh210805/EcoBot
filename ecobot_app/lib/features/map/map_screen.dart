@@ -187,9 +187,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     ),
                   MarkerLayer(
                     markers: _facilities.map((f) {
-                      final lat = (f['latitude'] as num?)?.toDouble() ?? 0;
-                      final lon = (f['longitude'] as num?)?.toDouble() ?? 0;
-                      final verified = f['verified'] == 1;
+                      final lat = (f['lat'] as num).toDouble();
+                      final lon = (f['lng'] as num).toDouble();
                       return Marker(
                         point: LatLng(lat, lon),
                         width: 40,
@@ -198,9 +197,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           onTap: () => _showFacilityDetail(f),
                           child: Icon(
                             Icons.location_pin,
-                            color: verified
-                                ? const Color(0xFF34d399)
-                                : const Color(0xFFfbbf24).withAlpha(180),
+                            color: const Color(0xFFfbbf24),
                             size: 36,
                           ),
                         ),
@@ -282,8 +279,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   void _showFacilityDetail(Map<String, dynamic> facility) {
-    final lat = (facility['latitude'] as num?)?.toDouble();
-    final lon = (facility['longitude'] as num?)?.toDouble();
+    final lat = (facility['lat'] as num?)?.toDouble();
+    final lon = (facility['lng'] as num?)?.toDouble();
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1A1A1A),
@@ -307,7 +304,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               style: const TextStyle(color: Color(0xFF9CA3AF)),
             ),
             Text(
-              '${facility['city'] ?? ''} - ${facility['pin_code'] ?? ''}',
+              '${facility['city'] ?? ''} - ${facility['pincode'] ?? ''}',
               style: const TextStyle(color: Color(0xFF9CA3AF)),
             ),
             if (facility['phone'] != null)
@@ -317,7 +314,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
             const SizedBox(height: 8),
             Text(
-              'Accepted: ${facility['accepted_categories'] ?? ''}',
+              'Accepted: ${facility['accepts'] ?? ''}',
               style: const TextStyle(color: Color(0xFF9CA3AF)),
             ),
             Text(

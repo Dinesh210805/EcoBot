@@ -1,423 +1,136 @@
-import 'dart:io';
-import 'package:sqflite/sqflite.dart';
+import 'dart:convert';
+
 import 'package:path/path.dart';
-import 'package:flutter/services.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:ecobot_app/core/geo/haversine.dart';
 
+/// The app's single SQLite database (`ecobot.db`), schema version 3.
+///
+/// - Contract: `items`, `aliases`, `keywords` and `facilities` are owned by the
+///   data pack and replaced wholesale by `PackLoader`; `history` and `meta`
+///   belong to the phone and survive every pack and schema change.
+/// - Writes: `meta.pack_version` (by `PackLoader`), `history` (by
+///   `HistoryService`).
+/// - Change together: `test/migration_test.dart` holds a frozen copy of the v2
+///   schema; a new version adds a step to [migrate] and a case to that test.
 class AppDatabase {
+  static const int schemaVersion = 3;
   static Database? _database;
-  static bool _initialized = false;
 
   static Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDatabase();
-    return _database!;
+    return _database ??= await openAt(
+      join(await getDatabasesPath(), 'ecobot.db'),
+    );
   }
 
-  static Future<Database> _initDatabase() async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'ecobot.db');
-
-    if (!await databaseExists(path)) {
-      await _copyDatabase(path);
-    }
-
-    return await openDatabase(
+  /// Opens (creating or upgrading as needed) the database file at [path].
+  static Future<Database> openAt(String path) {
+    return openDatabase(
       path,
-      version: 2,
-      readOnly: false,
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS complaints (id TEXT PRIMARY KEY, description TEXT NOT NULL, image_path TEXT, latitude REAL, longitude REAL, address TEXT, status TEXT DEFAULT \'pending\', category TEXT DEFAULT \'missed_pickup\', created_at TEXT NOT NULL, resolved_at TEXT, resolution TEXT)',
-          );
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS gamification (total_classifications INTEGER DEFAULT 0, on_device_classifications INTEGER DEFAULT 0, streak_days INTEGER DEFAULT 0, best_streak INTEGER DEFAULT 0, trees_grown INTEGER DEFAULT 0, organisms_saved INTEGER DEFAULT 0, total_co2_saved REAL DEFAULT 0, challenges_completed INTEGER DEFAULT 0, last_active_date TEXT, completed_challenge_ids TEXT DEFAULT \'\')',
-          );
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS collection_schedule (id INTEGER PRIMARY KEY AUTOINCREMENT, ward_name TEXT NOT NULL, day_of_week TEXT NOT NULL, category TEXT NOT NULL, start_time TEXT, end_time TEXT, notes TEXT)',
-          );
-        }
-      },
+      version: schemaVersion,
+      onCreate: (db, _) => createSchemaV3(db),
+      onUpgrade: migrate,
     );
   }
 
-  static Future<void> _copyDatabase(String path) async {
-    try {
-      final data = await rootBundle.load('assets/data/ecobot.db');
-      final bytes = data.buffer.asUint8List();
-      await File(path).writeAsBytes(bytes, flush: true);
-      _initialized = true;
-    } catch (e) {
-      await _createEmptyDatabase(path);
+  /// Tables a fresh install gets. Also run by [migrate] for the pack tables.
+  static const List<String> _packTablesV3 = [
+    'CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+    'CREATE TABLE items (id INTEGER PRIMARY KEY, '
+        'name TEXT NOT NULL UNIQUE COLLATE NOCASE, category TEXT NOT NULL, '
+        'reason TEXT, recyclable INTEGER NOT NULL, safety_notes TEXT, '
+        'steps_json TEXT NOT NULL, special_facility INTEGER NOT NULL)',
+    'CREATE TABLE aliases (alias TEXT PRIMARY KEY COLLATE NOCASE, '
+        'item_id INTEGER NOT NULL REFERENCES items(id))',
+    'CREATE TABLE keywords (id INTEGER PRIMARY KEY, pattern TEXT NOT NULL, '
+        'item_id INTEGER NOT NULL REFERENCES items(id))',
+    'CREATE TABLE facilities (id INTEGER PRIMARY KEY, name TEXT NOT NULL, '
+        'lat REAL NOT NULL, lng REAL NOT NULL, accepts_json TEXT NOT NULL, '
+        'address TEXT, city TEXT, pincode TEXT, hours TEXT, phone TEXT, '
+        'source TEXT NOT NULL, source_date TEXT NOT NULL)',
+  ];
+
+  /// The v2 history columns, unchanged in v3.
+  static const String _historyV2 =
+      'CREATE TABLE history (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, '
+      'category TEXT NOT NULL, bin_color TEXT NOT NULL, '
+      'bin_label TEXT NOT NULL, recyclable INTEGER, confidence TEXT, '
+      'reason TEXT, preparation_steps TEXT, safety_notes TEXT, '
+      'special_facility_required INTEGER, source TEXT, timestamp TEXT NOT NULL)';
+
+  /// Columns v3 adds to history, in order. NULL on rows saved before v3.
+  static const Map<String, String> _historyAddedV3 = {
+    'input_kind': 'TEXT',
+    'method': 'TEXT',
+    'response_ms': 'INTEGER',
+    'safety_override': 'TEXT',
+    'model_id': 'TEXT',
+    'pack_version': 'INTEGER',
+  };
+
+  static Future<void> createSchemaV3(Database db) async {
+    for (final sql in _packTablesV3) {
+      await db.execute(sql);
+    }
+    await db.execute(_historyV2);
+    await _addHistoryColumns(db);
+  }
+
+  /// Upgrades an older database in place.
+  ///
+  /// - Contract: never renames or drops a column. Android's system SQLite on
+  ///   older API levels lacks RENAME/DROP COLUMN; the laptop's ffi SQLite has
+  ///   them, so a test would pass where a phone fails.
+  /// - Why: the dropped tables held only seed rows (refilled by `PackLoader`)
+  ///   or features that were cut.
+  static Future<void> migrate(Database db, int oldVersion, int _) async {
+    if (oldVersion < 3) {
+      for (final table in [
+        'waste_items',
+        'facilities',
+        'complaints',
+        'gamification',
+        'collection_schedule',
+      ]) {
+        await db.execute('DROP TABLE IF EXISTS $table');
+      }
+      for (final sql in _packTablesV3) {
+        await db.execute(sql);
+      }
+      await _addHistoryColumns(db);
     }
   }
 
-  static Future<void> _createEmptyDatabase(String path) async {
-    await openDatabase(
-      path,
-      version: 2,
-      onCreate: (db, version) async {
-        await db.execute('''
-        CREATE TABLE waste_items (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          name TEXT NOT NULL,
-          category TEXT NOT NULL,
-          bin_color TEXT NOT NULL,
-          bin_label TEXT NOT NULL,
-          recyclable INTEGER DEFAULT 0,
-          hazardous INTEGER DEFAULT 0,
-          special_facility_required INTEGER DEFAULT 0,
-          aliases TEXT,
-          preparation_steps TEXT
-        )
-      ''');
-        await db.execute('''
-        CREATE TABLE facilities (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          name TEXT NOT NULL,
-          address TEXT NOT NULL,
-          city TEXT,
-          pin_code TEXT,
-          phone TEXT,
-          latitude REAL,
-          longitude REAL,
-          accepted_categories TEXT,
-          verified INTEGER DEFAULT 0
-        )
-      ''');
-        await db.execute('''
-        CREATE TABLE history (
-          id TEXT PRIMARY KEY,
-          item_name TEXT NOT NULL,
-          category TEXT NOT NULL,
-          bin_color TEXT NOT NULL,
-          bin_label TEXT NOT NULL,
-          recyclable INTEGER,
-          confidence TEXT,
-          reason TEXT,
-          preparation_steps TEXT,
-          safety_notes TEXT,
-          special_facility_required INTEGER,
-          source TEXT,
-          timestamp TEXT NOT NULL
-        )
-      ''');
-        await db.execute('''
-        CREATE TABLE IF NOT EXISTS complaints (
-          id TEXT PRIMARY KEY,
-          description TEXT NOT NULL,
-          image_path TEXT,
-          latitude REAL,
-          longitude REAL,
-          address TEXT,
-          status TEXT DEFAULT 'pending',
-          category TEXT DEFAULT 'missed_pickup',
-          created_at TEXT NOT NULL,
-          resolved_at TEXT,
-          resolution TEXT
-        )
-      ''');
-        await db.execute('''
-        CREATE TABLE IF NOT EXISTS gamification (
-          total_classifications INTEGER DEFAULT 0,
-          on_device_classifications INTEGER DEFAULT 0,
-          streak_days INTEGER DEFAULT 0,
-          best_streak INTEGER DEFAULT 0,
-          trees_grown INTEGER DEFAULT 0,
-          organisms_saved INTEGER DEFAULT 0,
-          total_co2_saved REAL DEFAULT 0,
-          challenges_completed INTEGER DEFAULT 0,
-          last_active_date TEXT,
-          completed_challenge_ids TEXT DEFAULT ''
-        )
-      ''');
-        await db.execute('''
-        CREATE TABLE IF NOT EXISTS collection_schedule (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          ward_name TEXT NOT NULL,
-          day_of_week TEXT NOT NULL,
-          category TEXT NOT NULL,
-          start_time TEXT,
-          end_time TEXT,
-          notes TEXT
-        )
-      ''');
-      },
-      onUpgrade: (db, oldVersion, newVersion) async {
-        if (oldVersion < 2) {
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS complaints (id TEXT PRIMARY KEY, description TEXT NOT NULL, image_path TEXT, latitude REAL, longitude REAL, address TEXT, status TEXT DEFAULT \'pending\', category TEXT DEFAULT \'missed_pickup\', created_at TEXT NOT NULL, resolved_at TEXT, resolution TEXT)',
-          );
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS gamification (total_classifications INTEGER DEFAULT 0, on_device_classifications INTEGER DEFAULT 0, streak_days INTEGER DEFAULT 0, best_streak INTEGER DEFAULT 0, trees_grown INTEGER DEFAULT 0, organisms_saved INTEGER DEFAULT 0, total_co2_saved REAL DEFAULT 0, challenges_completed INTEGER DEFAULT 0, last_active_date TEXT, completed_challenge_ids TEXT DEFAULT \'\')',
-          );
-          await db.execute(
-            'CREATE TABLE IF NOT EXISTS collection_schedule (id INTEGER PRIMARY KEY AUTOINCREMENT, ward_name TEXT NOT NULL, day_of_week TEXT NOT NULL, category TEXT NOT NULL, start_time TEXT, end_time TEXT, notes TEXT)',
-          );
-        }
-      },
-    );
-    _initialized = true;
-  }
-
-  static Future<void> seedFromAssets() async {
-    if (_initialized) return;
-    final db = await database;
-    final itemCount = Sqflite.firstIntValue(
-      await db.rawQuery('SELECT COUNT(*) FROM waste_items'),
-    );
-    if (itemCount != null && itemCount > 0) return;
-
-    await _seedWasteItems(db);
-    await _seedFacilities(db);
-  }
-
-  static Future<void> _seedWasteItems(Database db) async {
-    final items = [
-      {
-        'name': 'Plastic Bottle',
-        'category': 'dry_waste',
-        'bin_color': 'blue',
-        'bin_label': 'Dry Recyclable',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'water bottle,pet bottle,plastic bottle',
-        'preparation_steps': 'Rinse the bottle|Remove cap|Crush to save space',
-      },
-      {
-        'name': 'Newspaper',
-        'category': 'dry_waste',
-        'bin_color': 'blue',
-        'bin_label': 'Dry Recyclable',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'paper,newsprint,akhabar',
-        'preparation_steps': 'Keep dry|Tie in a bundle',
-      },
-      {
-        'name': 'Apple Core',
-        'category': 'wet_waste',
-        'bin_color': 'green',
-        'bin_label': 'Wet Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'fruit waste,food waste,organic waste',
-        'preparation_steps': 'Place directly in green bin',
-      },
-      {
-        'name': 'Battery',
-        'category': 'hazardous',
-        'bin_color': 'red',
-        'bin_label': 'Hazardous Waste',
-        'recyclable': 0,
-        'hazardous': 1,
-        'special_facility_required': 1,
-        'aliases': 'cell,aa battery,aaa battery,button cell',
-        'preparation_steps':
-            'Do not crush|Place in a plastic bag|Take to hazardous waste collection',
-      },
-      {
-        'name': 'Old Phone',
-        'category': 'e_waste',
-        'bin_color': 'red',
-        'bin_label': 'E-Waste',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 1,
-        'aliases': 'mobile phone,smartphone,cell phone,old mobile',
-        'preparation_steps':
-            'Factory reset|Remove SIM card|Remove battery if possible',
-      },
-      {
-        'name': 'Sanitary Pad',
-        'category': 'sanitary',
-        'bin_color': 'black',
-        'bin_label': 'Sanitary Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'pad,menstrual pad,napkin',
-        'preparation_steps': 'Wrap in newspaper|Dispose in black bin',
-      },
-      {
-        'name': 'Construction Rubble',
-        'category': 'construction',
-        'bin_color': 'grey',
-        'bin_label': 'C&D Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 1,
-        'aliases': 'rubble,bricks,cement,tiles,debris',
-        'preparation_steps':
-            'Segregate from household waste|Contact municipality for C&D pickup',
-      },
-      {
-        'name': 'Chip Packet',
-        'category': 'non_recyclable',
-        'bin_color': 'grey',
-        'bin_label': 'Non-Recyclable',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'plastic wrapper,foil packet,multilayer packaging',
-        'preparation_steps': 'Place in grey bin',
-      },
-      {
-        'name': 'Glass Bottle',
-        'category': 'dry_waste',
-        'bin_color': 'blue',
-        'bin_label': 'Dry Recyclable',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'bottle,glass jar,breakable',
-        'preparation_steps':
-            'Rinse thoroughly|Do not break|Separate metal caps',
-      },
-      {
-        'name': 'Egg Shell',
-        'category': 'wet_waste',
-        'bin_color': 'green',
-        'bin_label': 'Wet Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'egg waste,eggshell',
-        'preparation_steps': 'Place directly in green bin|Great for composting',
-      },
-      {
-        'name': 'Medicine Strip',
-        'category': 'hazardous',
-        'bin_color': 'red',
-        'bin_label': 'Hazardous Waste',
-        'recyclable': 0,
-        'hazardous': 1,
-        'special_facility_required': 1,
-        'aliases': 'expired medicine,tablet strip,pills',
-        'preparation_steps':
-            'Do not flush|Take to pharmacy or hazardous waste collection',
-      },
-      {
-        'name': 'Cardboard Box',
-        'category': 'dry_waste',
-        'bin_color': 'blue',
-        'bin_label': 'Dry Recyclable',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'carton,amazon box,delivery box,kadak',
-        'preparation_steps': 'Flatten the box|Remove tape and labels|Keep dry',
-      },
-      {
-        'name': 'Coconut Shell',
-        'category': 'wet_waste',
-        'bin_color': 'green',
-        'bin_label': 'Wet Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'nariyal,dry coconut',
-        'preparation_steps': 'Place in green bin|Great for composting',
-      },
-      {
-        'name': 'Steel Utensil',
-        'category': 'dry_waste',
-        'bin_color': 'blue',
-        'bin_label': 'Dry Recyclable',
-        'recyclable': 1,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'bartan,katori,thali,steel plate',
-        'preparation_steps':
-            'Clean the item|Sell to kabadiwala|High scrap value',
-      },
-      {
-        'name': 'Diaper',
-        'category': 'sanitary',
-        'bin_color': 'black',
-        'bin_label': 'Sanitary Waste',
-        'recyclable': 0,
-        'hazardous': 0,
-        'special_facility_required': 0,
-        'aliases': 'nappy,baby diaper',
-        'preparation_steps': 'Roll and seal|Dispose in black bin',
-      },
-    ];
-
-    for (final item in items) {
-      await db.insert('waste_items', item);
+  static Future<void> _addHistoryColumns(Database db) async {
+    final existing = (await db.rawQuery('PRAGMA table_info(history)'))
+        .map((column) => column['name'])
+        .toSet();
+    for (final entry in _historyAddedV3.entries) {
+      if (existing.contains(entry.key)) continue;
+      await db.execute(
+        'ALTER TABLE history ADD COLUMN ${entry.key} ${entry.value}',
+      );
     }
   }
 
-  static Future<void> _seedFacilities(Database db) async {
-    final facilities = [
-      {
-        'name': 'BBMP Dry Waste Collection Center - Koramangala',
-        'address': '4th Block, Koramangala',
-        'city': 'Bangalore',
-        'pin_code': '560034',
-        'latitude': 12.9352,
-        'longitude': 77.6245,
-        'accepted_categories': 'dry_waste,e_waste',
-        'verified': 1,
-      },
-      {
-        'name': 'Kabadiwala - Indiranagar',
-        'address': '100 Feet Road, Indiranagar',
-        'city': 'Bangalore',
-        'pin_code': '560038',
-        'latitude': 12.9784,
-        'longitude': '77.6408',
-        'accepted_categories': 'dry_waste',
-        'verified': 1,
-      },
-      {
-        'name': 'E-Waste Recycler - Whitefield',
-        'address': 'ITPL Main Road, Whitefield',
-        'city': 'Bangalore',
-        'pin_code': '560066',
-        'latitude': 12.9698,
-        'longitude': 77.7500,
-        'accepted_categories': 'e_waste',
-        'verified': 1,
-      },
-      {
-        'name': 'Hazardous Waste Collection - HSR Layout',
-        'address': '27th Main, HSR Layout',
-        'city': 'Bangalore',
-        'pin_code': '560102',
-        'latitude': 12.9116,
-        'longitude': 77.6389,
-        'accepted_categories': 'hazardous',
-        'verified': 1,
-      },
-    ];
-
-    for (final f in facilities) {
-      await db.insert('facilities', f);
-    }
-  }
-
-  static Future<List<Map<String, dynamic>>> getAllWasteItems() async {
-    final db = await database;
-    return await db.query('waste_items');
-  }
-
-  static Future<List<Map<String, dynamic>>> searchWasteItems(
-    String query,
-  ) async {
-    final db = await database;
-    return await db.query(
-      'waste_items',
-      where: 'name LIKE ? OR aliases LIKE ?',
-      whereArgs: ['%$query%', '%$query%'],
+  /// The installed pack version, or null before the first seed.
+  static Future<int?> packVersion(Database db) async {
+    final rows = await db.query(
+      'meta',
+      columns: ['value'],
+      where: 'key = ?',
+      whereArgs: ['pack_version'],
     );
+    if (rows.isEmpty) return null;
+    return int.tryParse(rows.first['value'].toString());
   }
 
+  /// Facilities nearest to a point, optionally only those accepting
+  /// [category].
+  ///
+  /// - Contract: each row has the `facilities` columns plus `accepts` (the
+  ///   accepted categories joined with ", ") and `distance_km`, sorted nearest
+  ///   first.
   static Future<List<Map<String, dynamic>>> getNearbyFacilities(
     double latitude,
     double longitude, {
@@ -425,32 +138,52 @@ class AppDatabase {
     int limit = 10,
   }) async {
     final db = await database;
-    String? where;
-    List<dynamic>? whereArgs;
-
-    if (category != null && category.isNotEmpty) {
-      where = 'accepted_categories LIKE ?';
-      whereArgs = ['%$category%'];
-    }
-
-    final results = await db.query(
+    final hasCategory = category != null && category.isNotEmpty;
+    final rows = await db.query(
       'facilities',
-      where: where,
-      whereArgs: whereArgs,
+      // The quotes match one whole JSON array element, so "dry_waste" does not
+      // also match a category that merely contains it.
+      where: hasCategory ? 'accepts_json LIKE ?' : null,
+      whereArgs: hasCategory ? ['%"$category"%'] : null,
     );
 
-    final withDistance = results.map((f) {
-      final lat = f['latitude'] as double? ?? 0.0;
-      final lon = f['longitude'] as double? ?? 0.0;
-      final dist = haversineDistance(latitude, longitude, lat, lon);
-      return {...f, 'distance_km': dist};
+    final withDistance = rows.map((row) {
+      final accepts = (jsonDecode(row['accepts_json'] as String) as List)
+          .join(', ');
+      final distance = haversineDistance(
+        latitude,
+        longitude,
+        row['lat'] as double,
+        row['lng'] as double,
+      );
+      return {...row, 'accepts': accepts, 'distance_km': distance};
     }).toList();
 
     withDistance.sort(
       (a, b) =>
           (a['distance_km'] as double).compareTo(b['distance_km'] as double),
     );
-
     return withDistance.take(limit).toList();
+  }
+
+  /// Exact, case-insensitive match on an item name, then on an alias.
+  ///
+  /// Kept only until the `Lookup` tier replaces `_searchLocalDb`.
+  static Future<List<Map<String, dynamic>>> searchWasteItems(
+    String query,
+  ) async {
+    final db = await database;
+    final key = query.trim();
+    final byName = await db.query(
+      'items',
+      where: 'name = ?',
+      whereArgs: [key],
+    );
+    if (byName.isNotEmpty) return byName;
+    return db.rawQuery(
+      'SELECT items.* FROM aliases JOIN items ON items.id = aliases.item_id '
+      'WHERE aliases.alias = ?',
+      [key],
+    );
   }
 }

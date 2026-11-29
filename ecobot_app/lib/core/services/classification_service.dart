@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ecobot_app/core/ai/bundled_classifier.dart';
@@ -5,6 +6,7 @@ import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
+import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/rag/knowledge_base.dart';
 import 'package:ecobot_app/core/search/exa_search.dart';
@@ -135,6 +137,7 @@ class ClassificationService {
           classification: cloud.value!,
           method: 'cloud',
           responseTimeMs: cloud.elapsedMs,
+          modelId: cloudClassifier.sourceName,
         );
       }
     }
@@ -181,6 +184,7 @@ class ClassificationService {
       method: notes.isEmpty ? 'on_device' : 'on_device_rag',
       responseTimeMs: stopwatch.elapsedMilliseconds,
       retrievedNotes: notes,
+      modelId: AppConfig.edgeModelFileName,
     );
   }
 
@@ -311,10 +315,11 @@ class ClassificationService {
       reason:
           match['reason']?.toString() ??
           '${match['name'] ?? itemName} is in the offline waste database.',
-      preparationSteps:
-          (match['preparation_steps'] as String?)?.split('|') ?? const [],
+      preparationSteps: List<String>.from(
+        jsonDecode(match['steps_json'] as String) as List,
+      ),
       safetyNotes: match['safety_notes']?.toString(),
-      specialFacilityRequired: match['special_facility_required'] == 1,
+      specialFacilityRequired: match['special_facility'] == 1,
       source: ClassificationSource.local,
       timestamp: DateTime.now(),
     );
@@ -335,7 +340,12 @@ class ClassificationResult {
     this.exaUrl,
     this.retrievedNotes = const [],
     this.safetyOverride,
+    this.modelId,
   });
+
+  /// Which model answered (`AppConfig.edgeModelFileName` on device, the
+  /// provider name in the cloud); null for lookup and question answers.
+  final String? modelId;
 
   /// Non-null when [SafetyGuard] changed the answer, e.g. `dry_waste->e_waste`.
   /// The UI shows this: an intervention the user cannot see is one they cannot
@@ -349,6 +359,7 @@ class ClassificationResult {
     String? exaUrl,
     List<String>? retrievedNotes,
     String? safetyOverride,
+    String? modelId,
   }) {
     return ClassificationResult(
       classification: classification ?? this.classification,
@@ -357,6 +368,7 @@ class ClassificationResult {
       exaUrl: exaUrl ?? this.exaUrl,
       retrievedNotes: retrievedNotes ?? this.retrievedNotes,
       safetyOverride: safetyOverride ?? this.safetyOverride,
+      modelId: modelId ?? this.modelId,
     );
   }
 

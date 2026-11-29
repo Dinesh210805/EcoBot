@@ -1,9 +1,21 @@
 import 'package:ecobot_app/core/db/app_database.dart';
+import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 
+/// Reads and writes the `history` table.
+///
+/// - Writes: `history`; reads `meta.pack_version` (via `AppDatabase.packVersion`).
 class HistoryService {
-  Future<void> saveClassification(WasteClassification classification) async {
+  /// Saves one answer with how it was made, so a reported bad answer can be
+  /// reproduced (method, model, pack version).
+  ///
+  /// [inputKind] is `text` or `photo`.
+  Future<void> saveClassification(
+    ClassificationResult result, {
+    required String inputKind,
+  }) async {
     final db = await AppDatabase.database;
+    final classification = result.classification;
     await db.insert('history', {
       'id': classification.id,
       'item_name': classification.itemName,
@@ -20,6 +32,12 @@ class HistoryService {
           : 0,
       'source': classification.source.name,
       'timestamp': classification.timestamp.toIso8601String(),
+      'input_kind': inputKind,
+      'method': result.method,
+      'response_ms': result.responseTimeMs,
+      'safety_override': result.safetyOverride,
+      'model_id': result.modelId,
+      'pack_version': await AppDatabase.packVersion(db),
     });
   }
 

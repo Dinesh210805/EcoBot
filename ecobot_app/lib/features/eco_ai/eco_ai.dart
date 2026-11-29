@@ -240,7 +240,9 @@ class _EcoAIScreenState extends ConsumerState<EcoAIScreen> {
           );
         }
       });
-      await ref.read(historyServiceProvider).saveClassification(c);
+      await ref
+          .read(historyServiceProvider)
+          .saveClassification(classResult, inputKind: 'text');
     } else if (chatResponse != null) {
       setState(() {
         _isThinking = false;
@@ -295,7 +297,9 @@ class _EcoAIScreenState extends ConsumerState<EcoAIScreen> {
           );
         }
       });
-      await ref.read(historyServiceProvider).saveClassification(c);
+      await ref
+          .read(historyServiceProvider)
+          .saveClassification(result, inputKind: 'photo');
     } else {
       setState(() {
         _isThinking = false;

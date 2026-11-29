@@ -1,0 +1,104 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'package:ecobot_app/core/data/pack_loader.dart';
+import 'package:ecobot_app/core/db/app_database.dart';
+
+/// The real shipped pack; tests run from the `ecobot_app` folder.
+final _packJson = File('assets/pack/pack.json').readAsStringSync();
+
+Future<int> _count(Database db, String table) async =>
+    (await db.rawQuery('SELECT COUNT(*) AS n FROM $table')).first['n'] as int;
+
+void main() {
+  late Directory dir;
+  late Database db;
+
+  setUpAll(() {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  });
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('ecobot_pack_');
+    db = await AppDatabase.openAt(join(dir.path, 'app.db'));
+  });
+
+  tearDown(() async {
+    await db.close();
+    await dir.delete(recursive: true);
+  });
+
+  test('first seed loads every pack row', () async {
+    final pack = jsonDecode(_packJson) as Map<String, dynamic>;
+
+    expect(await PackLoader.ensureSeeded(db, _packJson), pack['version']);
+    for (final table in ['items', 'aliases', 'keywords', 'facilities']) {
+      expect(
+        await _count(db, table),
+        (pack[table] as List).length,
+        reason: table,
+      );
+    }
+    expect(await AppDatabase.packVersion(db), pack['version']);
+  });
+
+  test('the same version is a no-op', () async {
+    await PackLoader.ensureSeeded(db, _packJson);
+    final items = await _count(db, 'items');
+
+    expect(await PackLoader.ensureSeeded(db, _packJson), isNull);
+    expect(await _count(db, 'items'), items);
+  });
+
+  test('a version bump re-seeds once and keeps history', () async {
+    await PackLoader.ensureSeeded(db, _packJson);
+    await db.insert('history', {
+      'id': 'h1',
+      'item_name': 'raddi',
+      'category': 'dry_waste',
+      'bin_color': 'blue',
+      'bin_label': 'Dry Recyclable',
+      'timestamp': '2026-11-29T10:00:00.000',
+    });
+
+    final pack = jsonDecode(_packJson) as Map<String, dynamic>;
+    final items = pack['items'] as List;
+    final oldName = items.first['name'] as String;
+    final renamed = '$oldName renamed';
+    items.first['name'] = renamed;
+    for (final row in [...pack['aliases'] as List, ...pack['keywords']]) {
+      if (row['item'] == oldName) row['item'] = renamed;
+    }
+    pack['version'] = 2;
+    final bumped = jsonEncode(pack);
+
+    expect(await PackLoader.ensureSeeded(db, bumped), 2);
+    expect(await db.query('items', where: 'name = ?', whereArgs: [renamed]),
+        hasLength(1));
+    expect(await db.query('items', where: 'name = ?', whereArgs: [oldName]),
+        isEmpty);
+    expect(await _count(db, 'history'), 1);
+    expect(await PackLoader.ensureSeeded(db, bumped), isNull);
+  });
+
+  test('a bad pack rolls back and keeps the old rows', () async {
+    await PackLoader.ensureSeeded(db, _packJson);
+    final items = await _count(db, 'items');
+
+    final pack = jsonDecode(_packJson) as Map<String, dynamic>;
+    pack['version'] = 2;
+    (pack['aliases'] as List).add({'alias': 'ghost', 'item': 'no such item'});
+
+    await expectLater(
+      PackLoader.ensureSeeded(db, jsonEncode(pack)),
+      throwsFormatException,
+    );
+    expect(await _count(db, 'items'), items);
+    expect(await AppDatabase.packVersion(db), 1);
+  });
+}

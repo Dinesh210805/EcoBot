@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/app_shell.dart';
+import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/features/onboarding/onboarding_screen.dart';
 import 'package:ecobot_app/features/onboarding/setup_screen.dart';
@@ -11,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await AppDatabase.seedFromAssets();
+  await _loadDataPack();
 
   final apiConfig = await ApiConfig.load();
   final prefs = await SharedPreferences.getInstance();
@@ -23,6 +25,22 @@ void main() async {
       child: EcoBotApp(apiConfig: apiConfig, setupComplete: setupComplete),
     ),
   );
+}
+
+/// Re-seeds SQLite from the bundled pack when its version changed.
+///
+/// - Fails: logs and continues; the old rows stay (see `PackLoader`) and the
+///   cascade still has the model and the clarifying question.
+Future<void> _loadDataPack() async {
+  try {
+    final seeded = await PackLoader.ensureSeeded(
+      await AppDatabase.database,
+      await rootBundle.loadString('assets/pack/pack.json'),
+    );
+    if (seeded != null) debugPrint('Data pack v$seeded loaded');
+  } on Exception catch (error) {
+    debugPrint('Data pack not loaded: $error');
+  }
 }
 
 class EcoBotApp extends ConsumerStatefulWidget {

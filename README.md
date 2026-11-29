@@ -49,8 +49,8 @@ Finished items stay in this list, struck through, with the time they were finish
 **Phase 1 — Foundation**
 - [ ] P1.1 Upgrade to `flutter_edge_ai` (E5)
 - [x] ~~P1.2 `build_pack.py` data pack builder (F9)~~ — done 2026-11-29 10:55
-- [ ] P1.3 Migration v2 → v3 (E3)
-- [ ] P1.4 `PackLoader` re-seeds on version change (F9)
+- [x] ~~P1.3 Migration v2 → v3 (E3)~~ — done 2026-11-29 11:31
+- [x] ~~P1.4 `PackLoader` re-seeds on version change (F9)~~ — done 2026-11-29 11:31
 - [ ] P1.5 `Lookup` tier replaces the bundled classifier (F1)
 
 **Phase 2 — Models**
