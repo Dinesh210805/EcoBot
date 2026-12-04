@@ -76,7 +76,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P5.5 Settings shrink; licences screen~~ — done 2026-12-04 08:10 (TalkBack phone check open)
 
 **Phase 6 — Facility data**
-- [ ] P6.1 Parse the CPCB authorised recycler list
+- [x] ~~P6.1 Parse the CPCB authorised recycler list~~ — done 2026-12-04 08:25 (569 rows)
 - [ ] P6.2 Geocode, then add to the pack
 
 **Phase 7 — Photo**

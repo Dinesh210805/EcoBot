@@ -26,6 +26,9 @@ embeddings/chroma_db/
 
 # Data (Uncomment if you want to ignore downloaded datasets)
 # data/raw/
+# Re-downloadable sources, pinned by URL and SHA-256 in the scripts that fetch them.
+data/raw/cpcb/*.pdf
+data/raw/pincode/
 # data/processed/
 # data/finetuning/
 
