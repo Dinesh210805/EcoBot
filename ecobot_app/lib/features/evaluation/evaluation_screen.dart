@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart' as share_plus;
 
 import 'package:ecobot_app/core/ai/safety_guard.dart';
+import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/providers.dart';
@@ -88,6 +92,32 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
 
   EvalSummary get _summary => EvalSummary(_outcomes);
 
+  /// Shares the run as `eval-<date>.jsonl` (scored on the laptop by
+  /// `scripts/eval/run_eval.py --backend replay`) and the user's corrections
+  /// as `corrections-<date>.jsonl`.
+  ///
+  /// - Writes: both files to the app's temp directory.
+  /// - Fails: a write or share error shows a snackbar; nothing is retried.
+  Future<void> _export() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final stamp = DateTime.now().toIso8601String().substring(0, 10);
+      final dir = await getTemporaryDirectory();
+      final evalFile = File('${dir.path}/eval-$stamp.jsonl');
+      final correctionsFile = File('${dir.path}/corrections-$stamp.jsonl');
+      await evalFile.writeAsString(replayJsonl(_outcomes));
+      final corrections = await ref.read(correctionStoreProvider).all();
+      await correctionsFile.writeAsString(correctionsJsonl(corrections));
+      await share_plus.Share.shareXFiles([
+        share_plus.XFile(evalFile.path),
+        share_plus.XFile(correctionsFile.path),
+      ]);
+    } on Exception catch (error) {
+      debugPrint('[EvaluationScreen] export failed: $error');
+      messenger.showSnackBar(SnackBar(content: Text('Export failed: $error')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -122,6 +152,7 @@ class _EvaluationScreenState extends ConsumerState<EvaluationScreen> {
               retrieval: _retrieval,
               retrievalLabel: _retrievalLabel(),
               modelId: ref.read(gemmaServiceProvider).modelId ?? 'no model',
+              onExport: _export,
             ),
             const SizedBox(height: 20),
             _PerItem(outcomes: _outcomes),
@@ -265,11 +296,13 @@ class _Results extends StatelessWidget {
     required this.retrieval,
     required this.retrievalLabel,
     required this.modelId,
+    required this.onExport,
   });
   final EvalSummary summary;
   final RetrievalMode retrieval;
   final String retrievalLabel;
   final String modelId;
+  final VoidCallback onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -376,6 +409,12 @@ class _Results extends StatelessWidget {
               label: const Text('Copy'),
             ),
           ],
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: onExport,
+          icon: const Icon(Icons.download_rounded, size: 18),
+          label: const Text('Export JSONL'),
         ),
       ],
     );

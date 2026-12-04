@@ -85,7 +85,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 8 — Ship**
 - [x] ~~P8.1 CI (E2)~~ — done 2026-12-04 09:33 (green on main; a hand-edited `safety_guard.dart` turns it red)
-- [ ] P8.2 Diagnostics export (F12)
+- [x] ~~P8.2 Diagnostics export (F12)~~ — done 2026-12-04 09:35 (laptop; phone export open)
 - [ ] P8.3 Signed release, final numbers (E4, E6)
 
 ## Run

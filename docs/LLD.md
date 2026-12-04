@@ -463,8 +463,12 @@ reported bad answer reproducible.
 - **Golden run:** `OnDeviceEval` runs `assets/eval/golden.jsonl` through `classify()`. It
   reports accuracy, unknown rate, guard-override count, p50 and p95 latency, `n`, the device
   model and Android version. The metric definitions mirror `scripts/eval/metrics.py`.
-- **Export:** JSONL of eval rows plus `corrections` via the share sheet. `scripts/eval/run_eval.py`
-  reads the same format, so phone and laptop numbers are directly comparable.
+- **Export:** **Export JSONL** shares two files. `eval-<date>.jsonl` comes from `replayJsonl`, one
+  `{item, gold, raw, latency_ms}` per line with `raw` the unguarded answer.
+  `python scripts/eval/run_eval.py --backend replay --predictions eval-<date>.jsonl` scores it with
+  the guard applied, as on the laptop. `corrections-<date>.jsonl` comes from `correctionsJsonl`.
+  `scripts/eval/fixtures/device_export.jsonl` pins the format on both sides: `eval_export_test.dart`
+  and `test_replay_export.py`.
 
 ## 13. Testing
 

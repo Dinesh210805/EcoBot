@@ -42,6 +42,7 @@ class EvalOutcome {
     required this.latencyMs,
     required this.usedRag,
     this.safetyOverride,
+    this.answer,
   });
 
   final GoldenCase golden;
@@ -53,6 +54,11 @@ class EvalOutcome {
   final int latencyMs;
   final bool usedRag;
   final String? safetyOverride;
+
+  /// The model's answer as `GemmaService.classify` returned it (repaired,
+  /// before the guard); null when it gave none. Exported for replay scoring,
+  /// which applies the guard itself.
+  final Map<String, dynamic>? answer;
 
   bool get correct => predictedCategory == golden.category;
 
@@ -290,6 +296,7 @@ class OnDeviceEvaluator {
         latencyMs: stopwatch.elapsedMilliseconds,
         usedRag: notes.isNotEmpty,
         safetyOverride: guarded.override,
+        answer: answer,
       );
     }
   }
@@ -351,6 +358,31 @@ class OnDeviceEvaluator {
   }
 
   static String _pct(double value) => '${(value * 100).toStringAsFixed(1)}%';
+}
+
+/// [outcomes] as the predictions file `scripts/eval/run_eval.py --backend
+/// replay` scores: one `{item, gold, raw, latency_ms}` object per line.
+///
+/// - Contract: `gold` and `raw` are JSON text, as in a laptop run; `raw` is
+///   the unguarded answer (or "" for none) because scoring runs the guard.
+///   Key order is fixed and the text ends with one newline.
+/// - Change together: `scripts/eval/fixtures/device_export.jsonl` and
+///   `run_eval.run` (the line shape).
+String replayJsonl(List<EvalOutcome> outcomes) {
+  final lines = [
+    for (final outcome in outcomes)
+      jsonEncode({
+        'item': outcome.golden.item,
+        'gold': jsonEncode({
+          'category': outcome.golden.category,
+          'confidence': outcome.golden.confidence,
+          'clarification_question': outcome.golden.expectsQuestion ? '?' : null,
+        }),
+        'raw': outcome.answer == null ? '' : jsonEncode(outcome.answer),
+        'latency_ms': outcome.latencyMs,
+      }),
+  ];
+  return '${lines.join('\n')}\n';
 }
 
 /// Reports peak process memory where the platform exposes it.

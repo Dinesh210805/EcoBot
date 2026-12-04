@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 /// The user's own answers for items EcoBot got wrong, kept on the phone.
@@ -30,6 +32,21 @@ class CorrectionStore {
       'created_at': DateTime.now().toIso8601String(),
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
+
+  /// Every correction, oldest first, as `{item, category, created_at}` rows.
+  Future<List<Map<String, Object?>>> all() async {
+    return (await _open()).query(
+      'corrections',
+      columns: ['item', 'category', 'created_at'],
+      orderBy: 'created_at',
+    );
+  }
+}
+
+/// [rows] from [CorrectionStore.all] as JSONL, one correction per line, for
+/// the Diagnostics export. Empty rows give an empty string.
+String correctionsJsonl(List<Map<String, Object?>> rows) {
+  return rows.map((row) => '${jsonEncode(row)}\n').join();
 }
 
 /// What happened to a correction the user asked for.

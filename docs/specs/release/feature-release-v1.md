@@ -69,7 +69,13 @@ chose an **unsigned** build: no upload key is created yet.
     - After a push, the CI run on GitHub is green. A throwaway branch with a hand-edited
       `safety_guard.dart` turns it red (run URLs pasted here). The branch is then deleted.
 
-- [ ] **P8.2 Diagnostics export (F12)**
+- [x] **P8.2 Diagnostics export (F12)**. Done on the laptop:
+  - `eval_export_test` 2 passed;
+  - `test_replay_export.py` 1 passed;
+  - the replay CLI printed "fixture-replay (n=3)", accuracy 33.3%;
+  - `flutter test` 572 passed, `pytest scripts` 475 passed.
+
+  The phone export is still open.
   - **What changes:**
     - `ecobot_app/lib/core/eval/on_device_eval.dart`:
       - `EvalOutcome` gains `final Map<String, dynamic>? answer`. It holds the full map that

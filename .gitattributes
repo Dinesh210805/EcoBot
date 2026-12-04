@@ -1,0 +1,2 @@
+# Byte-compared by ecobot_app/test/eval_export_test.dart: keep LF on every OS.
+scripts/eval/fixtures/*.jsonl text eol=lf

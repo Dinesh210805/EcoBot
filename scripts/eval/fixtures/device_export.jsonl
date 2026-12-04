@@ -1,0 +1,3 @@
+{"item":"used AA battery","gold":"{\"category\":\"hazardous\",\"confidence\":\"high\",\"clarification_question\":null}","raw":"{\"category\":\"hazardous\",\"confidence\":\"high\",\"clarification_question\":null}","latency_ms":850}
+{"item":"banana peel","gold":"{\"category\":\"wet_waste\",\"confidence\":\"high\",\"clarification_question\":null}","raw":"{\"category\":\"dry_waste\",\"confidence\":\"medium\",\"clarification_question\":null}","latency_ms":920}
+{"item":"mystery gadget","gold":"{\"category\":\"e_waste\",\"confidence\":\"medium\",\"clarification_question\":\"?\"}","raw":"","latency_ms":20000}
