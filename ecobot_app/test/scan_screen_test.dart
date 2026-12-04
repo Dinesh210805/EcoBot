@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
@@ -17,7 +20,7 @@ import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
 
-/// Asks about "cell", then answers hazardous once the user names a battery.
+/// Answers hazardous once the item or a reply names a battery; else asks.
 class FakeClassificationService extends ClassificationService {
   FakeClassificationService()
     : super(
@@ -31,13 +34,22 @@ class FakeClassificationService extends ClassificationService {
 
   final calls = <String>[];
 
+  /// What [namePhoto] returns for any photo.
+  String? photoName;
+
+  @override
+  Future<String?> namePhoto(File image) async => photoName;
+
   @override
   Future<ClassificationResult> classify(
     String itemName, {
     List<String> replies = const [],
   }) async {
     calls.add([itemName, ...replies].join(': '));
-    final named = replies.any((reply) => reply.contains('battery'));
+    final named = [
+      itemName,
+      ...replies,
+    ].any((part) => part.contains('battery'));
     final answer = named
         ? {
             ...PromptContract.unknownAnswer(''),
@@ -67,18 +79,31 @@ class FakeClassificationService extends ClassificationService {
 /// Records what would be saved to history, without a database.
 class FakeHistoryService extends HistoryService {
   final saved = <ClassificationResult>[];
+  final inputKinds = <String>[];
 
   @override
   Future<void> saveClassification(
     ClassificationResult result, {
     required String inputKind,
-  }) async => saved.add(result);
+  }) async {
+    saved.add(result);
+    inputKinds.add(inputKind);
+  }
 
   @override
   Future<List<WasteClassification>> getHistory({
     String query = '',
     int limit = 50,
   }) async => const [];
+}
+
+/// A camera that always "takes" the same photo, without a device.
+class FakeCamera extends ImagePickerPlatform {
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async => XFile('photo.jpg');
 }
 
 /// A model manager that reports "no model" and touches no files.
@@ -124,6 +149,47 @@ void main() {
     expect(find.text('Hazardous'), findsOneWidget);
     expect(find.text('Red bin'), findsOneWidget);
     expect(history.saved, hasLength(1));
+  });
+
+  group('photo', () {
+    setUp(() => ImagePickerPlatform.instance = FakeCamera());
+
+    testWidgets('a named photo waits for the user to confirm, then answers', (
+      tester,
+    ) async {
+      final service = FakeClassificationService()..photoName = 'AA battery';
+      final history = FakeHistoryService();
+      await tester.pumpWidget(scanApp(service, history));
+
+      await tester.tap(find.byTooltip('Take a photo'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextField, 'AA battery'), findsOneWidget);
+      expect(find.textContaining('From your photo'), findsOneWidget);
+      expect(service.calls, isEmpty, reason: 'no bin before the user confirms');
+      expect(find.text('Is it a battery?'), findsNothing);
+
+      await tester.tap(find.byTooltip('Get answer'));
+      await tester.pumpAndSettle();
+
+      expect(service.calls, ['AA battery']);
+      expect(find.textContaining('From your photo'), findsNothing);
+      expect(find.text('Red bin'), findsOneWidget);
+      expect(history.inputKinds, ['photo']);
+    });
+
+    testWidgets('a photo it cannot name asks the user to type it', (
+      tester,
+    ) async {
+      final service = FakeClassificationService();
+      await tester.pumpWidget(scanApp(service, FakeHistoryService()));
+
+      await tester.tap(find.byTooltip('Take a photo'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("Couldn't tell what that is"), findsOneWidget);
+      expect(service.calls, isEmpty);
+    });
   });
 
   testWidgets('the banner says when there is no offline model', (tester) async {

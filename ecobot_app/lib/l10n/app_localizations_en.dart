@@ -36,6 +36,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takePhoto => 'Take a photo';
 
   @override
+  String get photoConfirm =>
+      'From your photo. Is that right? Fix the name if not, then tap the arrow.';
+
+  @override
+  String get photoUnknown =>
+      'Couldn\'t tell what that is. Type its name instead.';
+
+  @override
   String get recent => 'Recent';
 
   @override
@@ -101,7 +109,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'on_device': 'offline model',
       'on_device_rag': 'offline model',
       'cloud': 'your cloud provider',
-      'cloud_vision': 'your cloud provider',
       'correction': 'your correction',
       'other': 'EcoBot',
     });

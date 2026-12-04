@@ -134,22 +134,27 @@ sequenceDiagram
     participant UI as Scan screen
     participant GM as GemmaService
     participant CS as ClassificationService
-    UI->>UI: image_picker, resize to 768px, JPEG
-    UI->>GM: describe(imageBytes)
-    GM-->>UI: name and material, e.g. "plastic water bottle, PET"
-    UI->>UI: show "Is this a plastic water bottle?" with an editable field
+    UI->>CS: namePhoto(file)  (image_picker: 1024 px, JPEG 85)
+    CS->>GM: describe(imageBytes)
+    GM-->>CS: a short name, e.g. "plastic water bottle", or null
+    CS-->>UI: name or null
+    UI->>UI: name in the input + "From your photo. Is that right?"
     UI->>CS: classify(confirmedName)
     CS-->>UI: result, same path as text
 ```
 
-- `GemmaService.describe(Uint8List image)` (new) opens a session with `supportImage: true`
-  (available in `flutter_gemma` 1.5.2). The prompt asks for a short noun phrase only, not a
-  classification.
-- With no on-device model, the cloud vision call is used only if the user set a key. Otherwise
-  the screen asks the user to type the name.
-- The photo is not stored. History keeps the confirmed name only.
-- **Verify first:** that the published E2B `.litertlm` includes the vision encoder. If it
-  doesn't, F2 needs a different model file; that is the first step of the F2 spec.
+- `GemmaService.describe(Uint8List image)` sends `photoNamePrompt` (`photo_name.dart`) with the
+  photo on a chat created with `supportImage: true`, and no system turn. The model is loaded with
+  `supportImage: true, maxNumImages: 1`. `itemNameFromReply` keeps a 2–6 word name or returns
+  null.
+- `ClassificationService.namePhoto(File)` is the single entry point. It tries on-device first, then
+  cloud vision (only under the text cascade's check: `allowCloudFallback`, online, provider set
+  up), keeping only the name. Null shows "Couldn't tell what that is. Type its name instead."
+- No bin is shown until the user taps the arrow. History records the confirmed name with
+  `inputKind: 'photo'`; the photo itself is not stored.
+- Vision encoder: the litert-community E2B model card says the vision model ships inside the
+  `.litertlm` and loads on demand. The phone check in `docs/specs/ai/feature-on-device-photo.md`
+  confirms it.
 
 ## 5. Model lifecycle (F10)
 
@@ -193,7 +198,8 @@ Spec: `docs/specs/ai/feature-model-manager.md`.
   ```
 
   Entries: Gemma 4 E2B (default), Gemma 4 E4B (opt-in). EmbeddingGemma 2 Text 270M joins in
-  P3.2 with a `kind` field; `llmSupportImage` comes with P7.1. Sizes are unique, because an
+  P3.2 with a `kind` field; Both entries carry Gemma 4's vision encoder, so there is no per-model
+  `llmSupportImage` flag; add one with the first text-only model. Sizes are unique, because an
   imported file is matched to its entry by size. `minDeviceMemoryInGb` starts at Edge Gallery's
   published values for the same model class (6 GB for E2B, 8 GB for E4B) and is corrected by
   the F12 benchmark. Swapping a model means editing this file, not code.

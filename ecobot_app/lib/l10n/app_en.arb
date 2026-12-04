@@ -10,6 +10,8 @@
   "scanHint": "e.g. old phone charger, raddi, banana peel",
   "send": "Get answer",
   "takePhoto": "Take a photo",
+  "photoConfirm": "From your photo. Is that right? Fix the name if not, then tap the arrow.",
+  "photoUnknown": "Couldn't tell what that is. Type its name instead.",
   "recent": "Recent",
   "checking": "Checking…",
   "classifyFailed": "Something went wrong. Please try again.",
@@ -23,7 +25,7 @@
   "@binColourName": {"placeholders": {"colour": {"type": "String"}}},
   "confidenceWords": "{confidence, select, high{Sure} medium{Fairly sure} other{Not sure}}",
   "@confidenceWords": {"placeholders": {"confidence": {"type": "String"}}},
-  "sourceWords": "{method, select, lookup{built-in list} lookup_keyword{built-in list (best guess)} on_device{offline model} on_device_rag{offline model} cloud{your cloud provider} cloud_vision{your cloud provider} correction{your correction} other{EcoBot}}",
+  "sourceWords": "{method, select, lookup{built-in list} lookup_keyword{built-in list (best guess)} on_device{offline model} on_device_rag{offline model} cloud{your cloud provider} correction{your correction} other{EcoBot}}",
   "@sourceWords": {"placeholders": {"method": {"type": "String"}}},
 
   "safetyNoteTitle": "Be careful",

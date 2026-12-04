@@ -148,6 +148,18 @@ abstract class AppLocalizations {
   /// **'Take a photo'**
   String get takePhoto;
 
+  /// No description provided for @photoConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'From your photo. Is that right? Fix the name if not, then tap the arrow.'**
+  String get photoConfirm;
+
+  /// No description provided for @photoUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t tell what that is. Type its name instead.'**
+  String get photoUnknown;
+
   /// No description provided for @recent.
   ///
   /// In en, this message translates to:
@@ -205,7 +217,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourceWords.
   ///
   /// In en, this message translates to:
-  /// **'{method, select, lookup{built-in list} lookup_keyword{built-in list (best guess)} on_device{offline model} on_device_rag{offline model} cloud{your cloud provider} cloud_vision{your cloud provider} correction{your correction} other{EcoBot}}'**
+  /// **'{method, select, lookup{built-in list} lookup_keyword{built-in list (best guess)} on_device{offline model} on_device_rag{offline model} cloud{your cloud provider} correction{your correction} other{EcoBot}}'**
   String sourceWords(String method);
 
   /// No description provided for @safetyNoteTitle.

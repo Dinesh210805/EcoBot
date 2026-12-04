@@ -41,6 +41,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   String _item = '';
   List<String> _replies = const [];
   ClassificationResult? _result;
+
+  /// The line under the input after a photo, and whether the input holds a
+  /// name read from that photo (saved to history as a photo scan).
+  String? _photoNote;
+  bool _nameFromPhoto = false;
   bool _busy = false;
   bool _failed = false;
   List<WasteClassification> _recent = const [];
@@ -69,9 +74,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     _input.text = item;
     _item = item;
     _replies = const [];
+    final inputKind = _nameFromPhoto ? 'photo' : 'text';
+    setState(() {
+      _photoNote = null;
+      _nameFromPhoto = false;
+    });
     await _run(
       () => ref.read(classificationServiceProvider).classify(item),
-      inputKind: 'text',
+      inputKind: inputKind,
     );
   }
 
@@ -88,18 +98,38 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
   }
 
+  /// Puts the photo's item name in the input for the user to confirm; no
+  /// bin is shown until they tap the arrow.
   Future<void> _takePhoto() async {
     if (_busy) return;
-    final picked = await ImagePicker().pickImage(source: ImageSource.camera);
-    if (picked == null) return;
-    _replies = const [];
-    await _run(
-      () => ref
-          .read(classificationServiceProvider)
-          .classifyImageFile(File(picked.path)),
-      inputKind: 'photo',
+    final l10n = AppLocalizations.of(context);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.camera,
+      maxWidth: 1024,
+      imageQuality: 85,
     );
-    _item = _result?.classification.itemName ?? '';
+    if (picked == null || !mounted) return;
+    setState(() {
+      _busy = true;
+      _failed = false;
+      _result = null;
+      _photoNote = null;
+    });
+    String? name;
+    try {
+      name = await ref
+          .read(classificationServiceProvider)
+          .namePhoto(File(picked.path));
+    } on Exception catch (error) {
+      debugPrint('[ScanScreen] photo naming failed: $error');
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _nameFromPhoto = name != null;
+      _photoNote = name == null ? l10n.photoUnknown : l10n.photoConfirm;
+      if (name != null) _input.text = name;
+    });
   }
 
   /// Stores the user's bin for the answered item; a saved one is shown at once.
@@ -177,6 +207,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ),
           ),
         ),
+        if (_photoNote != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_photoNote!),
+          ),
         // Below the input, so large text never pushes the input off screen.
         const SizedBox(height: 12),
         const _ModelBanner(),

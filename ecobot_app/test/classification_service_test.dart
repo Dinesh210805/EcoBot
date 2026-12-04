@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -17,11 +18,17 @@ import 'lookup_test.dart' show seededDatabase;
 
 /// A model tier that answers with [answer] (null = no answer) and counts calls.
 class FakeGemma extends GemmaService {
-  FakeGemma(this.answer, {this.ready = true});
+  FakeGemma(this.answer, {this.ready = true, this.photoName});
 
   final Map<String, dynamic>? answer;
   final bool ready;
+
+  /// What [describe] returns for any photo.
+  final String? photoName;
   int calls = 0;
+
+  @override
+  Future<String?> describe(Uint8List image) async => photoName;
 
   @override
   bool get isReady => ready;
@@ -45,9 +52,21 @@ class FakeCloud extends CloudClassifier {
 
   final String? category;
   int calls = 0;
+  int imageCalls = 0;
 
   @override
   bool get isAvailable => category != null;
+
+  /// Names every photo "cloud bottle".
+  @override
+  Future<WasteClassification?> classifyImage(File imageFile) async {
+    imageCalls++;
+    return WasteClassification.fromContract(
+      modelAnswer(category!),
+      itemName: 'Cloud bottle',
+      source: ClassificationSource.cloud,
+    );
+  }
 
   @override
   String get sourceName => 'fake-cloud';
@@ -243,6 +262,58 @@ void main() {
       ).classify('thing', replies: ['it has a lithium battery']);
       expect(result.classification.category, anyOf('hazardous', 'e_waste'));
       expect(result.safetyOverride, isNotNull);
+    });
+  });
+
+  group('namePhoto', () {
+    late File photo;
+
+    setUpAll(() async {
+      photo = File('${dir.path}/photo.jpg');
+      await photo.writeAsBytes(List.filled(2048, 7));
+    });
+
+    test('the on-device name wins and the cloud is not asked', () async {
+      final cloud = FakeCloud(category: 'dry_waste');
+      final name = await service(
+        gemma: FakeGemma(null, photoName: 'plastic water bottle'),
+        cloud: cloud,
+        online: true,
+      ).namePhoto(photo);
+      expect(name, 'plastic water bottle');
+      expect(cloud.imageCalls, 0);
+    });
+
+    test(
+      'no on-device name asks the cloud when online with a provider',
+      () async {
+        final cloud = FakeCloud(category: 'dry_waste');
+        final name = await service(
+          gemma: FakeGemma(null),
+          cloud: cloud,
+          online: true,
+        ).namePhoto(photo);
+        expect(name, 'cloud bottle');
+        expect(cloud.imageCalls, 1);
+      },
+    );
+
+    test('offline with no on-device name gives no name', () async {
+      final cloud = FakeCloud(category: 'dry_waste');
+      final name = await service(
+        gemma: FakeGemma(null, ready: false),
+        cloud: cloud,
+      ).namePhoto(photo);
+      expect(name, isNull);
+      expect(cloud.imageCalls, 0);
+    });
+
+    test('online without a provider gives no name', () async {
+      final name = await service(
+        gemma: FakeGemma(null),
+        online: true,
+      ).namePhoto(photo);
+      expect(name, isNull);
     });
   });
 }

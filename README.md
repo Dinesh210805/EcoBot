@@ -81,7 +81,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 7 — Photo**
 - [x] ~~P7.1 Check vision support; `describe(image)`~~ — done 2026-12-04 08:45 (laptop; phone check open)
-- [ ] P7.2 Photo → confirm → classify (F2)
+- [x] ~~P7.2 Photo → confirm → classify (F2)~~ — done 2026-12-04 08:53 (laptop; phone check open)
 
 **Phase 8 — Ship**
 - [ ] P8.1 CI (E2)

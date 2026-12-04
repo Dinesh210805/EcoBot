@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
@@ -266,40 +267,27 @@ class ClassificationService {
     );
   }
 
-  Future<ClassificationResult> classifyImageFile(File imageFile) async {
-    // TODO(on-device vision): Gemma 4 E2B/E4B accept image input natively via
-    // LiteRT-LM, so this should route through GemmaService once flutter_gemma's
-    // multimodal path is wired up — that removes the last hard dependency on a
-    // cloud provider. Until then, image classification needs the cloud.
-    final stopwatch = Stopwatch()..start();
-
-    if (connectivity.isOnline && cloudClassifier.isAvailable) {
-      final result = await cloudClassifier.classifyImage(imageFile);
-      stopwatch.stop();
-      if (result != null) {
-        return ClassificationResult(
-          classification: result,
-          method: 'cloud_vision',
-          responseTimeMs: stopwatch.elapsedMilliseconds,
-        );
-      }
+  /// The everyday name of the item in [image], for the user to confirm; the
+  /// confirmed name then goes through [classify] like typed text.
+  ///
+  /// - Contract: on-device Gemma first. The cloud provider is asked only when
+  ///   that gives no name and the text cascade's cloud check holds
+  ///   ([allowCloudFallback], online, provider set up). Null means "ask the
+  ///   user to type it"; no bin is ever picked from the photo itself.
+  /// - Reads: the image file; network only through the opt-in cloud provider.
+  Future<String?> namePhoto(File image) async {
+    if (gemma.isReady) {
+      final name = await gemma.describe(await image.readAsBytes());
+      if (name != null) return name;
     }
-    stopwatch.stop();
-
-    final question = !connectivity.isOnline
-        ? 'Photo recognition needs a connection right now. '
-              'Can you type what the item is instead?'
-        : !cloudClassifier.isAvailable
-        ? 'No image provider is set up yet. '
-              'What is the item? You can also add a provider in Settings.'
-        : 'I could not identify that photo. What is the item?';
-
-    return _ask(
-      'Item from photo',
-      question,
-      'image_unresolved',
-      elapsedMs: stopwatch.elapsedMilliseconds,
-    );
+    if (!allowCloudFallback ||
+        !connectivity.isOnline ||
+        !cloudClassifier.isAvailable) {
+      return null;
+    }
+    final cloud = await cloudClassifier.classifyImage(image);
+    // Same cleaning as the on-device reply; drops the providers' "Unknown".
+    return itemNameFromReply(cloud?.itemName ?? '');
   }
 
   String _deadEndQuestion() {

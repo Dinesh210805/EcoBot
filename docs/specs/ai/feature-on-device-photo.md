@@ -1,6 +1,6 @@
 # Name a photographed item on the phone, then classify it like typed text
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done on the laptop; phone checks open (P7.1 vision + latency, P7.2 airplane-mode photo). **Written:** 2026-12-04. **Branch:** main.
 
 ## Goal
 Today the camera button only works with a cloud provider switched on and a connection. Offline, or with
@@ -65,7 +65,7 @@ If the model cannot name the photo, the line says "Couldn't tell what that is. T
       a name, so the model has the vision encoder. Text classification p50 over the Diagnostics run
       stays within 10% of a run of the previous commit.
 
-- [ ] **P7.2 Photo → confirm → the same `classify()`**
+- [x] **P7.2 Photo → confirm → the same `classify()`** (done on the laptop: `classification_service_test` 16 passed, `scan_screen_test` 4 passed, `flutter test` 570 passed; phone check open)
   - **What changes:**
     - `lib/core/services/classification_service.dart`:
       - `classifyImageFile` is replaced by `Future<String?> namePhoto(File image)`.
