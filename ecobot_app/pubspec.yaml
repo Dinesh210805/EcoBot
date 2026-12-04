@@ -56,9 +56,6 @@ dependencies:
   # Share sheet (share classification, export CSV)
   share_plus: ^10.1.4
 
-  # Voice input
-  speech_to_text: ^7.0.0
-
   # Utils
   intl: ^0.20.2
   shared_preferences: ^2.3.4

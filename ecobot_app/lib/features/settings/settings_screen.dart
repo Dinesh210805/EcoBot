@@ -9,6 +9,7 @@ import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
+import 'package:ecobot_app/features/evaluation/evaluation_screen.dart';
 import 'package:ecobot_app/features/models/models_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -264,6 +265,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _sectionHeader('On-device model', Icons.memory),
           const SizedBox(height: 8),
           const _ModelRow(),
+          const SizedBox(height: 24),
+          ListTile(
+            leading: const Icon(Icons.analytics_outlined),
+            title: const Text('Diagnostics'),
+            subtitle: const Text('Run the test set on this phone'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const EvaluationScreen()),
+            ),
+          ),
         ],
       ),
     );

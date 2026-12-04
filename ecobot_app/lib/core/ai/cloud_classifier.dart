@@ -39,8 +39,4 @@ class CloudClassifier {
     return _provider!.classifyImage(imageFile);
   }
 
-  Future<String?> chat(List<Map<String, String>> messages) async {
-    if (_provider == null) return null;
-    return _provider!.chat(messages);
-  }
 }

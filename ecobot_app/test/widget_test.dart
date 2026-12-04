@@ -35,6 +35,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Eco AI'), findsOneWidget);
+    expect(find.text('What are you throwing away?'), findsOneWidget);
+    expect(find.text('Scan'), findsOneWidget);
   });
 }

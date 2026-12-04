@@ -77,46 +77,6 @@ class GeminiProvider implements CloudProvider {
     ]);
   }
 
-  @override
-  Future<String?> chat(List<Map<String, String>> messages) async {
-    if (!isAvailable) return null;
-
-    try {
-      final url =
-          'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey';
-
-      final contents = messages
-          .map(
-            (m) => {
-              'role': m['role'] == 'assistant' ? 'model' : 'user',
-              'parts': [
-                {'text': m['content']},
-              ],
-            },
-          )
-          .toList();
-
-      final response = await _dio.post(
-        url,
-        options: Options(headers: {'Content-Type': 'application/json'}),
-        data: {
-          'contents': contents,
-          'generationConfig': {
-            'temperature': temperature,
-            'maxOutputTokens': maxTokens,
-            if (topP < 1.0) 'topP': topP,
-          },
-        },
-      );
-
-      return response.data['candidates']?[0]?['content']?['parts']?[0]?['text']
-          as String?;
-    } catch (e) {
-      print('[GeminiProvider] chat failed: $e');
-      return null;
-    }
-  }
-
   Future<WasteClassification?> _classifyWithContent(
     List<Map<String, dynamic>> parts,
   ) async {

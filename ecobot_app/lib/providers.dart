@@ -14,7 +14,6 @@ import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
-import 'package:ecobot_app/core/services/chat_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -297,7 +296,3 @@ class ApiConfig {
     );
   }
 }
-
-final chatServiceProvider = Provider<ChatService>((ref) {
-  return ChatService(cloudClassifier: ref.watch(cloudClassifierProvider));
-});

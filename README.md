@@ -70,7 +70,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 5 — UI**
 - [x] ~~P5.1 Theme, strings, icon assets~~ — done 2026-12-04 07:36 (built-in Material icons, no icon assets; see the spec)
-- [ ] P5.2 Scan + result card + Why panel (F14, F5)
+- [x] ~~P5.2 Scan + result card + Why panel (F14, F5)~~ — done 2026-12-04 07:44 (≤ 3 taps phone check open)
 - [ ] P5.3 History: search, delete (F7)
 - [ ] P5.4 Nearby: offline list + map (F8)
 - [ ] P5.5 Settings shrink; licences screen

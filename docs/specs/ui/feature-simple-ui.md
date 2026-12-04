@@ -114,7 +114,7 @@ by default), Diagnostics, About and licences.
   with a refused outcome shows the refusal reason; a saved outcome shows the snackbar; `readOnly` has no
   "Wrong?".
 
-### - [ ] P5.2b Scan screen, three tabs, delete the chat
+### - [x] P5.2b Scan screen, three tabs, delete the chat
 
 **What changes**
 - `lib/features/scan/scan_screen.dart` (new): model banner, input with send and camera buttons, recent three

@@ -87,40 +87,6 @@ class OpenAIProvider implements CloudProvider {
     ]);
   }
 
-  @override
-  Future<String?> chat(List<Map<String, String>> messages) async {
-    if (!isAvailable) return null;
-
-    try {
-      final url =
-          '${baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'}chat/completions';
-
-      final response = await _dio.post(
-        url,
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $apiKey',
-          },
-        ),
-        data: {
-          'model': model,
-          'messages': messages
-              .map((m) => {'role': m['role'], 'content': m['content']})
-              .toList(),
-          'temperature': temperature,
-          'max_tokens': maxTokens,
-          if (topP < 1.0) 'top_p': topP,
-        },
-      );
-
-      return response.data['choices']?[0]?['message']?['content'] as String?;
-    } catch (e) {
-      print('[OpenAIProvider] chat failed: $e');
-      return null;
-    }
-  }
-
   Future<WasteClassification?> _classifyWithMessages(
     List<Map<String, dynamic>> messages,
   ) async {
