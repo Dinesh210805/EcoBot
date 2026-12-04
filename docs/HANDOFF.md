@@ -3,10 +3,10 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 09:30
-**Phase / step:** Phases 4 and 5 done on the laptop. Next is Phase 6 (CPCB facilities), starting
-with the spec `docs/specs/data/feature-cpcb-facilities.md`.
-**Branch:** `main` · **Last commit:** `29e9b46`. Working tree clean.
+**Updated:** 2026-12-04 08:36
+**Phase / step:** Phases 4, 5 and 6 done on the laptop. Next is Phase 7 (photo), starting with the
+spec `docs/specs/ai/feature-on-device-photo.md`.
+**Branch:** `main` · **Last commit:** `7849d3d`. Working tree clean.
 
 **Standing instruction (2026-12-04):** "complete the project, complete all phases". The user chose:
 - treat each `⟂ new session` mark as a save point: update this file, commit, keep going;
@@ -26,7 +26,12 @@ with the spec `docs/specs/data/feature-cpcb-facilities.md`.
 - Checks at `29e9b46`: `flutter test` 556 passed; safety pytest 443 passed; `flutter analyze lib test` has no
   errors or warnings (older `avoid_print` / `use_super_parameters` infos in the cloud providers remain).
 
-## Next action
+## Phase 6 (done)
+`docs/specs/data/feature-cpcb-facilities.md`: `scraping/parse_cpcb_recyclers.py` (569 rows), `scraping/geocode_facilities.py`
+(551 placed; held-out n=150, 87% within 50 km), pack v2 with 566 facilities, `directionsUrl`. Raw downloads are
+git-ignored and pinned by SHA-256 (`data/raw/cpcb/`, `data/raw/pincode/`). `flutter test` 558, Python 474.
+
+## Next action (old, done)
 Phase 6: write `docs/specs/data/feature-cpcb-facilities.md`, spec-review, then P6.1 (parse the CPCB authorised
 e-waste recycler list to CSV with source and date) and P6.2 (geocode by pincode centroid; feed `build_pack.py`;
 bump `data/pack/pack_version.txt`). Then Phase 7 (photo), Phase 8 (CI, export, release build).
@@ -44,7 +49,8 @@ bump `data/pack/pack_version.txt`). Then Phase 7 (photo), Phase 8 (CI, export, r
 ## Gotchas
 - **Generated l10n files:** never run `flutter gen-l10n` by hand. `flutter pub get` (also run by `flutter analyze`
   and `flutter test`) regenerates `lib/l10n/app_localizations*.dart` when the ARB changes, and a manual run
-  confuses its output record so the next `pub get` deletes them. If they vanish: `git checkout ecobot_app/lib/l10n`.
+  confuses its output record so the next `pub get` deletes them. If they vanish: run `flutter pub get` again (stale build-cache stamps in `.dart_tool/flutter_build` delete
+  them now and then; a second run regenerates), or `git checkout ecobot_app/lib/l10n`.
 - **Hook:** a Bash call containing `git commit` and any `-n` (even `grep -n`) is blocked. Commit in its own call with `git commit -F -`.
 - **CRLF:** many files are CRLF on disk even when `grep -c $'\r'` says 0. Edit with helpers that normalise to LF
   and write the original ending back. Backslashes through a bash heredoc into Python get eaten: use the Edit tool.
