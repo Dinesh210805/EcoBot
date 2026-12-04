@@ -49,6 +49,7 @@ class ShowcaseService extends FakeClassificationService {
   Future<ClassificationResult> classify(
     String itemName, {
     List<String> replies = const [],
+    String? earlierItem,
   }) async {
     return ClassificationResult(
       classification: WasteClassification.fromContract(

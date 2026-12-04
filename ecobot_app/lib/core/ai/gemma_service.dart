@@ -206,15 +206,23 @@ class GemmaService {
   ///
   /// Returns the repaired answer map, or null if the model produced nothing
   /// parseable. Callers must treat null as "no answer", never as a category.
+  ///
+  /// [earlierItem] is the item discussed just before, so a follow-up like
+  /// "and the lid?" can be answered (`PromptContract.buildUserTurn`).
   Future<Map<String, dynamic>?> classify(
     String item, {
     List<String>? context,
+    String? earlierItem,
   }) async {
     if (!_modelReady) return null;
 
     // Only the user turn. The system turn is a separate message that the
     // LiteRT-LM SDK renders itself — see _generate.
-    final userTurn = PromptContract.buildUserTurn(item, context: context);
+    final userTurn = PromptContract.buildUserTurn(
+      item,
+      context: context,
+      earlierItem: earlierItem,
+    );
     final raw = await _generate(
       Message.text(text: userTurn, isUser: true),
       systemInstruction: PromptContract.systemPrompt,

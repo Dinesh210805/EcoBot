@@ -49,6 +49,15 @@ class ClassificationService {
   /// How many replies to a clarifying question the cascade accepts (F3).
   static const int maxReplies = 2;
 
+  /// Tap-able answers for the material question a dead end asks.
+  static const List<String> materialQuickReplies = [
+    'Plastic',
+    'Metal',
+    'Paper or card',
+    'Glass',
+    'Not sure',
+  ];
+
   /// Classify [itemName] and apply the safety guardrail to whatever answers.
   ///
   /// [replies] are the user's answers to earlier clarifying questions, oldest
@@ -58,6 +67,14 @@ class ClassificationService {
   /// With [maxReplies] replies and still no category, the answer stops asking
   /// (method `clarify_exhausted`).
   ///
+  /// [earlierItem] is the item the chat discussed last; only the model reads
+  /// it, so "and the lid?" can be answered as "pizza box lid".
+  ///
+  /// - Contract: every answer has a non-empty `reply`. The model's words where
+  ///   it spoke; `PromptContract.fallbackReply` where no model did, and
+  ///   whenever the guard changed the bin, so the words never point at a bin
+  ///   the badge overrules.
+  ///
   /// The guardrail is applied here, at a single choke point, rather than inside
   /// each classifier. Every tier — SQLite, the bundled keyword table, the
   /// on-device model, a cloud provider — can be wrong about a battery, and a
@@ -66,18 +83,35 @@ class ClassificationService {
   Future<ClassificationResult> classify(
     String itemName, {
     List<String> replies = const [],
+    String? earlierItem,
   }) async {
     final used = [
       for (final reply in replies.take(maxReplies))
         if (reply.trim().isNotEmpty) reply.trim(),
     ];
     final query = [itemName.trim(), ...used].join(': ');
-    var result = await _classifyInternal(query);
+    var result = await _classifyInternal(query, earlierItem: earlierItem);
     if (used.length == maxReplies &&
         result.classification.category == PromptContract.unknownCategory) {
       result = _giveUp(query, result.responseTimeMs);
     }
-    return _applyGuardrail(query, result);
+    return _withReply(_applyGuardrail(query, result));
+  }
+
+  /// Fills an empty reply with the fallback line for the answer's bin.
+  ClassificationResult _withReply(ClassificationResult result) {
+    final answer = result.classification;
+    if (answer.reply.isNotEmpty) return result;
+    final hasQuestion = answer.clarificationQuestion?.isNotEmpty ?? false;
+    return result.copyWith(
+      classification: answer.copyWith(
+        reply: PromptContract.fallbackReply(
+          answer.category,
+          answer.itemName,
+          question: hasQuestion,
+        ),
+      ),
+    );
   }
 
   /// The last answer after [maxReplies] replies: still unknown, but no more
@@ -101,11 +135,19 @@ class ClassificationService {
     );
   }
 
+  /// Runs the guard over the user's words plus the item the answer names, so
+  /// a hazard named by either is caught.
+  ///
+  /// - Contract: on an override the guard's answer carries a reply for the
+  ///   new bin (generated `SafetyGuard`); on a safety note alone the model's
+  ///   reply and quick replies are kept.
   ClassificationResult _applyGuardrail(
-    String item,
+    String query,
     ClassificationResult result,
   ) {
     final original = result.classification;
+    final named = original.itemName.trim();
+    final item = named.isEmpty || named == query ? query : '$query $named';
     final guarded = SafetyGuard.guard(item, original.toContract());
 
     // Compare the note's *value*, not `containsKey`: toContract() always writes
@@ -128,7 +170,10 @@ class ClassificationService {
     );
   }
 
-  Future<ClassificationResult> _classifyInternal(String itemName) async {
+  Future<ClassificationResult> _classifyInternal(
+    String itemName, {
+    String? earlierItem,
+  }) async {
     final query = itemName.trim();
     if (query.isEmpty) {
       return _ask(query, 'What item would you like to dispose of?', 'empty');
@@ -161,7 +206,7 @@ class ClassificationService {
       );
     }
 
-    final onDevice = await _classifyOnDevice(query);
+    final onDevice = await _classifyOnDevice(query, earlierItem: earlierItem);
     if (onDevice != null) return onDevice;
 
     if (allowCloudFallback &&
@@ -188,7 +233,12 @@ class ClassificationService {
       );
     }
 
-    return _ask(query, _deadEndQuestion(), 'needs_clarification');
+    return _ask(
+      query,
+      _deadEndQuestion(),
+      'needs_clarification',
+      quickReplies: materialQuickReplies,
+    );
   }
 
   /// Stores the user's [category] for [item], unless the safety guard would
@@ -245,19 +295,29 @@ class ClassificationService {
   /// not a failure — that is the behaviour the model was fine-tuned for — so it
   /// is returned rather than falling through to the cloud. Only a null (no
   /// model, or unparseable output) continues down the cascade.
-  Future<ClassificationResult?> _classifyOnDevice(String query) async {
+  Future<ClassificationResult?> _classifyOnDevice(
+    String query, {
+    String? earlierItem,
+  }) async {
     if (!gemma.isReady) return null;
 
     final stopwatch = Stopwatch()..start();
     final notes = await retriever.retrieve(query);
-    final answer = await gemma.classify(query, context: notes);
+    final answer = await gemma.classify(
+      query,
+      context: notes,
+      earlierItem: earlierItem,
+    );
     stopwatch.stop();
     if (answer == null) return null;
+    // The model names what it answered ("pizza box lid" for "and the lid?");
+    // History and the guard use that name, else the person's own words.
+    final named = answer['item']?.toString().trim() ?? '';
 
     return ClassificationResult(
       classification: WasteClassification.fromContract(
         answer,
-        itemName: query,
+        itemName: named.isNotEmpty ? named : query,
         source: ClassificationSource.local,
       ),
       method: notes.isEmpty ? 'on_device' : 'on_device_rag',
@@ -310,10 +370,11 @@ class ClassificationService {
     String question,
     String method, {
     int elapsedMs = 0,
+    List<String> quickReplies = const [],
   }) {
     return ClassificationResult(
       classification: WasteClassification.fromContract(
-        PromptContract.unknownAnswer(question),
+        PromptContract.unknownAnswer(question, quickReplies: quickReplies),
         itemName: itemName,
         source: ClassificationSource.local,
       ),

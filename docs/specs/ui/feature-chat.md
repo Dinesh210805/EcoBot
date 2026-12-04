@@ -123,7 +123,7 @@ The bin badge always shows colour, icon and words; its bin comes from code, neve
       `quick_replies`; `fallbackReply` matches the pinned example;
     - `bash scripts/check_generated.sh` is clean; `flutter test` passes.
 
-- [ ] **C2. The service speaks: replies on every path, follow-ups, the guard**
+- [x] **C2. The service speaks: replies on every path, follow-ups, the guard**
   - What changes:
     - `lib/models/waste_classification.dart`: `reply` and `quickReplies`, read from and
       written to the contract. They are not stored: `toJson`/`fromLocalJson` and the

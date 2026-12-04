@@ -34,6 +34,9 @@ class FakeClassificationService extends ClassificationService {
 
   final calls = <String>[];
 
+  /// The `earlierItem` of each call, in order.
+  final earlierItems = <String?>[];
+
   /// What [namePhoto] returns for any photo.
   String? photoName;
 
@@ -44,8 +47,10 @@ class FakeClassificationService extends ClassificationService {
   Future<ClassificationResult> classify(
     String itemName, {
     List<String> replies = const [],
+    String? earlierItem,
   }) async {
     calls.add([itemName, ...replies].join(': '));
+    earlierItems.add(earlierItem);
     final named = [
       itemName,
       ...replies,

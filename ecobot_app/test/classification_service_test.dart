@@ -36,12 +36,17 @@ class FakeGemma extends GemmaService {
   @override
   String? get modelId => ready ? 'fake-gemma' : null;
 
+  /// The `earlierItem` of the last [classify] call.
+  String? lastEarlierItem;
+
   @override
   Future<Map<String, dynamic>?> classify(
     String item, {
     List<String>? context,
+    String? earlierItem,
   }) async {
     calls++;
+    lastEarlierItem = earlierItem;
     return answer;
   }
 }
@@ -276,6 +281,71 @@ void main() {
       ).classify('thing', replies: ['it has a lithium battery']);
       expect(result.classification.category, anyOf('hazardous', 'e_waste'));
       expect(result.safetyOverride, isNotNull);
+    });
+  });
+
+  group('chat replies (contract v3)', () {
+    test('a lookup answer still speaks', () async {
+      final result = await service().classify('newspaper');
+      expect(result.method, 'lookup');
+      expect(result.classification.reply, isNotEmpty);
+    });
+
+    test('a guard override replaces a reply that named the blue bin', () async {
+      final gemma = FakeGemma({
+        ...modelAnswer('dry_waste'),
+        'item': 'AA battery',
+        'reply': 'Toss it in the blue bin!',
+      });
+      final result = await service(gemma: gemma).classify('zzqx battery');
+      expect(result.safetyOverride, isNotNull);
+      expect(result.classification.reply, isNot(contains('blue')));
+      expect(
+        PromptContract.replyTemplates[result.classification.category],
+        contains(result.classification.reply),
+      );
+    });
+
+    test('a safety note alone keeps the model reply', () async {
+      final gemma = FakeGemma({
+        ...modelAnswer('hazardous'),
+        'reply': 'Careful, that one bites!',
+      });
+      final result = await service(gemma: gemma).classify('zzqx battery');
+      expect(result.safetyOverride, isNull);
+      expect(result.classification.reply, 'Careful, that one bites!');
+    });
+
+    test('the earlier item reaches the model', () async {
+      final gemma = FakeGemma(modelAnswer('dry_waste'));
+      await service(
+        gemma: gemma,
+      ).classify('and the zzqx lid?', earlierItem: 'pizza box');
+      expect(gemma.lastEarlierItem, 'pizza box');
+    });
+
+    test('the model item names the answer and the guard reads it', () async {
+      final gemma = FakeGemma({
+        ...modelAnswer('dry_waste'),
+        'item': 'old phone battery',
+      });
+      final result = await service(gemma: gemma).classify('and the zzqx?');
+      expect(result.classification.itemName, 'old phone battery');
+      expect(
+        result.classification.category,
+        isNot('dry_waste'),
+        reason: 'a battery named only by the model must still be caught',
+      );
+    });
+
+    test('a dead end offers tap-able materials', () async {
+      final result = await service(
+        gemma: FakeGemma(null, ready: false),
+      ).classify('zzqx');
+      expect(
+        result.classification.quickReplies,
+        ClassificationService.materialQuickReplies,
+      );
     });
   });
 

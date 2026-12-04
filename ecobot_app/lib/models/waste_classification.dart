@@ -21,6 +21,15 @@ class WasteClassification {
   /// batteries and medicine bottles in the recycling bin.
   final String? clarificationQuestion;
 
+  /// What EcoBot says to the person, in a sentence or two. Written by the
+  /// model when it answered, else `PromptContract.fallbackReply`. Not stored:
+  /// History shows the bin only.
+  final String reply;
+
+  /// Short answers the person can tap for [clarificationQuestion]; empty
+  /// when there is no question.
+  final List<String> quickReplies;
+
   /// True when the item could not be classified and the UI should ask rather
   /// than display a bin.
   bool get needsClarification =>
@@ -41,7 +50,31 @@ class WasteClassification {
     required this.source,
     required this.timestamp,
     this.clarificationQuestion,
+    this.reply = '',
+    this.quickReplies = const [],
   });
+
+  /// This answer with a different [reply] and [quickReplies].
+  WasteClassification copyWith({String? reply, List<String>? quickReplies}) {
+    return WasteClassification(
+      id: id,
+      itemName: itemName,
+      category: category,
+      binColor: binColor,
+      binLabel: binLabel,
+      recyclable: recyclable,
+      confidence: confidence,
+      reason: reason,
+      preparationSteps: preparationSteps,
+      safetyNotes: safetyNotes,
+      specialFacilityRequired: specialFacilityRequired,
+      source: source,
+      timestamp: timestamp,
+      clarificationQuestion: clarificationQuestion,
+      reply: reply ?? this.reply,
+      quickReplies: quickReplies ?? this.quickReplies,
+    );
+  }
 
   /// Builds a classification from a contract-shaped answer map (the output of
   /// `PromptContract.repair`, or a row from the bundled knowledge base).
@@ -76,6 +109,12 @@ class WasteClassification {
       source: source,
       timestamp: now,
       clarificationQuestion: answer['clarification_question']?.toString(),
+      reply: answer['reply']?.toString().trim() ?? '',
+      quickReplies:
+          (answer['quick_replies'] as List?)
+              ?.map((q) => q.toString())
+              .toList() ??
+          const <String>[],
     );
   }
 
@@ -110,6 +149,7 @@ class WasteClassification {
   /// leaking into the safety layer's input.
   Map<String, dynamic> toContract() {
     return {
+      'item': itemName,
       'category': category,
       'bin_color': binColor,
       'bin_label': binLabel,
@@ -120,6 +160,8 @@ class WasteClassification {
       'safety_notes': safetyNotes,
       'special_facility_required': specialFacilityRequired,
       'clarification_question': clarificationQuestion,
+      'reply': reply,
+      'quick_replies': quickReplies,
     };
   }
 
