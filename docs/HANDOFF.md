@@ -3,10 +3,10 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 09:50
+**Updated:** 2026-12-04 13:17
 **Phase / step:** Phases 4–8 done on the laptop. Everything left needs a phone: P0 (baseline and the
 fine-tune decision), the phone checks listed below, and Phase 9, which runs only if P0.3 says so.
-**Branch:** `main` · **Last commit:** `73cd882` (plus this handoff). Working tree clean. Pushed to
+**Branch:** `main` · **Last commit:** `12cf253` (plus this handoff). Working tree clean. Pushed to
 `origin/main`; CI is green there.
 
 **Standing instruction (2026-12-04):** "complete the project, complete all phases". The user chose:
@@ -32,6 +32,16 @@ fine-tune decision), the phone checks listed below, and Phase 9, which runs only
   - an unsigned 109.2 MB AAB with R8 on and no model inside.
 - Checks at `73cd882`: `flutter test` 572 passed; `pytest scripts -q` 475 passed; `flutter analyze` reports no
   issues; `bash scripts/check_generated.sh` is clean.
+
+## Retro themes (done on the laptop, 2026-12-04)
+`docs/specs/ui/feature-retro-themes.md`, after an interview with the user:
+- leftovers removed;
+- a new logo, a bin with a face (`assets/images/ecobot_logo.svg`; render steps in `docs/design/logo/README.md`);
+- four OFL heading fonts bundled;
+- six themes in Settings → Theme (Poster default, Pixel, 70s, Typewriter, Modern, Night);
+- `RetroCard` outlines and hard shadows.
+
+`flutter test` 607 passed; CI green. Phone check open: the new launcher icon, and each theme on a real phone.
 
 ## Next action
 Connect a phone. Then:
