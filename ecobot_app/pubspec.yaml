@@ -88,3 +88,25 @@ flutter:
     - assets/models.json
     - assets/images/
     - assets/THIRD_PARTY_NOTICES.md
+    - assets/fonts/OFL-ArchivoBlack.txt
+    - assets/fonts/OFL-VT323.txt
+    - assets/fonts/OFL-Righteous.txt
+    - assets/fonts/OFL-CourierPrime.txt
+
+  # Heading fonts for the retro themes (lib/app/theme.dart). SIL OFL 1.1,
+  # bundled so nothing is fetched at run time.
+  fonts:
+    - family: ArchivoBlack
+      fonts:
+        - asset: assets/fonts/ArchivoBlack-Regular.ttf
+    - family: VT323
+      fonts:
+        - asset: assets/fonts/VT323-Regular.ttf
+    - family: Righteous
+      fonts:
+        - asset: assets/fonts/Righteous-Regular.ttf
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700

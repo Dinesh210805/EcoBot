@@ -15,6 +15,10 @@ with what changed.
 | All India Pincode Directory (Department of Posts, Government of India) | Facility locations, derived offline (`scraping/geocode_facilities.py`) | Government Open Data License – India | https://www.indiapost.gov.in/vas/pages/findpincode.aspx |
 | IndiaPIN (© 2022 Harshvardhan) | The republished pincode directory with latitude and longitude | MIT | https://github.com/harshvardhaniimi/IndiaPIN |
 | OpenStreetMap map tiles (© OpenStreetMap contributors) | The Nearby map, only when online; attribution shown on the map | ODbL (data), tile usage policy | https://www.openstreetmap.org/copyright |
+| Archivo Black (© 2017 The Archivo Black Project Authors) | Poster theme headings, bundled in `ecobot_app/assets/fonts/` | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/archivoblack |
+| VT323 (© 2011 The VT323 Project Authors) | Pixel and Night theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/vt323 |
+| Righteous (© 2011 Brian J. Bonislawsky, Astigmatic) | 70s theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/righteous |
+| Courier Prime (© 2015 The Courier Prime Project Authors) | Typewriter theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/courierprime |
 
 Apache-2.0 works: modified files carry a notice of change. If an upstream NOTICE file exists,
 its contents are reproduced in the app's About → Licences screen (Flutter's `LicenseRegistry`).

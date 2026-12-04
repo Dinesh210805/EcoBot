@@ -92,7 +92,7 @@ is the Background column.
       `find.bySemanticsLabel('EcoBot')` finds one widget;
     - phone (the user): the launcher shows the new icon.
 
-- [ ] **R4a Bundle the four fonts**
+- [x] **R4a Bundle the four fonts** (`notices_test` 2 passed; `flutter analyze` "No issues found!")
   - **What changes:**
     - `assets/fonts/` (new) holds the font files:
       - `ArchivoBlack-Regular.ttf`;

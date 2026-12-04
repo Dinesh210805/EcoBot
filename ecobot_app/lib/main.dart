@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  LicenseRegistry.addLicense(_thirdPartyNotices);
+  LicenseRegistry.addLicense(thirdPartyNotices);
   await _loadDataPack();
 
   final prefs = await SharedPreferences.getInstance();
@@ -39,15 +39,31 @@ void main() async {
   );
 }
 
-/// Ported code, models and data with their licences, for Settings → Licences.
+/// The bundled theme fonts and their SIL OFL licence files.
+///
+/// - Change together: `flutter: fonts:` and the OFL assets in `pubspec.yaml`.
+const Map<String, String> bundledFontLicences = {
+  'Archivo Black': 'assets/fonts/OFL-ArchivoBlack.txt',
+  'VT323': 'assets/fonts/OFL-VT323.txt',
+  'Righteous': 'assets/fonts/OFL-Righteous.txt',
+  'Courier Prime': 'assets/fonts/OFL-CourierPrime.txt',
+};
+
+/// Ported code, models, data and fonts with their licences, for Settings →
+/// Licences.
 ///
 /// - Reads: `assets/THIRD_PARTY_NOTICES.md`, a copy of the repo-root file
-///   (`test/notices_test.dart` fails when they differ).
-Stream<LicenseEntry> _thirdPartyNotices() async* {
+///   (`test/notices_test.dart` fails when they differ), and
+///   [bundledFontLicences].
+Stream<LicenseEntry> thirdPartyNotices() async* {
   final notices = await rootBundle.loadString('assets/THIRD_PARTY_NOTICES.md');
   yield LicenseEntryWithLineBreaks(const [
     'EcoBot third-party notices',
   ], notices);
+  for (final font in bundledFontLicences.entries) {
+    final licence = await rootBundle.loadString(font.value);
+    yield LicenseEntryWithLineBreaks([font.key], licence);
+  }
 }
 
 /// Re-seeds SQLite from the bundled pack when its version changed.
