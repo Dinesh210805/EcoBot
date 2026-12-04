@@ -268,8 +268,22 @@ flowchart LR
 
 ## 8. UI (F14)
 
-Simple and calm: Material 3, one accent colour (green), system font, no animations beyond
-the standard Material transitions. Every screen answers one question.
+Simple, with a retro look the user picks in Settings → Theme: Poster (the default), Pixel, 70s,
+Typewriter, Modern and Night. No animations beyond the standard Material transitions. Every screen
+answers one question.
+
+- **Themes:** `themeFor(AppTheme)` in `lib/app/theme.dart` builds each one from a `_ThemeSpec`, which
+  holds the colours, heading font, radius, border width and shadow offset. Only headings change font;
+  body text stays the system font. The four heading fonts (OFL) are bundled in `assets/fonts/`.
+- **`RetroStyle`** is a `ThemeExtension` carrying `borderWidth`, `shadowOffset`, `radius` and `ink`.
+  `RetroCard` (`lib/core/ui/retro_card.dart`) draws every card from it: an ink outline and a hard,
+  unblurred offset shadow. `RetroStyle.of(context)` is flat under a theme that `themeFor` did not
+  build.
+- **Choice:** `appThemeProvider` (`AppThemeNotifier`) saves the enum name in the prefs key `app_theme`.
+  `main.dart` reads it before `runApp`, so the first frame is right. A missing or unknown name means
+  Poster.
+- **Bin colours never change with the theme** (`bin_style.dart`). The accessibility test runs every
+  screen in every theme.
 
 ```mermaid
 flowchart LR

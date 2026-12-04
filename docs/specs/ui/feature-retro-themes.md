@@ -1,6 +1,6 @@
 # Retro themes, a new logo, and the last UI leftovers
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done on the laptop; phone checks open (new launcher icon, each theme on the phone). **Written:** 2026-12-04. **Branch:** main.
 
 ## Goal
 The app looks like a stock Android app: soft green, rounded cards. The user wants "a clear old school
@@ -204,7 +204,7 @@ is the Background column.
     - Phone (the user): the six themes look right on Scan with an answer, History, Nearby and Settings,
       and the text is easy to read.
 
-- [ ] **R6 Docs**
+- [x] **R6 Docs** (the three greps each print a line)
   - **What changes:**
     - `docs/FEATURES.md`: F14 mentions the themes and the logo.
     - `docs/LLD.md`: the UI section covers `themeFor`, `RetroStyle`, `RetroCard` and the `app_theme`

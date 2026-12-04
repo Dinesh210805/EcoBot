@@ -90,6 +90,7 @@ flowchart TB
 | `CorrectionStore` (new) | The user's corrections in SQLite, keyed by canonical item name; checked before lookup, still guarded | built (P4.2) |
 | `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | **[partial]**: keys in plain prefs |
 | SQLite | Durable local state | **[partial]**: dead tables to drop |
+| `themeFor` / `RetroCard` | The look: six themes picked in Settings (Poster default), and outlined, hard-shadow cards from `RetroStyle`. Bin colours stay fixed | built (`docs/specs/ui/feature-retro-themes.md`) |
 
 ## 4. The classification pipeline
 

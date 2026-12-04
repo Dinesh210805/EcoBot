@@ -19,6 +19,8 @@ of guessing.
 - **Safety by construction:** every answer, from every source, passes one guard that can only
   make it more cautious. This is checked by 835 property tests: 443 in `python -m pytest scripts/eval/test_safety.py` and 392 in
   `flutter test test/safety_guard_test.dart`.
+- **Retro look, your pick:** Settings → Theme switches between Poster (default), Pixel, 70s,
+  Typewriter, Modern and Night. Text stays easy to read, and bin colours never change.
 - **Cloud is optional:** bring your own Groq, Gemini or OpenAI key if you want. Without one,
   nothing leaves the phone.
 
