@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
@@ -32,6 +33,8 @@ class SettingsScreen extends ConsumerWidget {
           const _ModelRow(),
           _Header(l10n.settingsCloud),
           const _CloudSection(),
+          _Header(l10n.themeSection),
+          const _ThemeSection(),
           _Header(l10n.diagnostics),
           ListTile(
             leading: const Icon(Icons.analytics_rounded),
@@ -45,6 +48,65 @@ class SettingsScreen extends ConsumerWidget {
           _Header(l10n.about),
           const _AboutSection(),
         ],
+      ),
+    );
+  }
+}
+
+/// One row per `AppTheme`; picking one restyles the app at once and is saved.
+class _ThemeSection extends ConsumerWidget {
+  const _ThemeSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return RadioGroup<AppTheme>(
+      groupValue: ref.watch(appThemeProvider),
+      onChanged: (theme) {
+        if (theme != null) ref.read(appThemeProvider.notifier).select(theme);
+      },
+      child: Column(
+        children: [
+          for (final theme in AppTheme.values)
+            RadioListTile<AppTheme>(
+              value: theme,
+              title: Text(l10n.themeName(theme.name)),
+              secondary: _ThemeSample(theme),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Aa" in [theme]'s heading font, colours and outline: a tiny preview.
+class _ThemeSample extends StatelessWidget {
+  const _ThemeSample(this.theme);
+
+  final AppTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = themeFor(theme);
+    final retro = data.extension<RetroStyle>()!;
+    return ExcludeSemantics(
+      child: Container(
+        width: 56,
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: data.scaffoldBackgroundColor,
+          border: Border.all(color: retro.ink, width: 1.5),
+          borderRadius: BorderRadius.circular(retro.radius.clamp(0, 10)),
+        ),
+        child: FittedBox(
+          child: Text(
+            'Aa',
+            style: data.textTheme.titleLarge?.copyWith(
+              color: data.colorScheme.primary,
+            ),
+          ),
+        ),
       ),
     );
   }

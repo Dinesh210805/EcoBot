@@ -156,7 +156,7 @@ is the Background column.
       contrast on Scan, History, Nearby and Settings, and no overflow at 200% text.
     - The full `flutter test` passes, and `flutter analyze` reports no issues.
 
-- [ ] **R4c The Theme section in Settings**
+- [x] **R4c The Theme section in Settings** (`settings_theme_test` 1 passed; `flutter test` 605 passed, Settings accessible in all 6 themes; analyze clean)
   - **What changes:**
     - `lib/features/settings/settings_screen.dart`: a **Theme** section. It is a `RadioGroup<AppTheme>`
       (the SDK's replacement for the deprecated `RadioListTile.groupValue`) with one `RadioListTile` per

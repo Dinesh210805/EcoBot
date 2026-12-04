@@ -284,6 +284,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get baseUrl => 'Base URL';
 
   @override
+  String get themeSection => 'Theme';
+
+  @override
+  String themeName(String theme) {
+    String _temp0 = intl.Intl.selectLogic(theme, {
+      'poster': 'Poster',
+      'pixel': 'Pixel',
+      'seventies': '70s',
+      'typewriter': 'Typewriter',
+      'modern': 'Modern',
+      'night': 'Night',
+      'other': 'Theme',
+    });
+    return '$_temp0';
+  }
+
+  @override
   String get about => 'About';
 
   @override

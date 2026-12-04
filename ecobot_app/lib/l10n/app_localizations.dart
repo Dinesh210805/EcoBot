@@ -532,6 +532,18 @@ abstract class AppLocalizations {
   /// **'Base URL'**
   String get baseUrl;
 
+  /// No description provided for @themeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeSection;
+
+  /// No description provided for @themeName.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme, select, poster{Poster} pixel{Pixel} seventies{70s} typewriter{Typewriter} modern{Modern} night{Night} other{Theme}}'**
+  String themeName(String theme);
+
   /// No description provided for @about.
   ///
   /// In en, this message translates to:
