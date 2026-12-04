@@ -17,7 +17,9 @@ the right bin, how to prepare it, and where to drop it off.**
 ![Privacy](https://img.shields.io/badge/privacy-no%20server-1B1B1B)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Features](#features) · [How it works](#how-it-works) · [Get the app](#get-the-app) ·
+[![Download APK](https://img.shields.io/github/v/release/Dinesh210805/EcoBot?include_prereleases&label=download%20APK&color=C62828)](https://github.com/Dinesh210805/EcoBot/releases)
+
+[Features](#features) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Get the app](#get-the-app) ·
 [Build from source](#build-from-source) · [Testing](#testing-and-ci) · [Docs](#documentation)
 
 </div>
@@ -69,6 +71,22 @@ When it isn't sure, it **asks one clear question** instead of guessing.
 | Sanitary | ⚫ Black | diapers, sanitary pads, bandages |
 | Construction, reject | ⚪ Grey | debris, ceramics, non-recyclables |
 
+## Screenshots
+
+The same answer ("used AA battery") in each of the six themes. The bin colour never changes.
+
+| Poster (default) | Pixel | 70s |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/scan-poster.png" width="230" alt="Poster theme"> | <img src="docs/screenshots/scan-pixel.png" width="230" alt="Pixel theme"> | <img src="docs/screenshots/scan-seventies.png" width="230" alt="70s theme"> |
+| **Typewriter** | **Modern** | **Night** |
+| <img src="docs/screenshots/scan-typewriter.png" width="230" alt="Typewriter theme"> | <img src="docs/screenshots/scan-modern.png" width="230" alt="Modern theme"> | <img src="docs/screenshots/scan-night.png" width="230" alt="Night theme"> |
+
+| Nearby drop-off points | History | Theme picker |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/nearby.png" width="230" alt="Nearby screen"> | <img src="docs/screenshots/history.png" width="230" alt="History screen"> | <img src="docs/screenshots/settings-themes.png" width="230" alt="Settings theme picker"> |
+
+<sub>Rendered from the real widgets with `flutter test tool/readme_screenshots_test.dart --update-goldens`.</sub>
+
 ## How it works
 
 Every question runs through a cascade, cheapest and most private first. Whichever step answers, the
@@ -116,8 +134,13 @@ More detail is in [docs/HLD.md](docs/HLD.md) (architecture and decisions) and
 
 ## Get the app
 
-> **No signed release yet.** A Play Store / GitHub Releases build comes once the app has been
-> checked on real phones. For now, build and install it yourself (below). It takes about 10 minutes.
+**[Download the APK from GitHub Releases](https://github.com/Dinesh210805/EcoBot/releases).**
+Pick the file for your phone:
+- `app-arm64-v8a-release.apk` for almost every phone from 2017 on;
+- `app-armeabi-v7a-release.apk` for older 32-bit phones.
+
+Open the file on the phone and allow "Install unknown apps" when Android asks. The current release
+is a **beta**: it passes the full automated test suite, and real-phone testing is under way.
 
 **Requirements:**
 - Android 7.0 (API 24) or newer.
@@ -125,11 +148,10 @@ More detail is in [docs/HLD.md](docs/HLD.md) (architecture and decisions) and
   optional cloud provider still work.
 - About **3 GB of free space** for the model download (one time, over Wi-Fi recommended).
 
-**Install on your phone:**
+**Or install from source**, with the phone connected over USB:
 ```bash
 cd ecobot_app
-flutter build apk --debug            # or connect the phone and run: flutter run --release
-adb install build/app/outputs/flutter-apk/app-debug.apk
+flutter run --release
 ```
 
 **First run:** the app answers from its built-in list straight away. To unlock the AI, open
@@ -232,8 +254,9 @@ EcoBot/
 - [ ] Measure accuracy and latency on real phones (Diagnostics → export → `run_eval.py`)
 - [ ] Decide on fine-tuning Gemma 4 for EcoBot, from those numbers
 - [ ] Move to `flutter_edge_ai`, the successor to `flutter_gemma`
-- [ ] Signed release on GitHub Releases and the Play Store
-- [ ] Screenshots of every theme in this README
+- [x] Signed APK on GitHub Releases (beta)
+- [x] Screenshots of every theme in this README
+- [ ] Play Store listing
 
 ## Documentation
 

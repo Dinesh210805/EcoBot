@@ -11,6 +11,7 @@ import 'package:ecobot_app/features/scan/scan_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
 import 'package:ecobot_app/providers.dart';
 
@@ -37,14 +38,16 @@ Widget app(
   double textScale = 1,
   HistoryService? history,
   AppTheme theme = AppTheme.poster,
+  ModelManager Function() modelManager = NoModelManager.new,
+  ClassificationService? service,
 }) {
   return ProviderScope(
     overrides: [
       classificationServiceProvider.overrideWithValue(
-        FakeClassificationService(),
+        service ?? FakeClassificationService(),
       ),
       historyServiceProvider.overrideWithValue(history ?? FakeHistoryService()),
-      modelManagerProvider.overrideWith(NoModelManager.new),
+      modelManagerProvider.overrideWith(modelManager),
       connectivityServiceProvider.overrideWithValue(
         FakeConnectivity(online: false),
       ),
@@ -52,6 +55,7 @@ Widget app(
       packVersionProvider.overrideWith((ref) async => 1),
     ],
     child: MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: themeFor(theme),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -79,12 +83,14 @@ Future<void> pumpScanWithCard(
   WidgetTester tester, {
   double textScale = 1,
   AppTheme theme = AppTheme.poster,
+  ModelManager Function() modelManager = NoModelManager.new,
 }) async {
   await tester.pumpWidget(
     app(
       const Scaffold(body: ScanScreen()),
       textScale: textScale,
       theme: theme,
+      modelManager: modelManager,
     ),
   );
   await tester.enterText(find.byType(TextField), 'cell');

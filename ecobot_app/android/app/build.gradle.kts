@@ -49,6 +49,15 @@ android {
         }
     }
 
+    // Compress native libraries inside the APK. LiteRT-LM ships large .so files
+    // (including Qualcomm NPU kernels); stored uncompressed they more than
+    // double a direct-download APK. They are extracted once on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
