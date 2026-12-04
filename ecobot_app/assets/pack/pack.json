@@ -12635,6 +12635,18 @@
    ]
   },
   {
+   "category": "non_recyclable",
+   "name": "pizza box",
+   "reason": "Grease soaks into the fibre and spoils the whole paper bale.",
+   "recyclable": false,
+   "safety_notes": null,
+   "special_facility_required": false,
+   "steps": [
+    "Tear off the clean lid for the blue bin",
+    "Put the greasy base in the grey bin"
+   ]
+  },
+  {
    "category": "dry_waste",
    "name": "steel",
    "reason": "Metals are highly valuable recyclables. Rinse cans before recycling.",
@@ -13837,11 +13849,15 @@
   },
   {
    "item": "corrugated cardboard",
+   "pattern": "packaging box"
+  },
+  {
+   "item": "pizza box",
    "pattern": "pizza box"
   },
   {
-   "item": "corrugated cardboard",
-   "pattern": "packaging box"
+   "item": "pizza box",
+   "pattern": "pizza carton"
   },
   {
    "item": "PET water bottle",
@@ -15497,10 +15513,6 @@
   },
   {
    "item": "light bulb",
-   "pattern": "led bulb"
-  },
-  {
-   "item": "light bulb",
    "pattern": "incandescent"
   },
   {
@@ -15510,6 +15522,18 @@
   {
    "item": "light bulb",
    "pattern": "lamp"
+  },
+  {
+   "item": "LED bulb",
+   "pattern": "led bulb"
+  },
+  {
+   "item": "LED bulb",
+   "pattern": "led light"
+  },
+  {
+   "item": "LED bulb",
+   "pattern": "led tube"
   },
   {
    "item": "pen",
@@ -15616,5 +15640,5 @@
    "pattern": "goat droppings"
   }
  ],
- "version": 2
+ "version": 3
 }

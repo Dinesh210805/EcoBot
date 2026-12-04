@@ -58,6 +58,26 @@ void main() {
     expect(index.find('newspaper')!.confidence, 'high');
   });
 
+  test('the longest keyword in the query wins', () {
+    // "box" is a cardboard pattern, but "pizza box" says more.
+    expectHit('pizza box with cheese', LookupMatch.keyword, 'non_recyclable');
+    expectHit('old shoe box', LookupMatch.keyword, 'dry_waste');
+    // Before: "foam packaging" hit a washing machine through "pack".
+    expectHit('foam packaging', LookupMatch.keyword, 'non_recyclable');
+  });
+
+  test('LED bulbs are e-waste, not the generic light bulb', () {
+    expectHit(
+      'diwali ke baad bache hue led bulbs ko kaise dispose karun?',
+      LookupMatch.keyword,
+      'e_waste',
+    );
+  });
+
+  test('a pizza box is its own item: the grease spoils the paper bale', () {
+    expectHit('Pizza box', LookupMatch.name, 'non_recyclable');
+  });
+
   test('a fragment is not an exact hit', () {
     expect(index.find('a'), isNull);
     expect(index.find(''), isNull);

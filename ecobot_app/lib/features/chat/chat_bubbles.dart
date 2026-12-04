@@ -78,6 +78,9 @@ class MessageView extends StatelessWidget {
     final showCard =
         !asks && classification.category != PromptContract.unknownCategory;
     final drop = onFindDropOff;
+    final reply = asks
+        ? replyWithoutQuestion(classification.reply, question)
+        : classification.reply;
     // The words in a bubble, the bin card under it: one outline each.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,9 +89,9 @@ class MessageView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (classification.reply.isNotEmpty) Text(classification.reply),
+              if (reply.isNotEmpty) Text(reply),
               if (asks) ...[
-                const SizedBox(height: 8),
+                if (reply.isNotEmpty) const SizedBox(height: 8),
                 Text(question!, style: Theme.of(context).textTheme.titleMedium),
               ],
             ],

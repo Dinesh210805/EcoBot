@@ -59,6 +59,19 @@ final class BotNote extends ChatMessage {
   final String? photoName;
 }
 
+/// [reply] without [question] in it, so a bubble that shows the question on
+/// its own line doesn't say it twice.
+///
+/// Example: ("Hi! What are you throwing away?", "What are you throwing
+/// away?") gives "Hi!". A reply that is only the question gives "".
+String replyWithoutQuestion(String reply, String? question) {
+  if (question == null || question.isEmpty) return reply;
+  final at = reply.indexOf(question);
+  if (at < 0) return reply;
+  return (reply.substring(0, at) + reply.substring(at + question.length))
+      .trim();
+}
+
 /// What to ask `ClassificationService.classify` for after [text].
 typedef ChatTurn = ({String item, List<String> replies, String? earlierItem});
 

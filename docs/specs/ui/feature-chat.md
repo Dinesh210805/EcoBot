@@ -49,7 +49,7 @@ The bin badge always shows colour, icon and words; its bin comes from code, neve
 
 ## Steps
 
-- [ ] **C0. Baseline on the current prompt**
+- [x] **C0. Baseline on the current prompt**
   - What changes: nothing in code. Runs `integration_test/model_benchmark_test.dart` (from
     `docs/specs/release/feature-windows-desktop.md`) on E2B, CPU, all 207 golden cases.
   - Logic: measure before changing the prompt, so C1 has a bar to meet.

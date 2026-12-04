@@ -80,7 +80,7 @@ Domain object: `WasteClassification` (fields mirror the contract plus `id`, `ite
 
 ```mermaid
 sequenceDiagram
-    participant UI as Scan screen
+    participant UI as Chat screen
     participant CS as ClassificationService
     participant DB as SQLite
     participant LK as Lookup
@@ -131,7 +131,7 @@ The guard still runs on the way out, so a later lexicon change wins over an old 
 
 ```mermaid
 sequenceDiagram
-    participant UI as Scan screen
+    participant UI as Chat screen
     participant GM as GemmaService
     participant CS as ClassificationService
     UI->>CS: namePhoto(file)  (image_picker: 1024 px, JPEG 85)
@@ -222,8 +222,9 @@ Spec: `docs/specs/ai/feature-model-manager.md`.
 - **Single flight (built, P4.1b).** `GemmaService` keeps one model instance and runs one
   generation at a time through `InferenceGate` (`lib/core/ai/inference_gate.dart`). A second call
   waits on the same `Future` chain. LiteRT-LM can't run two sessions on one model in parallel anyway.
-- **Timeout (built, P4.1b).** `GemmaService.generationTimeout` is 20 s, counted from the call; set
-  it from the measured p95 × 2. On timeout the caller gets `null` and the cascade falls through;
+- **Timeout (built, P4.1b).** `GemmaService.generationTimeout` comes from
+  `generationTimeoutFor(os)`, counted from the call: 20 s on a phone, 72 s on Windows (laptop CPU
+  p95 36 s × 2, `docs/eval/windows-benchmark.md`). Set it from the measured p95 × 2. On timeout the caller gets `null` and the cascade falls through;
   `stopGeneration()` is called and the gate stays held until the native call returns, so the model
   is never entered twice. Each chat is closed after its answer (each opens a native session).
 - **Output cap.** `maxTokens` is sized to the contract, so a run-on can't stall the UI.
@@ -320,7 +321,8 @@ Rules:
   `lib/core/ui/bin_style.dart`; no icon package or SVG assets; see `docs/specs/ui/feature-simple-ui.md`).
 - **Location:** Nearby never asks for location when it opens; "Use my location" does. The app
   never sends location anywhere (no IP geolocation, no reverse geocoding).
-- **Built (P5.1–P5.5):** `ScanScreen`, `ResultCard`, `HistoryScreen`, `NearbyScreen`,
+- **Built (P5.1–P5.5, chat C3):** `ChatScreen` (`lib/features/chat/`: `chat_message.dart` holds the
+  thread types and `planTurn`), `ResultCard` (with `compact` for the chat), `HistoryScreen`, `NearbyScreen`,
   `SettingsScreen`, `AppShell`; strings in `lib/l10n/app_en.arb`.
 - **Ported:** the model download and downloaded-models screens start from the `flutter_gemma`
   example (`model_download_screen.dart`, `downloaded_models_screen.dart`), restyled to this

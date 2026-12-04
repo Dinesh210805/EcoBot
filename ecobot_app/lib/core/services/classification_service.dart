@@ -114,6 +114,12 @@ class ClassificationService {
     );
   }
 
+  /// What EcoBot says when it stops asking. Not a fallback template: those
+  /// for `unknown` all promise a question, and this answer asks none.
+  static const giveUpReply =
+      "Sorry, I still can't place this one. Your local waste collection "
+      'point will know where it goes.';
+
   /// The last answer after [maxReplies] replies: still unknown, but no more
   /// questions, and one thing the user can do.
   ClassificationResult _giveUp(String query, int elapsedMs) {
@@ -121,6 +127,7 @@ class ClassificationService {
       classification: WasteClassification.fromContract(
         {
           ...PromptContract.unknownAnswer(''),
+          'reply': giveUpReply,
           'clarification_question': null,
           'reason': 'EcoBot could not place this item from the details given.',
           'preparation_steps': const [

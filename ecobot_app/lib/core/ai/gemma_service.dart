@@ -22,6 +22,17 @@ import 'package:ecobot_app/core/config/app_config.dart';
 PreferredBackend? preferredBackendFor(String operatingSystem) =>
     operatingSystem == 'windows' ? PreferredBackend.cpu : null;
 
+/// How long a classification waits for the model on [operatingSystem].
+///
+/// - Why longer on Windows: on a laptop CPU the measured p95 is 36 s
+///   (`docs/eval/windows-benchmark.md`), so the phone's 20 s cut off half the
+///   answers and the weaker keyword guess answered instead. Windows waits
+///   p95 × 2.
+Duration generationTimeoutFor(String operatingSystem) =>
+    operatingSystem == 'windows'
+    ? const Duration(seconds: 72)
+    : GemmaService.defaultGenerationTimeout;
+
 /// Owns the on-device Gemma 4 runtime (LiteRT-LM through `flutter_gemma`).
 ///
 /// - Contract: takes over once a checked `.litertlm` is on disk; getting it

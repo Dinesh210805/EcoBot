@@ -268,6 +268,12 @@ void main() {
       expect(result.classification.category, 'unknown');
       expect(result.classification.clarificationQuestion, isNull);
       expect(result.classification.preparationSteps, hasLength(1));
+      expect(
+        result.classification.reply,
+        ClassificationService.giveUpReply,
+        reason: 'the "let me ask one thing" lines promise a question it no '
+            'longer asks',
+      );
     });
 
     test('one unhelpful reply still asks again', () async {

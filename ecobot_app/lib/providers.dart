@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +82,9 @@ final lookupIndexProvider = FutureProvider<LookupIndex>((ref) async {
 /// cache in native memory, so a second instance would double a ~2.5 GB
 /// footprint and get the app OOM-killed on a mid-range phone.
 final gemmaServiceProvider = Provider<GemmaService>((ref) {
-  final service = GemmaService();
+  final service = GemmaService(
+    generationTimeout: generationTimeoutFor(Platform.operatingSystem),
+  );
   ref.onDispose(service.unload);
   return service;
 });

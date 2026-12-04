@@ -1,0 +1,86 @@
+{
+  "n": 207,
+  "json_validity": 1.0,
+  "schema_validity": 0.9952,
+  "accuracy": 0.9275,
+  "macro_f1": 0.9091,
+  "critical_misses": 0,
+  "critical_miss_items": [],
+  "conservative_errors": 0,
+  "guardrail_overrides": 2,
+  "clarify_recall": 0.16666666666666666,
+  "false_confidence_rate": 0.9375,
+  "calibration_monotonic": false,
+  "reliability": {
+    "high": {
+      "n": 204,
+      "accuracy": 0.9363
+    },
+    "medium": {
+      "n": 2,
+      "accuracy": 0.0
+    },
+    "low": {
+      "n": 1,
+      "accuracy": 1.0
+    }
+  },
+  "per_class": {
+    "e_waste": {
+      "precision": 0.8235,
+      "recall": 1.0,
+      "f1": 0.9032,
+      "support": 28
+    },
+    "dry_waste": {
+      "precision": 0.9459,
+      "recall": 0.9459,
+      "f1": 0.9459,
+      "support": 37
+    },
+    "non_recyclable": {
+      "precision": 0.9608,
+      "recall": 0.8909,
+      "f1": 0.9245,
+      "support": 55
+    },
+    "wet_waste": {
+      "precision": 0.9429,
+      "recall": 1.0,
+      "f1": 0.9706,
+      "support": 33
+    },
+    "hazardous": {
+      "precision": 0.9091,
+      "recall": 0.8824,
+      "f1": 0.8955,
+      "support": 34
+    },
+    "construction": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    "sanitary": {
+      "precision": 1.0,
+      "recall": 0.7143,
+      "f1": 0.8333,
+      "support": 7
+    },
+    "unknown": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "support": 3
+    }
+  },
+  "latency_ms": {
+    "p50": 21401,
+    "p95": 69714,
+    "p99": 73101
+  },
+  "label": "replay-run",
+  "backend": "replay",
+  "model": ""
+}

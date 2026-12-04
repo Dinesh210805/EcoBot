@@ -126,7 +126,11 @@ class LookupIndex {
     return item == null ? key : normalise(item.name);
   }
 
-  /// Exact name, then exact alias, then the first keyword the query contains.
+  /// Exact name, then exact alias, then the longest keyword the query
+  /// contains (the earliest one on a tie).
+  ///
+  /// Example: "pizza box with cheese" contains "box" (cardboard) and
+  /// "pizza box"; the longer, more specific "pizza box" wins.
   LookupHit? find(String query) {
     final key = normalise(query);
     if (key.isEmpty) return null;
@@ -137,9 +141,14 @@ class LookupIndex {
     final byAlias = _byAlias[key];
     if (byAlias != null) return LookupHit(byAlias, LookupMatch.alias);
 
+    LookupItem? best;
+    var bestLength = 0;
     for (final (pattern, item) in _keywords) {
-      if (key.contains(pattern)) return LookupHit(item, LookupMatch.keyword);
+      if (pattern.length > bestLength && key.contains(pattern)) {
+        best = item;
+        bestLength = pattern.length;
+      }
     }
-    return null;
+    return best == null ? null : LookupHit(best, LookupMatch.keyword);
   }
 }

@@ -189,6 +189,27 @@ void main() {
     expect(find.text('Get it'), findsOneWidget);
   });
 
+  group('replyWithoutQuestion', () {
+    test('drops the question the reply repeats', () {
+      expect(
+        replyWithoutQuestion(
+          'Hello! I am EcoBot. What waste item would you like to classify?',
+          'What waste item would you like to classify?',
+        ),
+        'Hello! I am EcoBot.',
+      );
+    });
+
+    test('a reply that is only the question becomes empty', () {
+      expect(replyWithoutQuestion('Is it a battery?', 'Is it a battery?'), '');
+    });
+
+    test('keeps a reply that does not repeat the question', () {
+      expect(replyWithoutQuestion('Hmm!', 'Is it a battery?'), 'Hmm!');
+      expect(replyWithoutQuestion('Hmm!', null), 'Hmm!');
+    });
+  });
+
   group('planTurn', () {
     test('after a question, the message is a reply to the same item', () {
       final asked = BotAnswer(

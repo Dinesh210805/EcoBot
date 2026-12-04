@@ -55,7 +55,7 @@ records the speed and accuracy on the gold set, with `n` and the machine.
   - Done when: in the running Windows app, "banana peel" and "used AA battery" (not in the
     lookup list, so the model answers) show a card whose source line reads "offline model".
 
-- [ ] **D3. Benchmark and tune**
+- [x] **D3. Benchmark and tune**
   - What changes: `integration_test/model_benchmark_test.dart` (new): loads the real model
     from `--dart-define=ECOBOT_MODEL`, runs the app's own `OnDeviceEvaluator` over
     `assets/eval/golden.jsonl` (n = 207, the in-app copy of the gold set) with BM25

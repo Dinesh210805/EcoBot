@@ -28,7 +28,7 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 612 tests
+cd ecobot_app && flutter test                        # 635 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 cd ecobot_app && flutter build windows               # desktop build (needs Windows Developer Mode)
 python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
@@ -42,7 +42,10 @@ CI (`.github/workflows/ci.yml`) runs on every push: `pytest scripts -q`, `flutte
 and `scripts/check_generated.sh`. `flutter analyze` fails on infos too, so keep it at "No issues found!".
 The real-model benchmark runs on the Windows build: `flutter test integration_test/model_benchmark_test.dart
 -d windows --dart-define=ECOBOT_MODEL=<.litertlm> --dart-define=ECOBOT_OUT=<replay.jsonl>`; plain `flutter test`
-skips it. On Windows the model runs on CPU (`preferredBackendFor`): the GPU path crashes the process.
+skips it. `integration_test/chat_transcript_test.dart` (same `ECOBOT_MODEL`, plus `ECOBOT_PHOTO=<.jpg>`) holds
+a scripted chat with the real model and prints the transcript. On Windows the model runs on CPU
+(`preferredBackendFor`; the GPU path crashes the process) and waits 72 s, not 20 s (`generationTimeoutFor`).
+The keyword tier takes the longest pattern a query contains, so a specific rule beats a generic one.
 Flutter ≥ 3.44 / Dart ≥ 3.12 (the `flutter_gemma` packages refuse to resolve below that).
 Python deps: `pip install -r requirements.txt` into `venv/`.
 

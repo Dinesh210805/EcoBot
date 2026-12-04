@@ -11,4 +11,12 @@ void main() {
   test('phones let the plugin try the GPU first', () {
     expect(preferredBackendFor('android'), isNull);
   });
+
+  test('Windows waits p95 x 2 for the slower CPU; phones keep 20 s', () {
+    expect(generationTimeoutFor('windows'), const Duration(seconds: 72));
+    expect(
+      generationTimeoutFor('android'),
+      GemmaService.defaultGenerationTimeout,
+    );
+  });
 }

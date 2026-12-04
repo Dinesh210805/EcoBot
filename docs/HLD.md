@@ -83,7 +83,7 @@ flowchart TB
 | `ClassificationService` | Runs the cascade (§4), applies `SafetyGuard` at the single exit, writes history | **[built]**, tiers to merge |
 | `PromptContract` | The answer schema, the category → bin table, validation and repair of model output. Generated. | **[built]** |
 | `SafetyGuard` | Deterministic lexicon check that can only raise caution. Generated. | **[built]** |
-| `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | **[built]**: text and image (`describe`, P7.1); single flight + 20 s timeout (P4.1b, `InferenceGate`) |
+| `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | **[built]**: text and image (`describe`, P7.1); single flight + timeout of 20 s on a phone, 72 s on Windows (P4.1b, `InferenceGate`) |
 | `ModelManager` | Allowlist, device check, file check, import, token, delete: a thin layer over the library's installer. Replaced `EdgeModelService` + `ModelSource` | built (P2.1–P2.2); phone check open |
 | `Retriever` | Hybrid search over the 226 pack passages: BM25 in memory + EmbeddingGemma vectors in memory when an embedder is installed, fused by RRF. Replaces `KnowledgeBase` | built (P3.1–P3.2); phone check pending |
 | `PackLoader` (new) | Loads the versioned data pack and re-seeds SQLite when the version changes | **[to build]** |

@@ -32,7 +32,6 @@
    "box",
    "shipping box",
    "cereal box",
-   "pizza box",
    "packaging box"
   ],
   "item": {
@@ -44,6 +43,24 @@
     "Flatten to save space",
     "Remove tape and labels",
     "Keep dry"
+   ],
+   "safety_notes": null,
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "pizza box",
+   "pizza carton"
+  ],
+  "item": {
+   "name": "pizza box",
+   "category": "non_recyclable",
+   "recyclable": false,
+   "reason": "Grease soaks into the fibre and spoils the whole paper bale.",
+   "steps": [
+    "Tear off the clean lid for the blue bin",
+    "Put the greasy base in the grey bin"
    ],
    "safety_notes": null,
    "special_facility_required": false
@@ -1145,7 +1162,6 @@
  {
   "patterns": [
    "light bulb",
-   "led bulb",
    "incandescent",
    "halogen",
    "lamp"
@@ -1161,6 +1177,25 @@
    ],
    "safety_notes": null,
    "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
+   "led bulb",
+   "led light",
+   "led tube"
+  ],
+  "item": {
+   "name": "LED bulb",
+   "category": "e_waste",
+   "recyclable": true,
+   "reason": "LED bulbs hold a small circuit board, so they are e-waste.",
+   "steps": [
+    "Handle with care to avoid breakage",
+    "Take to an authorised e-waste collection centre"
+   ],
+   "safety_notes": null,
+   "special_facility_required": true
   }
  },
  {

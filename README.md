@@ -367,11 +367,11 @@ Finished items stay in this list, struck through, with the time they were finish
 **Windows desktop** (`docs/specs/release/feature-windows-desktop.md`)
 - [x] ~~D1 Windows runner and platform gaps~~ — done 2026-12-04 16:10 (`flutter build windows` exits 0; 612 tests)
 - [ ] D2 The real model on the desktop
-- [ ] D3 Benchmark and tune
+- [x] ~~D3 Benchmark and tune~~ — done 2026-12-04 22:00 (n=207 on E2B CPU; timeout 72 s from p95 × 2)
 - [ ] D4 Real-user pass and fixes
 
 **Chat** (`docs/specs/ui/feature-chat.md`)
-- [ ] C0 Baseline on the current prompt
+- [x] ~~C0 Baseline on the current prompt~~ — done 2026-12-04 18:48
 - [x] ~~C1 Prompt contract v3: item, reply, quick_replies~~ — done 2026-12-04 17:58 (pytest 483, flutter test 617; golden set unchanged)
 - [x] ~~C2 The service speaks: replies on every path, follow-ups, the guard~~ — done 2026-12-04 18:08 (flutter test 623)
 - [x] ~~C3 The chat screen~~ — done 2026-12-04 18:26 (flutter test 628; accessibility on all 6 themes)
