@@ -3,10 +3,10 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 07:40
-**Phase / step:** Phase 4 (ask and correct) done on the laptop: P4.1a, P4.1b, P4.2, P4.3. Next is
-Phase 5 (UI), starting with the spec `docs/specs/ui/feature-simple-ui.md`.
-**Branch:** `main` · **Last commit:** `98cb73c`. Working tree clean.
+**Updated:** 2026-12-04 07:45
+**Phase / step:** Phase 5 (UI) in progress: P5.1, P5.2a, P5.2b done. Next is P5.3 (History) in
+`docs/specs/ui/feature-simple-ui.md` (approved, PASS after 2 reviewer rounds).
+**Branch:** `main` · **Last commit:** `0d565e5`. Working tree clean.
 
 **Standing instruction (2026-12-04):** "complete the project, complete all phases". The user chose:
 - treat each `⟂ new session` mark as a save point: rewrite this file, commit, keep going;
@@ -28,8 +28,9 @@ Phase 5 (UI), starting with the spec `docs/specs/ui/feature-simple-ui.md`.
 - Checks: `flutter test` 532 passed; safety pytest 443 passed.
 
 ## Next action
-Phase 5: write `docs/specs/ui/feature-simple-ui.md` (no interview, as above), spec-review, then P5.1 → P5.5.
-P5.2 must build the "Wrong?" button (`correct()`) and the reply box (`classify(replies:)`) on the new Scan screen.
+P5.3 → P5.5 of `docs/specs/ui/feature-simple-ui.md`, then Phase 6. Phase 5 so far: theme + `BinStyle` + ARB
+strings (`lib/l10n/app_en.arb`, generated `app_localizations*.dart` committed); `ResultCard`; `ScanScreen`;
+3-tab `AppShell` (Nearby is still the old `MapScreen` until P5.4); chat deleted. `flutter test` 543 passed.
 
 ## Open (needs the phone)
 - P0.1–P0.3 baseline run; Phase 2 phone check (kill mid-download); P3 phone runs (off / BM25 / hybrid).
