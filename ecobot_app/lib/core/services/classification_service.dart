@@ -45,16 +45,59 @@ class ClassificationService {
   /// Whether to consult a configured cloud provider when on-device fails.
   final bool allowCloudFallback;
 
+  /// How many replies to a clarifying question the cascade accepts (F3).
+  static const int maxReplies = 2;
+
   /// Classify [itemName] and apply the safety guardrail to whatever answers.
+  ///
+  /// [replies] are the user's answers to earlier clarifying questions, oldest
+  /// first. They are joined to the item ("cell: AA battery"), and that joined
+  /// text goes through the same cascade and the same guard, so a hazard named
+  /// only in a reply is still caught. Only the first [maxReplies] are used.
+  /// With [maxReplies] replies and still no category, the answer stops asking
+  /// (method `clarify_exhausted`).
   ///
   /// The guardrail is applied here, at a single choke point, rather than inside
   /// each classifier. Every tier — SQLite, the bundled keyword table, the
   /// on-device model, a cloud provider — can be wrong about a battery, and a
   /// guardrail that only wrapped the model would leave the other three
   /// unprotected. One entry point means no path can bypass it.
-  Future<ClassificationResult> classify(String itemName) async {
-    final result = await _classifyInternal(itemName);
-    return _applyGuardrail(itemName.trim(), result);
+  Future<ClassificationResult> classify(
+    String itemName, {
+    List<String> replies = const [],
+  }) async {
+    final used = [
+      for (final reply in replies.take(maxReplies))
+        if (reply.trim().isNotEmpty) reply.trim(),
+    ];
+    final query = [itemName.trim(), ...used].join(': ');
+    var result = await _classifyInternal(query);
+    if (used.length == maxReplies &&
+        result.classification.category == PromptContract.unknownCategory) {
+      result = _giveUp(query, result.responseTimeMs);
+    }
+    return _applyGuardrail(query, result);
+  }
+
+  /// The last answer after [maxReplies] replies: still unknown, but no more
+  /// questions, and one thing the user can do.
+  ClassificationResult _giveUp(String query, int elapsedMs) {
+    return ClassificationResult(
+      classification: WasteClassification.fromContract(
+        {
+          ...PromptContract.unknownAnswer(''),
+          'clarification_question': null,
+          'reason': 'EcoBot could not place this item from the details given.',
+          'preparation_steps': const [
+            'Take it to your local waste collection point and ask there.',
+          ],
+        },
+        itemName: query,
+        source: ClassificationSource.local,
+      ),
+      method: 'clarify_exhausted',
+      responseTimeMs: elapsedMs,
+    );
   }
 
   ClassificationResult _applyGuardrail(
@@ -356,6 +399,7 @@ class ClassificationResult {
 
   /// The [method] values whose answer never touched the network.
   static const Set<String> offlineMethods = {
+    'clarify_exhausted',
     'correction',
     'lookup',
     'lookup_keyword',

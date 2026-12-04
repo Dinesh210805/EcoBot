@@ -113,9 +113,10 @@ keyword pattern the normalised query contains. A name or alias hit answers at on
 the invariant the safety tests protect.
 
 **Clarification (F3):** when the result has `clarificationQuestion`, the result card shows the
-question with a text field. The reply calls `classify("<original item>: <reply>")`, so it is
-the same entry and the same guard. At most 2 clarification rounds; after that the result stays
-`unknown` with a "take it to a dry-waste collection point and ask" step.
+question with a text field. The reply calls `classify(item, replies: [...])` (built in P4.3),
+which joins them as "<item>: <reply>" for the cascade and the guard, so it is the same entry and
+the same guard. At most 2 replies; after that the result stays `unknown` with no question and the
+step "Take it to your local waste collection point and ask there." (method `clarify_exhausted`).
 
 **Correction (F6, built in P4.2):** `ClassificationService.correct(item, category)` runs
 `SafetyGuard` on the correction first. If the guard would override it, nothing is stored and

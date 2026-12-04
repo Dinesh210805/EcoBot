@@ -1,6 +1,6 @@
 # Ask and correct: a cleaner cascade, one model call at a time, user corrections, and the clarify round-trip (P4.1–P4.3, F1, F3, F6)
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done (service and tests; the UI is P5.2). **Written:** 2026-12-04. **Branch:** main.
 
 ## 1. Goal
 
@@ -174,7 +174,7 @@ dependency to keep current for no saving.
 - `flutter test test/lookup_test.dart` passes: `canonicalKey("dry cell") == canonicalKey("AA battery")`,
   and an unknown query keys to its normalised text.
 
-### - [ ] P4.3 Clarify round-trip, at most two replies (F3)
+### - [x] P4.3 Clarify round-trip, at most two replies (F3)
 
 **What changes**
 - `lib/core/services/classification_service.dart`: `classify(item, {replies = const []})`; `maxReplies`

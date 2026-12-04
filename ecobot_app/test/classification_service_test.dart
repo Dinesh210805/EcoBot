@@ -207,4 +207,42 @@ void main() {
       expect(cloud.calls, 0);
     });
   });
+  group('clarify round-trip (F3)', () {
+    test(
+      '"cell" gets a question; replying "AA battery" gives a red bin',
+      () async {
+        final asked = await service().classify('cell');
+        expect(asked.classification.category, 'unknown');
+        expect(asked.classification.clarificationQuestion, isNotEmpty);
+
+        final answered = await service().classify(
+          'cell',
+          replies: ['AA battery'],
+        );
+        expect(answered.classification.category, anyOf('hazardous', 'e_waste'));
+        expect(answered.classification.binColor, 'red');
+      },
+    );
+
+    test('after two unhelpful replies it stops asking', () async {
+      final result = await service().classify('zzqx', replies: ['qqq', 'www']);
+      expect(result.method, 'clarify_exhausted');
+      expect(result.classification.category, 'unknown');
+      expect(result.classification.clarificationQuestion, isNull);
+      expect(result.classification.preparationSteps, hasLength(1));
+    });
+
+    test('one unhelpful reply still asks again', () async {
+      final result = await service().classify('zzqx', replies: ['qqq']);
+      expect(result.classification.clarificationQuestion, isNotEmpty);
+    });
+
+    test('the guard sees a hazard named only in a reply', () async {
+      final result = await service(
+        gemma: FakeGemma(modelAnswer('dry_waste')),
+      ).classify('thing', replies: ['it has a lithium battery']);
+      expect(result.classification.category, anyOf('hazardous', 'e_waste'));
+      expect(result.safetyOverride, isNotNull);
+    });
+  });
 }
