@@ -5,6 +5,7 @@
 // Licensed under the MIT License (see THIRD_PARTY_NOTICES.md).
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -69,9 +70,12 @@ class ModelsScreen extends ConsumerWidget {
     final path = picked?.files.single.path;
     if (path == null) return;
     await ref.read(modelManagerProvider.notifier).importFile(path);
-    // The picker copied the file into the cache; a match was moved out of it
-    // already, so this only frees a rejected copy.
-    await FilePicker.platform.clearTemporaryFiles();
+    // Phone pickers copy the file into the cache; a match was moved out of it
+    // already, so this only frees a rejected copy. Desktop pickers hand over
+    // the user's own file and have no cache (the call throws there).
+    if (Platform.isAndroid || Platform.isIOS) {
+      await FilePicker.platform.clearTemporaryFiles();
+    }
   }
 }
 

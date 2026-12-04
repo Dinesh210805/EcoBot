@@ -17,6 +17,8 @@ dependencies:
 
   # Local Database
   sqflite: ^2.4.1
+  # The same sqflite API over FFI, for the Windows and Linux builds.
+  sqflite_common_ffi: ^2.4.2
   path: ^1.9.0
   path_provider: ^2.1.5
 
@@ -65,10 +67,11 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   image_picker_platform_interface: ^2.11.1
   flutter_launcher_icons: ^0.14.3
-  sqflite_common_ffi: ^2.4.2
 
 flutter_launcher_icons:
   android: true
@@ -77,6 +80,10 @@ flutter_launcher_icons:
   image_path: "assets/images/ecobot_icon.png"
   adaptive_icon_background: "#F4EBD0"
   adaptive_icon_foreground: "assets/images/ecobot_icon_foreground.png"
+  windows:
+    generate: true
+    image_path: "assets/images/ecobot_icon.png"
+    icon_size: 256
 
 flutter:
   generate: true

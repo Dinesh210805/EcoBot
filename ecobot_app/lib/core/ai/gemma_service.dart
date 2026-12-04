@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
@@ -11,6 +12,16 @@ import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 
+/// The LiteRT-LM backend to ask for on [operatingSystem] (as
+/// `Platform.operatingSystem` names it); null lets the plugin try GPU, then
+/// CPU.
+///
+/// - Why CPU on Windows: the GPU path (`libLiteRtWebGpuAccelerator.dll`)
+///   crashes the whole process with an access violation on Intel Iris Xe,
+///   and a native crash can't be caught, so the plugin never falls back.
+PreferredBackend? preferredBackendFor(String operatingSystem) =>
+    operatingSystem == 'windows' ? PreferredBackend.cpu : null;
+
 /// Owns the on-device Gemma 4 runtime (LiteRT-LM through `flutter_gemma`).
 ///
 /// - Contract: takes over once a checked `.litertlm` is on disk; getting it
@@ -20,8 +31,11 @@ import 'package:ecobot_app/core/config/app_config.dart';
 /// - Contract: one generation at a time; a caller waits at most
 ///   [generationTimeout] and then gets null (see [InferenceGate]).
 class GemmaService {
-  GemmaService({this.maxTokens = 2048, HfTokenStore? tokenStore})
-    : _tokenStore = tokenStore ?? const HfTokenStore();
+  GemmaService({
+    this.maxTokens = 2048,
+    this.generationTimeout = defaultGenerationTimeout,
+    HfTokenStore? tokenStore,
+  }) : _tokenStore = tokenStore ?? const HfTokenStore();
 
   /// Prefill + decode budget. The prompt is ~600 tokens once RAG notes are in,
   /// and the JSON answer is ~180, so 2048 leaves room for a follow-up turn
@@ -30,9 +44,13 @@ class GemmaService {
 
   /// How long a classification waits for the model before the cascade moves
   /// on. LLD §6 starts at 20 s; set it to the phone's measured p95 × 2.
-  static const Duration generationTimeout = Duration(seconds: 20);
+  static const Duration defaultGenerationTimeout = Duration(seconds: 20);
 
-  final InferenceGate _gate = InferenceGate(timeout: generationTimeout);
+  /// [defaultGenerationTimeout] in the app; the benchmark raises it to see
+  /// the model's real latency instead of the cut-off.
+  final Duration generationTimeout;
+
+  late final InferenceGate _gate = InferenceGate(timeout: generationTimeout);
 
   Future<void>? _initialising;
   bool _modelReady = false;
@@ -130,7 +148,9 @@ class GemmaService {
     List<String> texts, {
     required bool asQuery,
   }) async {
-    final model = _embedder ??= await FlutterGemma.getActiveEmbedder();
+    final model = _embedder ??= await FlutterGemma.getActiveEmbedder(
+      preferredBackend: preferredBackendFor(Platform.operatingSystem),
+    );
     return model.generateEmbeddings(
       texts,
       taskType: asQuery ? TaskType.retrievalQuery : TaskType.retrievalDocument,
@@ -156,6 +176,7 @@ class GemmaService {
       // `.litertlm` loads only when an image is sent.
       _model = await FlutterGemma.getActiveModel(
         maxTokens: maxTokens,
+        preferredBackend: preferredBackendFor(Platform.operatingSystem),
         supportImage: true,
         maxNumImages: 1,
       );

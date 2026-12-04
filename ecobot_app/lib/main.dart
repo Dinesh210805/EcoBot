@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,9 +16,16 @@ import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // sqflite's own plugin exists only on Android, iOS and macOS; on Windows
+  // and Linux the same API runs over FFI.
+  if (Platform.isWindows || Platform.isLinux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
   LicenseRegistry.addLicense(thirdPartyNotices);
   await _loadDataPack();
 

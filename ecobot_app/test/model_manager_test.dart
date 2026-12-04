@@ -6,6 +6,7 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecobot_app/core/ai/model_catalog.dart';
@@ -279,5 +280,28 @@ void main() {
         'MemAvailable:    2954620 kB\n';
     expect(parseMemTotalBytes(meminfo), 7645412 * 1024);
     expect(parseMemTotalBytes('nothing here'), 0);
+  });
+
+  test('parseWindowsFacts reads the PowerShell output', () {
+    final facts = parseWindowsFacts('16769581056\r\n68400000000\r\n');
+    expect(facts.totalRamBytes, 16769581056);
+    expect(facts.freeStorageBytes, 68400000000);
+    final broken = parseWindowsFacts('Get-CimInstance : error');
+    expect(broken.totalRamBytes, 0);
+    expect(broken.freeStorageBytes, 0);
+  });
+
+  test('adopt moves only a copy the app owns, never the user\'s file', () {
+    final temp = p.join('home', 'me', 'cache');
+    expect(
+      ownsImportSource(p.join(temp, 'file_picker', 'm.litertlm'), temp),
+      isTrue,
+      reason: 'the phone picker hands over a cache copy',
+    );
+    expect(
+      ownsImportSource(p.join('home', 'me', 'models', 'm.litertlm'), temp),
+      isFalse,
+      reason: 'a desktop picker hands over the user\'s own file',
+    );
   });
 }

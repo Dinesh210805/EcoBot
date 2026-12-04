@@ -291,8 +291,10 @@ class ClassificationService {
   }
 
   String _deadEndQuestion() {
+    // Not ready covers both "not downloaded" and "downloaded, still loading";
+    // the Scan banner already says which, so this must hold for both.
     if (!gemma.isReady) {
-      return 'The on-device model is not downloaded yet, and this item is not '
+      return 'The offline model is not ready yet, and this item is not '
           'in the offline database. What material is it mainly made of?';
     }
     if (!connectivity.isOnline) {

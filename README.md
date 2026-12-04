@@ -364,4 +364,10 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P8.2 Diagnostics export (F12)~~ — done 2026-12-04 09:35 (laptop; phone export open)
 - [x] ~~P8.3 Signed release, final numbers (E4, E6)~~ — done 2026-12-04 09:49 (unsigned by the user's choice; signs when `android/key.properties` exists)
 
+**Windows desktop** (`docs/specs/release/feature-windows-desktop.md`)
+- [x] ~~D1 Windows runner and platform gaps~~ — done 2026-12-04 16:10 (`flutter build windows` exits 0; 612 tests)
+- [ ] D2 The real model on the desktop
+- [ ] D3 Benchmark and tune
+- [ ] D4 Real-user pass and fixes
+
 </details>

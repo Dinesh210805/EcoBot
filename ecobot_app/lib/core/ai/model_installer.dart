@@ -10,6 +10,7 @@ import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:ecobot_app/core/ai/gemma_service.dart';
@@ -33,6 +34,20 @@ int parseMemTotalBytes(String meminfo) {
   ).firstMatch(meminfo);
   if (match == null) return 0;
   return int.parse(match.group(1)!) * 1024;
+}
+
+/// True when [sourcePath] lies inside the app's temporary folder [tempDir],
+/// so the app may move (and so remove) it.
+bool ownsImportSource(String sourcePath, String tempDir) =>
+    p.isWithin(tempDir, sourcePath);
+
+/// Reads the two numbers `_windowsFacts` prints (total RAM, then free bytes),
+/// one per line; a missing or unreadable number is 0.
+DeviceFacts parseWindowsFacts(String output) {
+  final lines = output.trim().split(RegExp(r'\s+'));
+  int at(int index) =>
+      index < lines.length ? int.tryParse(lines[index]) ?? 0 : 0;
+  return DeviceFacts(totalRamBytes: at(0), freeStorageBytes: at(1));
 }
 
 /// Moves model files on and off the phone. `ModelManager` decides when.
@@ -121,11 +136,18 @@ class GemmaModelInstaller implements ModelInstaller {
   @override
   Future<String> sha256Of(String path) => Isolate.run(() => _hashFile(path));
 
+  /// Moves the file when the picker handed over its own cache copy (phones);
+  /// copies it when the path is the user's own file (desktop pickers), so
+  /// importing never takes a file away from where the user keeps it.
   @override
   Future<String> adopt(ModelEntry entry, String sourcePath) async {
     final target = await _importedFile(entry);
     await target.parent.create(recursive: true);
     final source = File(sourcePath);
+    final temp = await getTemporaryDirectory();
+    if (!ownsImportSource(sourcePath, temp.path)) {
+      return (await source.copy(target.path)).path;
+    }
     try {
       return (await source.rename(target.path)).path;
     } on FileSystemException {
@@ -138,12 +160,30 @@ class GemmaModelInstaller implements ModelInstaller {
 
   @override
   Future<DeviceFacts> deviceFacts() async {
+    if (Platform.isWindows) return _windowsFacts();
     final meminfo = await File('/proc/meminfo').readAsString();
     final freeBytes = await _device.invokeMethod<int>('freeBytes');
     return DeviceFacts(
       totalRamBytes: parseMemTotalBytes(meminfo),
       freeStorageBytes: freeBytes ?? 0,
     );
+  }
+
+  /// Windows has neither `/proc/meminfo` nor the Android device channel, so
+  /// one PowerShell call reads total RAM and free space on the drive that
+  /// holds app storage.
+  ///
+  /// - Fails: unreadable output gives 0 for that value, as Android does.
+  Future<DeviceFacts> _windowsFacts() async {
+    final support = await getApplicationSupportDirectory();
+    final drive = support.path.substring(0, 1);
+    final result = await Process.run('powershell', [
+      '-NoProfile',
+      '-Command',
+      '(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; '
+          '(Get-PSDrive $drive).Free',
+    ]);
+    return parseWindowsFacts(result.stdout as String);
   }
 
   Future<File> _importedFile(ModelEntry entry) async {

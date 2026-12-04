@@ -169,6 +169,20 @@ void main() {
       expect(result.classification.category, 'unknown');
       expect(result.classification.clarificationQuestion, isNotEmpty);
     });
+
+    test(
+      'a model that is still loading is not called "not downloaded"',
+      () async {
+        final result = await service(
+          gemma: FakeGemma(null, ready: false),
+        ).classify('zzqx');
+        expect(
+          result.classification.clarificationQuestion,
+          isNot(contains('not downloaded')),
+          reason: 'a downloaded model is not ready while it loads',
+        );
+      },
+    );
   });
 
   group('order and fall-through', () {

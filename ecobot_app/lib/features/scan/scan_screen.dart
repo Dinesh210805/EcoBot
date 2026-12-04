@@ -104,8 +104,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Future<void> _takePhoto() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.camera,
+    final picker = ImagePicker();
+    // Desktop builds have no camera picker; there the button opens a file.
+    final picked = await picker.pickImage(
+      source: picker.supportsImageSource(ImageSource.camera)
+          ? ImageSource.camera
+          : ImageSource.gallery,
       maxWidth: 1024,
       imageQuality: 85,
     );
