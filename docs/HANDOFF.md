@@ -3,7 +3,7 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 13:17
+**Updated:** 2026-12-04 14:50
 **Phase / step:** Phases 4–8 done on the laptop. Everything left needs a phone: P0 (baseline and the
 fine-tune decision), the phone checks listed below, and Phase 9, which runs only if P0.3 says so.
 **Branch:** `main` · **Last commit:** `12cf253` (plus this handoff). Working tree clean. Pushed to
@@ -42,6 +42,22 @@ fine-tune decision), the phone checks listed below, and Phase 9, which runs only
 - `RetroCard` outlines and hard shadows.
 
 `flutter test` 607 passed; CI green. Phone check open: the new launcher icon, and each theme on a real phone.
+
+## Release v1.0.0-beta (2026-12-04)
+- **GitHub release:** https://github.com/Dinesh210805/EcoBot/releases/tag/v1.0.0-beta (pre-release).
+  - `app-arm64-v8a-release.apk`: 43.6 MB, with on-device AI.
+  - `app-armeabi-v7a-release.apk`: 10.4 MB; LiteRT-LM is 64-bit only, so this build has no on-device AI.
+  - `SHA256SUMS.txt`.
+- **Signing:** an upload key was created at `ecobot_app/android/upload-keystore.jks`, with its passwords in
+  `ecobot_app/android/key.properties`. Both are git-ignored and exist only on this laptop. **Back them up.**
+  Without them no future update can install over this release. Certificate SHA-256: `78924e74…7815af`.
+- **APK size:** `packaging.jniLibs.useLegacyPackaging = true` compresses the native libraries, which took
+  arm64 from 111.8 MB to 43.6 MB.
+- **Repo:** MIT `LICENSE`; the 61 scraped Earth911 articles are untracked (`data/raw/earth911/` is
+  git-ignored) and Earth911 is credited in the notices; GitHub description and 20 topics set.
+- **README screenshots** come from `flutter test tool/readme_screenshots_test.dart --update-goldens`, which
+  renders the real widgets with real fonts. The file lives outside `test/` so CI does not compare images
+  across operating systems.
 
 ## Next action
 Connect a phone. Then:
