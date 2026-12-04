@@ -75,8 +75,8 @@ flutter_launcher_icons:
   ios: false
   remove_alpha_ios: false
   image_path: "assets/images/ecobot_icon.png"
-  adaptive_icon_background: "#059669"
-  adaptive_icon_foreground: "assets/images/ecobot_icon.png"
+  adaptive_icon_background: "#F4EBD0"
+  adaptive_icon_foreground: "assets/images/ecobot_icon_foreground.png"
 
 flutter:
   generate: true

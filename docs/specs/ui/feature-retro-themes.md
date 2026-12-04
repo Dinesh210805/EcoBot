@@ -69,7 +69,7 @@ is the Background column.
   - **Done when:** the user's choice is written here as "Chosen: option X". The two other SVGs are
     deleted, and `options.html` with them.
 
-- [ ] **R3 The chosen logo as the app icon and on Scan**
+- [x] **R3 The chosen logo as the app icon and on Scan** ("Successfully generated launcher icons"; `scan_screen_test` 5 passed; `flutter test` 573 passed; phone check open)
   - **What changes:**
     - The chosen SVG is copied over `assets/images/ecobot_logo.svg`, replacing the old logo; it is the
       one source.

@@ -182,6 +182,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Image.asset(
+          'assets/images/ecobot_icon_foreground.png',
+          height: 64,
+          semanticLabel: 'EcoBot',
+        ),
+        const SizedBox(height: 8),
         Text(l10n.scanPrompt, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         TextField(

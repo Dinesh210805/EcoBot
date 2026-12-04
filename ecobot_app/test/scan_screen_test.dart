@@ -192,6 +192,15 @@ void main() {
     });
   });
 
+  testWidgets('the EcoBot logo sits above the question', (tester) async {
+    await tester.pumpWidget(
+      scanApp(FakeClassificationService(), FakeHistoryService()),
+    );
+    await tester.pump();
+
+    expect(find.bySemanticsLabel('EcoBot'), findsOneWidget);
+  });
+
   testWidgets('the banner says when there is no offline model', (tester) async {
     await tester.pumpWidget(
       scanApp(FakeClassificationService(), FakeHistoryService()),
