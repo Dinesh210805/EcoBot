@@ -40,3 +40,8 @@ Thumbs.db
 
 # Jupyter Notebooks
 .ipynb_checkpoints/
+
+# Release signing key (P8.3): never committed.
+ecobot_app/android/key.properties
+*.jks
+*.keystore

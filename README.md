@@ -21,6 +21,18 @@ of guessing.
 - **Cloud is optional:** bring your own Groq, Gemini or OpenAI key if you want. Without one,
   nothing leaves the phone.
 
+## Numbers
+
+Measured on the laptop on 2026-12-04, at the commit that ticks P8.3.
+
+| What | Value | Command |
+|---|---|---|
+| Flutter tests | 572 passed | `cd ecobot_app && flutter test` |
+| Python tests | 475 passed | `python -m pytest scripts -q` |
+| Data pack | 442 KB: 187 items, 498 aliases, 226 documents, 566 facilities (pack v2) | `python scripts/build_pack.py` |
+| Release bundle | 109.2 MB unsigned AAB. 51.9 MB of it is debug symbols and the R8 mapping, which phones never download. The arm64 code is 43.2 MB compressed. No model inside | `cd ecobot_app && flutter build appbundle --release` |
+| Accuracy and latency on a phone | not measured yet (P0 needs the phone) | Settings → Diagnostics → run, then Export JSONL |
+
 ## Docs
 
 | Doc | What's in it |
@@ -86,7 +98,7 @@ Finished items stay in this list, struck through, with the time they were finish
 **Phase 8 — Ship**
 - [x] ~~P8.1 CI (E2)~~ — done 2026-12-04 09:33 (green on main; a hand-edited `safety_guard.dart` turns it red)
 - [x] ~~P8.2 Diagnostics export (F12)~~ — done 2026-12-04 09:35 (laptop; phone export open)
-- [ ] P8.3 Signed release, final numbers (E4, E6)
+- [x] ~~P8.3 Signed release, final numbers (E4, E6)~~ — done 2026-12-04 09:49 (unsigned by the user's choice; signs when `android/key.properties` exists)
 
 ## Run
 

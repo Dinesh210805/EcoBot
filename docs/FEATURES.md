@@ -46,11 +46,11 @@ Each feature has one acceptance check. A feature is done when its check passes o
 | ID | Feature | Acceptance check | Status |
 |---|---|---|---|
 | **E1** | **One source of truth.** Prompt, schema, safety lexicon and data pack are generated from `scripts/` into Dart. Nothing is hand-copied. | Editing `scripts/finetune/safety.py` without regenerating fails CI. | built for prompt and safety; data pack → F9 |
-| **E2** | **CI gates.** GitHub Actions runs `flutter analyze`, `flutter test`, `pytest`, and a generated-file drift check on every push. | A PR that hand-edits `safety_guard.dart` goes red. | to build |
+| **E2** | **CI gates.** GitHub Actions runs `flutter analyze`, `flutter test`, `pytest`, and a generated-file drift check on every push. | A PR that hand-edits `safety_guard.dart` goes red. | built (P8.1): `.github/workflows/ci.yml` + `scripts/check_generated.sh`; green on `main` (run 47260677484), red on a hand-edit (run 47262930455) |
 | **E3** | **Schema migrations.** Versioned SQLite migrations, tested from every past version. | Migration test opens a v2 database and upgrades it with history intact. | partial: migrations exist; dead tables (see Cut) remain |
-| **E4** | **Release build.** Signed AAB with R8 and the model downloaded at runtime (never inside the APK). The version screen shows app, pack and model versions. | `flutter build appbundle --release` succeeds and the AAB is under Play's base-module size limit (record the measured size here). | to build |
+| **E4** | **Release build.** Signed AAB with R8 and the model downloaded at runtime (never inside the APK). The version screen shows app, pack and model versions. | `flutter build appbundle --release` succeeds and the AAB is under Play's base-module size limit (record the measured size here). | built (P8.3): 109.2 MB AAB, R8 on, no model inside, arm64 code 43.2 MB compressed. Unsigned by choice; it signs when `android/key.properties` exists. Phone check of the release build open |
 | **E5** | **Runtime upgrade.** Move from `flutter_gemma` 1.5.2 to its renamed successor `flutter_edge_ai` (2.8), which adds EmbeddingGemma 2 `.litertlm` support. | App builds, F1 and F13 pass on a phone with the new packages. | to build |
-| **E6** | **Licences.** `THIRD_PARTY_NOTICES.md` lists every ported file, model and icon set with its licence. | Every file ported from another project carries its original copyright header. | partial: the file exists and grows with each port |
+| **E6** | **Licences.** `THIRD_PARTY_NOTICES.md` lists every ported file, model and icon set with its licence. | Every file ported from another project carries its original copyright header. | built: every ported file (`hf_token_store.dart`, `model_installer.dart`, `models_screen.dart`, `bm25.dart`) names its source. Settings → About → Licences shows `THIRD_PARTY_NOTICES.md` (P5.5) |
 
 ---
 

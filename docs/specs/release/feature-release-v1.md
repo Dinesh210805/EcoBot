@@ -1,6 +1,6 @@
 # Release v1: CI, diagnostics export, release build
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done on the laptop; phone checks open (P8.2 phone export, P8.3 release build on a phone). **Written:** 2026-12-04. **Branch:** main.
 
 ## Goal
 EcoBot works on the laptop, but three things stand between it and a release. Nothing stops a broken
@@ -117,7 +117,12 @@ chose an **unsigned** build: no upload key is created yet.
       prints a report with n = 3.
     - Phone (open): run the golden set, export, and score the exported file on the laptop.
 
-- [ ] **P8.3 Release build, unsigned, and the final numbers**
+- [x] **P8.3 Release build, unsigned, and the final numbers**. Done on the laptop:
+  - "Built build\app\outputs\bundle\release\app-release.aab (109.2MB)";
+  - `jarsigner -verify` said "jar is unsigned";
+  - the bundle has no `.litertlm`, `.tflite` or `.task`, and R8's mapping is in `BUNDLE-METADATA`.
+
+  The release build on a phone is still open.
   - **What changes:**
     - `ecobot_app/android/app/build.gradle.kts`, following the "Configure signing in Gradle" section
       of Flutter's Android deployment page (docs.flutter.dev/deployment/android):

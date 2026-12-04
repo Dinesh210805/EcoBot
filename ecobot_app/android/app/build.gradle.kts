@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -21,7 +23,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.ecobot.ecobot_app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -32,11 +33,25 @@ android {
         multiDexEnabled = true
     }
 
+    // Release signing, as in Flutter's Android deployment guide: the upload
+    // key is read from android/key.properties (git-ignored). Without that
+    // file the release build is unsigned, never quietly debug-signed.
+    val keyProperties = rootProject.file("key.properties")
+    if (keyProperties.exists()) {
+        val key = Properties().apply { keyProperties.inputStream().use { load(it) } }
+        signingConfigs {
+            create("release") {
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+                storeFile = file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }
