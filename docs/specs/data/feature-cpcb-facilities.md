@@ -74,15 +74,15 @@ With location on in Pune, Nearby → E-waste shows the nearest CPCB-authorised r
 - `python scraping/parse_cpcb_recyclers.py` prints `569 recyclers` (its assertion guarantees name, state and
   source on every row).
 
-### - [ ] P6.2 Geocode offline, and measure how close it lands
+### - [x] P6.2 Geocode offline, and measure how close it lands
 
 **What changes**
 - `scraping/geocode_facilities.py` (new): downloads the directory (if not cached) to
   `data/raw/pincode/pincode.csv`, checks its SHA-256, and writes `data/facilities_cpcb.csv` (new) in the
   `data/facilities.csv` columns plus `geo_method`. Rows it cannot place are left out and counted.
-  For each CPCB row: `accepted_categories` = `["e_waste"]` (the list is e-waste only), `city` = the matched
-  district or town in title case (the state when the pincode matched), `operating_hours` and `contact` empty,
-  `source` and `source_date` from P6.1.
+  For each CPCB row: `accepted_categories` = `["e_waste"]` (the list is e-waste only), `operating_hours` and
+  `contact` empty,
+  `source` and `source_date` from P6.1. (`city` = the state; see Logic.)
 - Pure `Gazetteer` (built from the directory rows) with `locate(address, state)` → `(lat, lng, method)` or None.
 - `scripts/test_geocode.py` (new); imports the module with a `sys.path` insert of `scraping/`, as
   `scripts/test_parse_cpcb.py` does.
@@ -93,12 +93,18 @@ With location on in Pune, Nearby → E-waste shows the nearest CPCB-authorised r
 2. The pincode's first five digits → those offices.
 3. The word after "Dist", "Distt", "District" fuzzily matched (difflib, cutoff 0.75) to a district of the
    entry's state.
-4. A district of the entry's state named in the address (whole word).
-5. A post-office town of the entry's state named in the address (whole word, at least 5 letters, and not a
-   generic word: a short stop list such as INDUSTRIAL, ESTATE, ROAD, NAGAR, SECTOR, PHASE, AREA, VILLAGE).
-6. A word of the address fuzzily matched (cutoff 0.85) to a district of the entry's state.
-- The point must be inside the bounding box of the state's own offices; otherwise the row is not placed.
-- State names are normalised ("Orissa" → "ODISHA", "&" → "AND").
+4. A district of the entry's state named in the address (whole word; the longest wins).
+5. A word of the address fuzzily matched (cutoff 0.85) to a district of the entry's state.
+6. A renamed or English city name from a short alias table (`_CITY_ALIASES`: Bangalore → Bengaluru Urban,
+   Gurgaon → Gurugram, …), which fuzzy matching cannot bridge.
+7. A post-office town of the entry's state named in the address (at least 5 letters, not a generic word such
+   as INDUSTRIAL, ESTATE, ROAD, NAGAR), only if that town's offices lie within 15 km of each other: town names
+   repeat across districts (Gopalpur, Peenya), and the median of far-apart offices is nowhere.
+8. For a state less than 120 km across (Delhi, Goa), the state's centre.
+- The point must lie inside the state's box, built from the 1st–99th percentile of its offices (a few offices
+  carry coordinates in the wrong state, which stretched min/max boxes to 2,500+ km).
+- State names are normalised ("Orissa" → "ODISHA", "&" → "AND"). `city` is the CPCB row's state (the list has
+  no city column; the address shows the town).
 - **Accuracy check, printed by the script:** every row with a pincode is located again with the pincode
   removed from its address (rules 3–6 only), and the distance to its pincode point is measured. The script
   prints `n`, the median distance and the share within 50 km. It is a proxy: the held-out rows are the ones
@@ -110,6 +116,9 @@ With location on in Pune, Nearby → E-waste shows the nearest CPCB-authorised r
   address with nothing known returns None.
 - `python scraping/geocode_facilities.py` prints at least 90% placed (expected 551 of 569) and the accuracy
   check with at least 80% of the held-out rows within 50 km. The numbers go into this spec with their `n`.
+- **Result (2026-12-04, laptop):** `placed 551 of 569 = 96.8%`; accuracy check `n=150, placed 140, median
+  17.4 km, within 50 km 131/150 = 87%`. A first version (min/max boxes, town before fuzzy district, no
+  spread check) gave 79%.
 
 ### - [ ] P6.3 Add to the pack; directions by address
 
