@@ -4,6 +4,7 @@ import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
+import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
@@ -11,6 +12,7 @@ import 'package:ecobot_app/models/waste_classification.dart';
 
 /// Routes an item through the classification cascade, cheapest first.
 ///
+///   0. **The user's correction** for this item, if they made one.
 ///   1. **Pack lookup**: an exact name or alias answers at high confidence.
 ///      A keyword hit is only a substring guess, so it is held back.
 ///   2. **On-device Gemma 4 + RAG**: offline, private, free.
@@ -24,6 +26,7 @@ import 'package:ecobot_app/models/waste_classification.dart';
 class ClassificationService {
   ClassificationService({
     required this.lookup,
+    required this.corrections,
     required this.gemma,
     required this.retriever,
     required this.cloudClassifier,
@@ -33,6 +36,7 @@ class ClassificationService {
 
   /// The pack index, loaded once (see `lookupIndexProvider`).
   final Future<LookupIndex> Function() lookup;
+  final CorrectionStore corrections;
   final GemmaService gemma;
   final Retriever retriever;
   final CloudClassifier cloudClassifier;
@@ -86,7 +90,24 @@ class ClassificationService {
       return _ask(query, 'What item would you like to dispose of?', 'empty');
     }
 
-    final hit = await _timed(() async => (await lookup()).find(query));
+    final index = await lookup();
+    final corrected = await _timed(
+      () => corrections.categoryFor(index.canonicalKey(query)),
+    );
+    final category = corrected.value;
+    if (category != null) {
+      return ClassificationResult(
+        classification: WasteClassification.fromContract(
+          correctionAnswer(category),
+          itemName: query,
+          source: ClassificationSource.correction,
+        ),
+        method: 'correction',
+        responseTimeMs: corrected.elapsedMs,
+      );
+    }
+
+    final hit = await _timed(() async => index.find(query));
     final lookupHit = hit.value;
     if (lookupHit != null && lookupHit.match != LookupMatch.keyword) {
       return ClassificationResult(
@@ -124,6 +145,54 @@ class ClassificationService {
     }
 
     return _ask(query, _deadEndQuestion(), 'needs_clarification');
+  }
+
+  /// Stores the user's [category] for [item], unless the safety guard would
+  /// overrule it.
+  ///
+  /// - Contract: a refused correction stores nothing. A saved one answers
+  ///   [item] and its aliases from then on, still through the guard in
+  ///   [classify], so a later lexicon change wins over an old correction.
+  /// - Fails: throws [ArgumentError] for `unknown` or a category not in
+  ///   `PromptContract.binTable` (a caller bug; the UI offers only real bins).
+  Future<CorrectionOutcome> correct(String item, String category) async {
+    if (category == PromptContract.unknownCategory ||
+        !PromptContract.binTable.containsKey(category)) {
+      throw ArgumentError.value(category, 'category', 'not a bin category');
+    }
+    final query = item.trim();
+    final guarded = SafetyGuard.guard(query, correctionAnswer(category));
+    if (guarded.didOverride) {
+      return CorrectionRefused(
+        keptCategory: guarded.answer['category'] as String,
+        reason: guarded.answer['reason'] as String,
+      );
+    }
+    final index = await lookup();
+    await corrections.save(index.canonicalKey(query), category);
+    return const CorrectionSaved();
+  }
+
+  /// The answer a correction gives: the user's bin, high confidence, no steps.
+  ///
+  /// - Why no steps and `recyclable: false`: the user picked a bin, not how to
+  ///   prepare the item, and the pack's steps belong to the pack's category.
+  ///   The guard adds a safety note where one applies.
+  static Map<String, dynamic> correctionAnswer(String category) {
+    final spec = PromptContract.binTable[category]!;
+    return <String, dynamic>{
+      'category': category,
+      'bin_color': spec.color,
+      'bin_label': spec.label,
+      'recyclable': false,
+      'confidence': 'high',
+      'reason': 'You marked this as ${spec.label}.',
+      'preparation_steps': const <String>[],
+      'safety_notes': null,
+      'special_facility_required':
+          category == 'hazardous' || category == 'e_waste',
+      'clarification_question': null,
+    };
   }
 
   /// On-device Gemma 4, grounded on retrieved knowledge-base passages.
@@ -287,6 +356,7 @@ class ClassificationResult {
 
   /// The [method] values whose answer never touched the network.
   static const Set<String> offlineMethods = {
+    'correction',
     'lookup',
     'lookup_keyword',
     'on_device',

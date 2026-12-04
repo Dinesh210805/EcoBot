@@ -64,6 +64,12 @@ void main() {
     expect(index.find('bottle')?.match, isNot(LookupMatch.name));
   });
 
+  test('an item and its alias share one canonical key', () {
+    expect(index.canonicalKey('dry cell'), index.canonicalKey('AA battery'));
+    expect(index.canonicalKey('  AA  Battery '), 'aa battery');
+    expect(index.canonicalKey('Some  Unknown Thing'), 'some unknown thing');
+  });
+
   test('bin colour and label come from the contract, ids are fresh', () {
     final hit = index.find('newspaper')!;
     final first = hit.toClassification('newspaper');

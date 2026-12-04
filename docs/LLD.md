@@ -117,10 +117,14 @@ question with a text field. The reply calls `classify("<original item>: <reply>"
 the same entry and the same guard. At most 2 clarification rounds; after that the result stays
 `unknown` with a "take it to a dry-waste collection point and ask" step.
 
-**Correction (F6):** `CorrectionStore.save(normalisedItem, category)` (new) writes to
-`corrections`. The cascade checks corrections before lookup and builds the answer from the
-pack's category template. The guard still runs. If the guard overrides a correction, the UI
-shows "EcoBot kept this as hazardous because it contains a battery".
+**Correction (F6, built in P4.2):** `ClassificationService.correct(item, category)` runs
+`SafetyGuard` on the correction first. If the guard would override it, nothing is stored and
+`CorrectionRefused(keptCategory, reason)` comes back for the UI to show ("EcoBot kept this as
+hazardous because …"). Otherwise `CorrectionStore.save` writes it to `corrections` under
+`LookupIndex.canonicalKey(item)`, so an item and its aliases share one correction. The cascade
+checks corrections before lookup (method `correction`, source `correction`) and builds the
+answer from the category alone: bin from `PromptContract.binTable`, confidence high, no steps.
+The guard still runs on the way out, so a later lexicon change wins over an old correction.
 
 ## 4. Photo sequence (F2)
 
@@ -339,7 +343,7 @@ Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.jso
   transaction. `history` is never touched. Then `Retriever.index(documents)`
   runs (§7).
 
-## 10. SQLite schema (schema version 3)
+## 10. SQLite schema (schema version 4)
 
 ```mermaid
 erDiagram
@@ -393,13 +397,18 @@ erDiagram
         integer pack_version
         text timestamp
     }
+    CORRECTIONS {
+        text item PK
+        text category
+        text created_at
+    }
     ITEMS ||--o{ ALIASES : "known as"
     ITEMS ||--o{ KEYWORDS : "guessed from"
 ```
 
-DDL: `AppDatabase.createSchemaV3` in `lib/core/db/app_database.dart`. `items`, `aliases`,
+DDL: `AppDatabase.createSchema` in `lib/core/db/app_database.dart`. `items`, `aliases`,
 `keywords` and `facilities` belong to the pack and are replaced wholesale by `PackLoader`;
-`history` and `meta` belong to the phone. `meta` holds only `pack_version`; the schema version
+`history`, `corrections` and `meta` belong to the phone. `meta` holds only `pack_version`; the schema version
 is SQLite's `PRAGMA user_version`. `history` also keeps its v2 columns (`bin_color`,
 `bin_label`, `recyclable`, `reason`, `preparation_steps`, `safety_notes`,
 `special_facility_required`, `source`), which are still written. `keywords.id` keeps the pack
@@ -415,7 +424,10 @@ Migration 2 → 3 (`AppDatabase.migrate`):
 
 No table or column is renamed: Android's system SQLite on older API levels has no
 `RENAME COLUMN`/`DROP COLUMN`, and the laptop's ffi SQLite does, so a test could pass where a
-phone fails. The `corrections` table arrives with F6 (P4.2) as a v3 → v4 step.
+phone fails.
+
+Migration 3 → 4: create `corrections` (P4.2). `test/migration_test.dart` keeps a frozen v3
+schema and checks a v3 file upgrades with history intact and equals a fresh v4 schema.
 
 Test: `test/migration_test.dart` builds a v2 file from the frozen v2 DDL with history rows,
 upgrades it, checks the rows survive and the dropped tables are gone, and checks a fresh v3

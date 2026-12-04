@@ -41,6 +41,49 @@ const _v2Schema = [
       'NULL, start_time TEXT, end_time TEXT, notes TEXT)',
 ];
 
+/// The v3 schema exactly as `AppDatabase.createSchemaV3` created it on phones
+/// (before `corrections`). Frozen here on purpose, like [_v2Schema].
+const _v3Schema = [
+  'CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+  'CREATE TABLE items (id INTEGER PRIMARY KEY, '
+      'name TEXT NOT NULL UNIQUE COLLATE NOCASE, category TEXT NOT NULL, '
+      'reason TEXT, recyclable INTEGER NOT NULL, safety_notes TEXT, '
+      'steps_json TEXT NOT NULL, special_facility INTEGER NOT NULL)',
+  'CREATE TABLE aliases (alias TEXT PRIMARY KEY COLLATE NOCASE, '
+      'item_id INTEGER NOT NULL REFERENCES items(id))',
+  'CREATE TABLE keywords (id INTEGER PRIMARY KEY, pattern TEXT NOT NULL, '
+      'item_id INTEGER NOT NULL REFERENCES items(id))',
+  'CREATE TABLE facilities (id INTEGER PRIMARY KEY, name TEXT NOT NULL, '
+      'lat REAL NOT NULL, lng REAL NOT NULL, accepts_json TEXT NOT NULL, '
+      'address TEXT, city TEXT, pincode TEXT, hours TEXT, phone TEXT, '
+      'source TEXT NOT NULL, source_date TEXT NOT NULL)',
+  'CREATE TABLE history (id TEXT PRIMARY KEY, item_name TEXT NOT NULL, '
+      'category TEXT NOT NULL, bin_color TEXT NOT NULL, '
+      'bin_label TEXT NOT NULL, recyclable INTEGER, confidence TEXT, '
+      'reason TEXT, preparation_steps TEXT, safety_notes TEXT, '
+      'special_facility_required INTEGER, source TEXT, timestamp TEXT NOT NULL, '
+      'input_kind TEXT, method TEXT, response_ms INTEGER, '
+      'safety_override TEXT, model_id TEXT, pack_version INTEGER)',
+];
+
+Future<String> _v3File(Directory dir) async {
+  final path = join(dir.path, 'v3.db');
+  final db = await openDatabase(
+    path,
+    version: 3,
+    onCreate: (db, _) async {
+      for (final sql in _v3Schema) {
+        await db.execute(sql);
+      }
+    },
+  );
+  for (var n = 1; n <= 2; n++) {
+    await db.insert('history', {..._historyRow(n), 'method': 'lookup'});
+  }
+  await db.close();
+  return path;
+}
+
 Map<String, Object?> _historyRow(int n) => {
   'id': 'h$n',
   'item_name': 'item $n',
@@ -115,7 +158,7 @@ void main() {
   test('upgrade from v2 keeps history and drops cut tables', () async {
     final db = await AppDatabase.openAt(await _v2File(dir));
 
-    expect(await db.getVersion(), 3);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     final history = await db.query('history', orderBy: 'id');
     expect(history, hasLength(3));
     for (var n = 1; n <= 3; n++) {
@@ -145,22 +188,35 @@ void main() {
     await db.close();
   });
 
-  test('a fresh v3 schema equals a migrated one', () async {
-    final migrated = await AppDatabase.openAt(await _v2File(dir));
-    final fresh = await AppDatabase.openAt(join(dir.path, 'fresh.db'));
+  test('upgrade from v3 keeps history and adds corrections', () async {
+    final db = await AppDatabase.openAt(await _v3File(dir));
 
-    final tables = await _tables(fresh);
-    expect(await _tables(migrated), tables);
-    for (final table in tables) {
-      expect(
-        await _columns(migrated, table),
-        await _columns(fresh, table),
-        reason: table,
-      );
-    }
-    await migrated.close();
-    await fresh.close();
+    expect(await db.getVersion(), 4);
+    final history = await db.query('history', orderBy: 'id');
+    expect(history.map((row) => row['method']), ['lookup', 'lookup']);
+    expect(await _tables(db), contains('corrections'));
+    expect(await db.query('corrections'), isEmpty);
+    await db.close();
   });
+
+  for (final (name, file) in [('v2', _v2File), ('v3', _v3File)]) {
+    test('a fresh schema equals one migrated from $name', () async {
+      final migrated = await AppDatabase.openAt(await file(dir));
+      final fresh = await AppDatabase.openAt(join(dir.path, 'fresh.db'));
+
+      final tables = await _tables(fresh);
+      expect(await _tables(migrated), tables);
+      for (final table in tables) {
+        expect(
+          await _columns(migrated, table),
+          await _columns(fresh, table),
+          reason: table,
+        );
+      }
+      await migrated.close();
+      await fresh.close();
+    });
+  }
 
   test('history writes how the answer was made', () async {
     // HistoryService opens the app database through getDatabasesPath(), so

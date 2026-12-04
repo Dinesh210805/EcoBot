@@ -116,6 +116,16 @@ class LookupIndex {
   static String normalise(String text) =>
       text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
+  /// The key an item is stored under: its normalised pack name when [query]
+  /// is an exact name or alias, otherwise the normalised query.
+  ///
+  /// Example: "dry cell" (an alias) and "AA battery" both give "aa battery".
+  String canonicalKey(String query) {
+    final key = normalise(query);
+    final item = _byName[key] ?? _byAlias[key];
+    return item == null ? key : normalise(item.name);
+  }
+
   /// Exact name, then exact alias, then the first keyword the query contains.
   LookupHit? find(String query) {
     final key = normalise(query);

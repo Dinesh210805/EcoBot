@@ -87,6 +87,7 @@ flowchart TB
 | `ModelManager` | Allowlist, device check, file check, import, token, delete: a thin layer over the library's installer. Replaced `EdgeModelService` + `ModelSource` | built (P2.1–P2.2); phone check open |
 | `Retriever` | Hybrid search over the 226 pack passages: BM25 in memory + EmbeddingGemma vectors in memory when an embedder is installed, fused by RRF. Replaces `KnowledgeBase` | built (P3.1–P3.2); phone check pending |
 | `PackLoader` (new) | Loads the versioned data pack and re-seeds SQLite when the version changes | **[to build]** |
+| `CorrectionStore` (new) | The user's corrections in SQLite, keyed by canonical item name; checked before lookup, still guarded | built (P4.2) |
 | `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | **[partial]**: keys in plain prefs |
 | SQLite | Durable local state | **[partial]**: dead tables to drop |
 

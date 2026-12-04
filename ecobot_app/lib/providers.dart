@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
@@ -78,9 +79,15 @@ final cloudClassifierProvider = Provider<CloudClassifier>((ref) {
   return CloudClassifier();
 });
 
+/// The user's corrections, in the app database.
+final correctionStoreProvider = Provider<CorrectionStore>((ref) {
+  return CorrectionStore(() => AppDatabase.database);
+});
+
 final classificationServiceProvider = Provider<ClassificationService>((ref) {
   return ClassificationService(
     lookup: () => ref.read(lookupIndexProvider.future),
+    corrections: ref.watch(correctionStoreProvider),
     gemma: ref.watch(gemmaServiceProvider),
     retriever: ref.watch(retrieverProvider),
     cloudClassifier: ref.watch(cloudClassifierProvider),

@@ -65,7 +65,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 4 — Pipeline**
 - [x] ~~P4.1 Cascade cleanup, single-flight + timeout (F1)~~ — done 2026-12-04 07:10
-- [ ] P4.2 Corrections, still guarded (F6)
+- [x] ~~P4.2 Corrections, still guarded (F6)~~ — done 2026-12-04 07:21 (service; the button arrives with P5.2)
 - [ ] P4.3 Clarify round-trip (F3)
 
 **Phase 5 — UI**

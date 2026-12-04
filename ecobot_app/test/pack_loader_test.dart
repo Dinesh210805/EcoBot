@@ -55,7 +55,7 @@ void main() {
     expect(await _count(db, 'items'), items);
   });
 
-  test('a version bump re-seeds once and keeps history', () async {
+  test('a version bump re-seeds once and keeps history and corrections', () async {
     await PackLoader.ensureSeeded(db, _packJson);
     await db.insert('history', {
       'id': 'h1',
@@ -64,6 +64,11 @@ void main() {
       'bin_color': 'blue',
       'bin_label': 'Dry Recyclable',
       'timestamp': '2026-11-29T10:00:00.000',
+    });
+    await db.insert('corrections', {
+      'item': 'tetrapak',
+      'category': 'dry_waste',
+      'created_at': '2026-12-04T10:00:00.000',
     });
 
     final pack = jsonDecode(_packJson) as Map<String, dynamic>;
@@ -83,6 +88,7 @@ void main() {
     expect(await db.query('items', where: 'name = ?', whereArgs: [oldName]),
         isEmpty);
     expect(await _count(db, 'history'), 1);
+    expect(await _count(db, 'corrections'), 1);
     expect(await PackLoader.ensureSeeded(db, bumped), isNull);
   });
 

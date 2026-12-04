@@ -128,7 +128,7 @@ dependency to keep current for no saving.
 - `docs/HLD.md` (`GemmaService` row) and `docs/LLD.md` §6 say single flight and timeout are built.
 - Full `flutter test` and the safety pytest pass.
 
-### - [ ] P4.2 Corrections, still guarded (F6)
+### - [x] P4.2 Corrections, still guarded (F6)
 
 **What changes**
 - `lib/core/db/app_database.dart`: `schemaVersion` 4; `createSchemaV3` is renamed `createSchema` (new name)

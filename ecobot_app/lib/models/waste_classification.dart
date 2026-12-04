@@ -164,4 +164,5 @@ class WasteClassification {
   }
 }
 
-enum ClassificationSource { local, cloud }
+/// Who produced an answer. `correction` is the user's own earlier answer.
+enum ClassificationSource { local, cloud, correction }

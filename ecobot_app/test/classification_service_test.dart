@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
@@ -120,6 +121,7 @@ void main() {
   }) {
     return ClassificationService(
       lookup: () async => index,
+      corrections: CorrectionStore(() async => db),
       gemma: gemma ?? GemmaService(),
       retriever: Retriever(),
       cloudClassifier: cloud ?? CloudClassifier(),

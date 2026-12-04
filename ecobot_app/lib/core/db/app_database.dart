@@ -4,17 +4,19 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:ecobot_app/core/geo/haversine.dart';
 
-/// The app's single SQLite database (`ecobot.db`), schema version 3.
+/// The app's single SQLite database (`ecobot.db`), schema version 4.
 ///
 /// - Contract: `items`, `aliases`, `keywords` and `facilities` are owned by the
-///   data pack and replaced wholesale by `PackLoader`; `history` and `meta`
-///   belong to the phone and survive every pack and schema change.
+///   data pack and replaced wholesale by `PackLoader`; `history`,
+///   `corrections` and `meta` belong to the phone and survive every pack and
+///   schema change.
 /// - Writes: `meta.pack_version` (by `PackLoader`), `history` (by
-///   `HistoryService`).
-/// - Change together: `test/migration_test.dart` holds a frozen copy of the v2
-///   schema; a new version adds a step to [migrate] and a case to that test.
+///   `HistoryService`), `corrections` (by `CorrectionStore`).
+/// - Change together: `test/migration_test.dart` holds frozen copies of the v2
+///   and v3 schemas; a new version adds a step to [migrate] and a case to
+///   that test.
 class AppDatabase {
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
   static Database? _database;
 
   static Future<Database> get database async {
@@ -28,7 +30,7 @@ class AppDatabase {
     return openDatabase(
       path,
       version: schemaVersion,
-      onCreate: (db, _) => createSchemaV3(db),
+      onCreate: (db, _) => createSchema(db),
       onUpgrade: migrate,
     );
   }
@@ -68,12 +70,19 @@ class AppDatabase {
     'pack_version': 'INTEGER',
   };
 
-  static Future<void> createSchemaV3(Database db) async {
+  /// The user's corrections, added in v4. Keyed by `LookupIndex.canonicalKey`.
+  static const String _correctionsV4 =
+      'CREATE TABLE corrections (item TEXT PRIMARY KEY, '
+      'category TEXT NOT NULL, created_at TEXT NOT NULL)';
+
+  /// The schema a fresh install gets, equal to a fully migrated one.
+  static Future<void> createSchema(Database db) async {
     for (final sql in _packTablesV3) {
       await db.execute(sql);
     }
     await db.execute(_historyV2);
     await _addHistoryColumns(db);
+    await db.execute(_correctionsV4);
   }
 
   /// Upgrades an older database in place.
@@ -98,6 +107,9 @@ class AppDatabase {
         await db.execute(sql);
       }
       await _addHistoryColumns(db);
+    }
+    if (oldVersion < 4) {
+      await db.execute(_correctionsV4);
     }
   }
 
