@@ -7,6 +7,7 @@ import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/inference_gate.dart';
+import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 
@@ -151,7 +152,13 @@ class GemmaService {
         modelType: ModelType.gemma4,
         fileType: ModelFileType.litertlm,
       ).fromFile(path).install();
-      _model = await FlutterGemma.getActiveModel(maxTokens: maxTokens);
+      // Vision on: `describe` needs it, and the vision encoder inside the
+      // `.litertlm` loads only when an image is sent.
+      _model = await FlutterGemma.getActiveModel(
+        maxTokens: maxTokens,
+        supportImage: true,
+        maxNumImages: 1,
+      );
       _modelId = modelId;
       _modelReady = true;
       return true;
@@ -187,7 +194,10 @@ class GemmaService {
     // Only the user turn. The system turn is a separate message that the
     // LiteRT-LM SDK renders itself — see _generate.
     final userTurn = PromptContract.buildUserTurn(item, context: context);
-    final raw = await _generate(userTurn);
+    final raw = await _generate(
+      Message.text(text: userTurn, isUser: true),
+      systemInstruction: PromptContract.systemPrompt,
+    );
     if (raw == null) return null;
 
     final parsed = PromptContract.extractJson(raw);
@@ -209,14 +219,38 @@ class GemmaService {
     return repaired;
   }
 
+  /// The everyday name of the main item in [image] (JPEG or PNG bytes), for
+  /// the user to confirm before it is classified.
+  ///
+  /// - Contract: null means "no name" (no model, unknown, unparseable,
+  ///   error or [generationTimeout]); never a guess. See [itemNameFromReply].
+  Future<String?> describe(Uint8List image) async {
+    if (!_modelReady) return null;
+    final raw = await _generate(
+      Message.withImage(text: photoNamePrompt, imageBytes: image, isUser: true),
+      image: true,
+    );
+    return raw == null ? null : itemNameFromReply(raw);
+  }
+
   /// One generation through [_gate]: queued behind any running one, stopped
   /// after [generationTimeout].
-  Future<String?> _generate(String userTurn) {
+  Future<String?> _generate(
+    Message message, {
+    String? systemInstruction,
+    bool image = false,
+  }) {
     final model = _model;
     if (model == null) return Future.value();
     final call = _Call();
     return _gate.run(
-      () => _generateNow(model, userTurn, call),
+      () => _generateNow(
+        model,
+        message,
+        call,
+        systemInstruction: systemInstruction,
+        image: image,
+      ),
       onTimeout: () {
         call.timedOut = true;
         unawaited(call.chat?.stopGeneration());
@@ -226,9 +260,11 @@ class GemmaService {
 
   Future<String?> _generateNow(
     InferenceModel model,
-    String userTurn,
-    _Call call,
-  ) async {
+    Message message,
+    _Call call, {
+    String? systemInstruction,
+    required bool image,
+  }) async {
     if (call.timedOut) return null; // gave up while queued
     try {
       // A fresh chat per classification. Sessions are stateless by design here
@@ -241,15 +277,19 @@ class GemmaService {
       // the chat template. So this is the only route by which a system turn
       // reaches the model — hand-building `<|turn>system…` into the query
       // chunk instead would get wrapped a second time by the SDK.
+      //
+      // `supportImage` must match the message: flutter_gemma throws on an
+      // image sent to a chat created without it.
       final chat = await model.createChat(
-        systemInstruction: PromptContract.systemPrompt,
+        systemInstruction: systemInstruction,
         modelType: ModelType.gemma4,
+        supportImage: image,
       );
       call.chat = chat;
       try {
         // The timeout may have fired while the chat was being created.
         if (call.timedOut) return null;
-        await chat.addQueryChunk(Message.text(text: userTurn, isUser: true));
+        await chat.addQueryChunk(message);
         final response = await chat.generateChatResponse();
         if (call.timedOut) return null;
         return _textOf(response);
