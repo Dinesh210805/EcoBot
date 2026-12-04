@@ -9,10 +9,12 @@ with what changed.
 | flutter_edge_ai / flutter_gemma (© Sasha Denisov) | LLM and embedding runtime, model downloads, vector store | MIT | https://github.com/DenisovAV/flutter_gemma |
 | flutter_gemma example app (© Sasha Denisov) | `services/model_download_service.dart` → `GemmaModelInstaller.download`; `services/auth_token_service.dart` → `HfTokenStore` (keystore instead of prefs); `model_download_screen.dart` → `ModelsScreen` (adapted) | MIT | `example/lib/` in the repository above |
 | Google AI Edge Gallery (© Google LLC) | Model allowlist schema, download gating, HF OAuth pattern (ported from Kotlin, not copied) | Apache-2.0 | https://github.com/google-ai-edge/gallery |
-| Material Symbols (© Google LLC) | UI icons | Apache-2.0 | https://github.com/google/material-design-icons |
-| Fluent Emoji (© Microsoft) | Category and item illustrations | MIT | https://github.com/microsoft/fluentui-emoji |
 | Gemma 4 E2B / E4B weights | On-device classifier, downloaded at runtime | Gemma Terms of Use | https://ai.google.dev/gemma/terms |
 | EmbeddingGemma 2 Text 270M weights | On-device retrieval embeddings, downloaded at runtime | Apache-2.0 | https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm |
+| CPCB list of authorised e-waste dismantlers/recyclers (as on 2023-06-08) | Facility names and addresses in the data pack (`data/cpcb_recyclers.csv`) | Government of India publication | https://www.ndmc.gov.in/pdf/cpcb_approved_list_of_e-waste_recyclers_dismantler.pdf |
+| All India Pincode Directory (Department of Posts, Government of India) | Facility locations, derived offline (`scraping/geocode_facilities.py`) | Government Open Data License – India | https://www.indiapost.gov.in/vas/pages/findpincode.aspx |
+| IndiaPIN (© 2022 Harshvardhan) | The republished pincode directory with latitude and longitude | MIT | https://github.com/harshvardhaniimi/IndiaPIN |
+| OpenStreetMap map tiles (© OpenStreetMap contributors) | The Nearby map, only when online; attribution shown on the map | ODbL (data), tile usage policy | https://www.openstreetmap.org/copyright |
 
 Apache-2.0 works: modified files carry a notice of change. If an upstream NOTICE file exists,
 its contents are reproduced in the app's About → Licences screen (Flutter's `LicenseRegistry`).

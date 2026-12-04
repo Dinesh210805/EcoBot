@@ -77,7 +77,7 @@ Finished items stay in this list, struck through, with the time they were finish
 
 **Phase 6 — Facility data**
 - [x] ~~P6.1 Parse the CPCB authorised recycler list~~ — done 2026-12-04 08:25 (569 rows)
-- [ ] P6.2 Geocode, then add to the pack
+- [x] ~~P6.2 Geocode, then add to the pack~~ — done 2026-12-04 08:36 (551 of 569 placed; pack v2)
 
 **Phase 7 — Photo**
 - [ ] P7.1 Check vision support; `describe(image)`

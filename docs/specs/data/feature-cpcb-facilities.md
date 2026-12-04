@@ -1,6 +1,6 @@
 # CPCB facilities: the authorised e-waste recyclers, geocoded offline, in the data pack (P6.1–P6.2, F8)
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done on the laptop; phone check open (Nearby → E-waste offline). **Written:** 2026-12-04. **Branch:** main.
 
 ## 1. Goal
 
@@ -120,7 +120,7 @@ With location on in Pune, Nearby → E-waste shows the nearest CPCB-authorised r
   17.4 km, within 50 km 131/150 = 87%`. A first version (min/max boxes, town before fuzzy district, no
   spread check) gave 79%.
 
-### - [ ] P6.3 Add to the pack; directions by address
+### - [x] P6.3 Add to the pack; directions by address
 
 **What changes**
 - `scripts/build_pack.py`: `load_facilities()` reads `data/facilities.csv` and `data/facilities_cpcb.csv`.

@@ -79,10 +79,11 @@ void main() {
     for (final row in [...pack['aliases'] as List, ...pack['keywords']]) {
       if (row['item'] == oldName) row['item'] = renamed;
     }
-    pack['version'] = 2;
+    final next = (pack['version'] as int) + 1;
+    pack['version'] = next;
     final bumped = jsonEncode(pack);
 
-    expect(await PackLoader.ensureSeeded(db, bumped), 2);
+    expect(await PackLoader.ensureSeeded(db, bumped), next);
     expect(await db.query('items', where: 'name = ?', whereArgs: [renamed]),
         hasLength(1));
     expect(await db.query('items', where: 'name = ?', whereArgs: [oldName]),
@@ -97,7 +98,8 @@ void main() {
     final items = await _count(db, 'items');
 
     final pack = jsonDecode(_packJson) as Map<String, dynamic>;
-    pack['version'] = 2;
+    final next = (pack['version'] as int) + 1;
+    pack['version'] = next;
     (pack['aliases'] as List).add({'alias': 'ghost', 'item': 'no such item'});
 
     await expectLater(
@@ -105,6 +107,6 @@ void main() {
       throwsFormatException,
     );
     expect(await _count(db, 'items'), items);
-    expect(await AppDatabase.packVersion(db), 1);
+    expect(await AppDatabase.packVersion(db), next - 1);
   });
 }

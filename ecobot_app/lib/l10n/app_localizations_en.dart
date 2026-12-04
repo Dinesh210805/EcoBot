@@ -205,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String distanceKm(String km) {
-    return '$km km away';
+    return 'About $km km away';
   }
 
   @override

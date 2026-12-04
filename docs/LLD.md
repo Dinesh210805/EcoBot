@@ -308,8 +308,10 @@ Rules:
 
 ## 9. Data pack (F9)
 
-Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.json` (224 KB, v1:
-187 items, 498 aliases, 459 keyword patterns, 226 documents, 15 facilities). Spec:
+Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.json` (442 KB, v2:
+187 items, 498 aliases, 459 keyword patterns, 226 documents, 566 facilities: 15 hand-entered and
+551 CPCB-authorised e-waste recyclers from `data/facilities_cpcb.csv`, see
+`docs/specs/data/feature-cpcb-facilities.md`). Spec:
 `docs/specs/data/feature-data-pack.md`.
 
 ```json

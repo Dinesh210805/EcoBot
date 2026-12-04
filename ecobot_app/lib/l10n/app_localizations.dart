@@ -391,7 +391,7 @@ abstract class AppLocalizations {
   /// No description provided for @distanceKm.
   ///
   /// In en, this message translates to:
-  /// **'{km} km away'**
+  /// **'About {km} km away'**
   String distanceKm(String km);
 
   /// No description provided for @sourceLine.

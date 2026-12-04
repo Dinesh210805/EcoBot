@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:ecobot_app/core/geo/directions.dart';
 import 'package:ecobot_app/core/geo/facility_ranking.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
@@ -229,10 +230,7 @@ class _FacilityCard extends StatelessWidget {
               children: [
                 TextButton.icon(
                   onPressed: () => launchUrl(
-                    Uri.parse(
-                      'https://www.google.com/maps/dir/?api=1&destination='
-                      '${row['lat']},${row['lng']}',
-                    ),
+                    directionsUrl(row),
                     mode: LaunchMode.externalApplication,
                   ),
                   icon: const Icon(Icons.directions_rounded),

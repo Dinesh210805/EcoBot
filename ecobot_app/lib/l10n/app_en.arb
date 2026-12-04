@@ -60,7 +60,7 @@
   "call": "Call",
   "showMap": "Map",
   "showList": "List",
-  "distanceKm": "{km} km away",
+  "distanceKm": "About {km} km away",
   "@distanceKm": {"placeholders": {"km": {"type": "String"}}},
   "sourceLine": "Source: {source}, {date}",
   "@sourceLine": {"placeholders": {"source": {"type": "String"}, "date": {"type": "String"}}},

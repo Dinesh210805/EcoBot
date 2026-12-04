@@ -5,7 +5,7 @@ Usage: python scripts/build_pack.py
 - Contract: writes the file only when every check passes; prints every error and exits 1
   otherwise. Output is deterministic, so an unchanged build gives an empty git diff.
 - Reads: data/processed/{india_specific,disposal_guides,env_facts,product_kb}.json,
-  data/waste_items.csv, data/facilities.csv, data/pack/{keyword_rules,resolutions}.json,
+  data/waste_items.csv, data/facilities.csv, data/facilities_cpcb.csv, data/pack/{keyword_rules,resolutions}.json,
   data/pack/pack_version.txt, and the current pack.json (for the version guard).
 - Writes: ecobot_app/assets/pack/pack.json.
 - Change together: bump data/pack/pack_version.txt whenever the content changes.
@@ -104,18 +104,25 @@ def load_documents() -> list[dict]:
     return documents
 
 
+# Hand-entered rows, then the CPCB recyclers placed by scraping/geocode_facilities.py.
+FACILITY_FILES = ("facilities.csv", "facilities_cpcb.csv")
+
+
 def load_facilities() -> list[dict]:
-    with open(DATA / "facilities.csv", encoding="utf-8", newline="") as f:
-        return [
-            {
-                "name": r["name"], "address": r["address"], "city": r["city"],
-                "pincode": r["pincode"], "lat": float(r["latitude"]),
-                "lng": float(r["longitude"]), "accepts": json.loads(r["accepted_categories"]),
-                "hours": r["operating_hours"], "phone": r["contact"],
-                "source": r["source"], "source_date": r["source_date"],
-            }
-            for r in csv.DictReader(f)
-        ]
+    facilities = []
+    for name in FACILITY_FILES:
+        with open(DATA / name, encoding="utf-8", newline="") as f:
+            facilities += [
+                {
+                    "name": r["name"], "address": r["address"], "city": r["city"],
+                    "pincode": r["pincode"], "lat": float(r["latitude"]),
+                    "lng": float(r["longitude"]), "accepts": json.loads(r["accepted_categories"]),
+                    "hours": r["operating_hours"], "phone": r["contact"],
+                    "source": r["source"], "source_date": r["source_date"],
+                }
+                for r in csv.DictReader(f)
+            ]
+    return facilities
 
 
 # ---------------------------------------------------------------- pure logic
