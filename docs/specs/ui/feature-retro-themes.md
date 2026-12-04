@@ -59,7 +59,7 @@ is the Background column.
     - `flutter analyze` reports no issues;
     - `flutter test` passes.
 
-- [ ] **R2 Three logo options; the user picks one**
+- [x] **R2 Three logo options; the user picks one**. Chosen: option A (bin with a face), 2026-12-04. B, C and `options.html` deleted.
   - **What changes:** `docs/design/logo/option-a.svg`, `option-b.svg` and `option-c.svg`, and
     `docs/design/logo/options.html`, which shows each at 256 px and at launcher size (48 px), on light
     and dark. They were drawn while this spec was written: a bin with a face, a leaf whose stem curls
