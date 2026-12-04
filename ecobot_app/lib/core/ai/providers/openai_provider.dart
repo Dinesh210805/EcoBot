@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:ecobot_app/core/ai/providers/cloud_provider.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
@@ -102,7 +103,7 @@ class OpenAIProvider implements CloudProvider {
           response.data['choices'][0]['message']['content'] as String;
       return _parseResponse(content);
     } catch (e) {
-      print('[OpenAIProvider] API call failed: $e');
+      debugPrint('[OpenAIProvider] API call failed: $e');
       return null;
     }
   }
@@ -133,7 +134,7 @@ class OpenAIProvider implements CloudProvider {
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      print('[OpenAIProvider] JSON parse error: $e');
+      debugPrint('[OpenAIProvider] JSON parse error: $e');
       return null;
     }
   }
@@ -142,51 +143,30 @@ class OpenAIProvider implements CloudProvider {
 /// Pre-configured providers
 class GroqProvider extends OpenAIProvider {
   GroqProvider({
-    required String apiKey,
-    String model = 'meta-llama/llama-3.3-70b-versatile',
-    double temperature = 0.7,
-    int maxTokens = 1024,
-    double topP = 1.0,
-  }) : super(
-         baseUrl: 'https://api.groq.com/openai/v1',
-         apiKey: apiKey,
-         model: model,
-         temperature: temperature,
-         maxTokens: maxTokens,
-         topP: topP,
-       );
+    required super.apiKey,
+    super.model = 'meta-llama/llama-3.3-70b-versatile',
+    super.temperature,
+    super.maxTokens,
+    super.topP,
+  }) : super(baseUrl: 'https://api.groq.com/openai/v1');
 }
 
 class OpenRouterProvider extends OpenAIProvider {
   OpenRouterProvider({
-    required String apiKey,
-    String model = 'meta-llama/llama-3.3-70b-instruct',
-    double temperature = 0.7,
-    int maxTokens = 1024,
-    double topP = 1.0,
-  }) : super(
-         baseUrl: 'https://openrouter.ai/api/v1',
-         apiKey: apiKey,
-         model: model,
-         temperature: temperature,
-         maxTokens: maxTokens,
-         topP: topP,
-       );
+    required super.apiKey,
+    super.model = 'meta-llama/llama-3.3-70b-instruct',
+    super.temperature,
+    super.maxTokens,
+    super.topP,
+  }) : super(baseUrl: 'https://openrouter.ai/api/v1');
 }
 
 class TogetherProvider extends OpenAIProvider {
   TogetherProvider({
-    required String apiKey,
-    String model = 'meta-llama/Meta-Llama-3.3-70B-Instruct-Turbo',
-    double temperature = 0.7,
-    int maxTokens = 1024,
-    double topP = 1.0,
-  }) : super(
-         baseUrl: 'https://api.together.xyz/v1',
-         apiKey: apiKey,
-         model: model,
-         temperature: temperature,
-         maxTokens: maxTokens,
-         topP: topP,
-       );
+    required super.apiKey,
+    super.model = 'meta-llama/Meta-Llama-3.3-70B-Instruct-Turbo',
+    super.temperature,
+    super.maxTokens,
+    super.topP,
+  }) : super(baseUrl: 'https://api.together.xyz/v1');
 }

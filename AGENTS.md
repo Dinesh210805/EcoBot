@@ -35,7 +35,10 @@ python -m pytest scripts/test_build_pack.py -q       # data pack merge + validat
 python scripts/build_pack.py                         # rebuild assets/pack/pack.json
 python scripts/eval/audit_guardrail.py               # guardrail precision/recall vs gold
 python scripts/eval/retrieval_eval.py                # BM25 retrieval floor
+bash scripts/check_generated.sh                      # generated files match their generators
 ```
+CI (`.github/workflows/ci.yml`) runs on every push: `pytest scripts -q`, `flutter analyze`, `flutter test`
+and `scripts/check_generated.sh`. `flutter analyze` fails on infos too, so keep it at "No issues found!".
 Flutter ≥ 3.44 / Dart ≥ 3.12 (the `flutter_gemma` packages refuse to resolve below that).
 Python deps: `pip install -r requirements.txt` into `venv/`.
 

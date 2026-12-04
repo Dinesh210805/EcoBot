@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:ecobot_app/core/ai/providers/cloud_provider.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
@@ -89,7 +90,7 @@ class GeminiProvider implements CloudProvider {
               as String;
       return _parseResponse(content);
     } catch (e) {
-      print('[GeminiProvider] API call failed: $e');
+      debugPrint('[GeminiProvider] API call failed: $e');
       return null;
     }
   }
@@ -120,7 +121,7 @@ class GeminiProvider implements CloudProvider {
         timestamp: DateTime.now(),
       );
     } catch (e) {
-      print('[GeminiProvider] JSON parse error: $e');
+      debugPrint('[GeminiProvider] JSON parse error: $e');
       return null;
     }
   }

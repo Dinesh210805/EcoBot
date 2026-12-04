@@ -1,0 +1,37 @@
+# Checks every push: Python tests, Flutter analyze and tests, generated-file drift.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Also provides `dart format`, which the Dart emitters call.
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.9"
+          channel: stable
+
+      - name: Python tests
+        run: |
+          pip install pytest
+          pytest scripts -q
+
+      - name: Flutter analyze and test
+        working-directory: ecobot_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Generated files match their generators
+        run: bash scripts/check_generated.sh
