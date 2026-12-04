@@ -27,6 +27,17 @@ void main() {
     expect(prefs.getString('groq_model'), 'some-model');
   });
 
+  test('a stored key of the removed web search is deleted', () async {
+    SharedPreferences.setMockInitialValues({'exa_api_key': 'exa_old'});
+    FlutterSecureStorage.setMockInitialValues({'exa_api_key': 'exa_old'});
+    final prefs = await SharedPreferences.getInstance();
+
+    await ApiConfig.migrateSecrets(prefs, storage);
+
+    expect(prefs.containsKey('exa_api_key'), isFalse);
+    expect(await storage.read(key: 'exa_api_key'), isNull);
+  });
+
   test('running the migration twice changes nothing', () async {
     SharedPreferences.setMockInitialValues({'gemini_api_key': 'AIza_old'});
     FlutterSecureStorage.setMockInitialValues({});

@@ -37,7 +37,7 @@ ecobot_app/lib/
 `features/`. Generated files are never edited by hand (see [AGENTS.md](../AGENTS.md)).
 
 **Deleted in v1:** `bundled_classifier.dart` (its 1322 lines of data move into the pack),
-`knowledge_base.dart`, `edge_model_service.dart` and `model_source.dart` (gone in P2.2), `search/exa_search.dart`,
+`knowledge_base.dart`, `edge_model_service.dart` and `model_source.dart` (gone in P2.2), `search/exa_search.dart` (gone in P4.1a),
 `eco/eco_impact.dart`, `services/chat_service.dart`, `features/onboarding/` (setup moves into
 one first-run model card on Scan). Dependencies removed: `speech_to_text`,
 `flutter_local_notifications`, `csv`. (`file_picker` stays: Models → "use a model file already

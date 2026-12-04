@@ -6,7 +6,6 @@ import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
-import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 
@@ -16,9 +15,8 @@ import 'package:ecobot_app/models/waste_classification.dart';
 ///      A keyword hit is only a substring guess, so it is held back.
 ///   2. **On-device Gemma 4 + RAG**: offline, private, free.
 ///   3. **Cloud provider**: only if the user configured one and is online.
-///   4. **Web search**: opt-in, off by default. See [allowWebFallback].
-///   5. **The held-back keyword guess**, at medium confidence.
-///   6. **Ask the user**: `unknown` plus one specific question, never a
+///   4. **The held-back keyword guess**, at medium confidence.
+///   5. **Ask the user**: `unknown` plus one specific question, never a
 ///      default bin.
 ///
 /// - Contract: every answer leaves through [classify], which applies
@@ -29,10 +27,8 @@ class ClassificationService {
     required this.gemma,
     required this.retriever,
     required this.cloudClassifier,
-    required this.exaSearch,
     required this.connectivity,
     this.allowCloudFallback = true,
-    this.allowWebFallback = false,
   });
 
   /// The pack index, loaded once (see `lookupIndexProvider`).
@@ -40,20 +36,10 @@ class ClassificationService {
   final GemmaService gemma;
   final Retriever retriever;
   final CloudClassifier cloudClassifier;
-  final ExaSearch exaSearch;
   final ConnectivityService connectivity;
 
   /// Whether to consult a configured cloud provider when on-device fails.
   final bool allowCloudFallback;
-
-  /// Whether to fall back to web search. **Default false.**
-  ///
-  /// With a hardened on-device model plus local RAG, an unresolved item is
-  /// rare, and when it happens a targeted question is a better answer than a
-  /// scraped search snippet the user has to interpret themselves. Web search
-  /// also needs a key, burns a monthly quota, leaks the query off-device, and
-  /// breaks the offline guarantee — four costs for a worse answer.
-  final bool allowWebFallback;
 
   /// Classify [itemName] and apply the safety guardrail to whatever answers.
   ///
@@ -127,11 +113,6 @@ class ClassificationService {
       }
     }
 
-    if (allowWebFallback && connectivity.isOnline) {
-      final web = await _webFallback(query);
-      if (web != null) return web;
-    }
-
     // A keyword guess is better than nothing, but it is surfaced at medium
     // confidence rather than promoted to an answer.
     if (lookupHit != null) {
@@ -170,38 +151,6 @@ class ClassificationService {
       responseTimeMs: stopwatch.elapsedMilliseconds,
       retrievedNotes: notes,
       modelId: gemma.modelId,
-    );
-  }
-
-  /// Opt-in web lookup. Returns an explicitly unresolved result.
-  ///
-  /// A search snippet is evidence, not a classification. It is attached as the
-  /// reason alongside `unknown` so the user can read the source and decide,
-  /// instead of the app inventing a bin colour from a web page it did not
-  /// actually understand.
-  Future<ClassificationResult?> _webFallback(String query) async {
-    final stopwatch = Stopwatch()..start();
-    final hit = await exaSearch.search(query);
-    stopwatch.stop();
-    if (hit == null) return null;
-
-    final answer = PromptContract.unknownAnswer(
-      'I found a web reference but could not confirm the category. '
-      'Can you describe the material?',
-    );
-    answer['reason'] = hit['text']?.trim().isNotEmpty == true
-        ? hit['text']!
-        : 'Found a web reference for this item.';
-
-    return ClassificationResult(
-      classification: WasteClassification.fromContract(
-        answer,
-        itemName: query,
-        source: ClassificationSource.exa,
-      ),
-      method: 'web_reference',
-      responseTimeMs: stopwatch.elapsedMilliseconds,
-      exaUrl: hit['url'],
     );
   }
 
@@ -290,7 +239,6 @@ class ClassificationResult {
     required this.classification,
     required this.method,
     required this.responseTimeMs,
-    this.exaUrl,
     this.retrievedNotes = const [],
     this.safetyOverride,
     this.modelId,
@@ -309,7 +257,6 @@ class ClassificationResult {
     WasteClassification? classification,
     String? method,
     int? responseTimeMs,
-    String? exaUrl,
     List<String>? retrievedNotes,
     String? safetyOverride,
     String? modelId,
@@ -318,7 +265,6 @@ class ClassificationResult {
       classification: classification ?? this.classification,
       method: method ?? this.method,
       responseTimeMs: responseTimeMs ?? this.responseTimeMs,
-      exaUrl: exaUrl ?? this.exaUrl,
       retrievedNotes: retrievedNotes ?? this.retrievedNotes,
       safetyOverride: safetyOverride ?? this.safetyOverride,
       modelId: modelId ?? this.modelId,
@@ -328,10 +274,9 @@ class ClassificationResult {
   final WasteClassification classification;
 
   /// Which stage answered: `lookup`, `lookup_keyword`, `on_device`,
-  /// `on_device_rag`, `cloud`, `web_reference`, `needs_clarification`, …
+  /// `on_device_rag`, `cloud`, `needs_clarification`, …
   final String method;
   final int responseTimeMs;
-  final String? exaUrl;
 
   /// Knowledge-base passages shown to the model. Surfacing these in a "why?"
   /// panel is what makes an on-device answer auditable instead of a black box.

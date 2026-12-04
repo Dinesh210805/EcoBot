@@ -107,7 +107,7 @@ Spec: `docs/specs/ai/feature-ask-and-correct.md`.
 
 | Step | What | Done when |
 |---|---|---|
-| P4.1 | **F1** Cascade cleanup: alias normalise, corrections first, single-flight + timeout in `GemmaService`, drop Exa | `classification_service_test.dart` covers order and fall-through |
+| P4.1 | **F1** Cascade cleanup: drop Exa (P4.1a); single-flight + timeout in `GemmaService`, close each chat (P4.1b). Alias-normalised keys and corrections-first move to P4.2, where their first caller is | `classification_service_test.dart` covers order and fall-through |
 | P4.2 | **F6** `CorrectionStore` + guard still applies | Correcting "AA battery" to dry_waste is refused |
 | P4.3 | **F3** Clarify round-trip (max 2 rounds) | "cell" → question → "AA battery" → e_waste |
 

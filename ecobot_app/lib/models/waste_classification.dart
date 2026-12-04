@@ -164,4 +164,4 @@ class WasteClassification {
   }
 }
 
-enum ClassificationSource { local, cloud, exa }
+enum ClassificationSource { local, cloud }

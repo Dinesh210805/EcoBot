@@ -10,7 +10,6 @@ import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
 import 'package:ecobot_app/core/geo/location_service.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
-import 'package:ecobot_app/core/search/exa_search.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
@@ -79,23 +78,13 @@ final cloudClassifierProvider = Provider<CloudClassifier>((ref) {
   return CloudClassifier();
 });
 
-final exaSearchProvider = Provider<ExaSearch>((ref) {
-  final apiKey = ref.watch(apiConfigProvider).exaApiKey;
-  return ExaSearch(apiKey: apiKey);
-});
-
 final classificationServiceProvider = Provider<ClassificationService>((ref) {
   return ClassificationService(
     lookup: () => ref.read(lookupIndexProvider.future),
     gemma: ref.watch(gemmaServiceProvider),
     retriever: ref.watch(retrieverProvider),
     cloudClassifier: ref.watch(cloudClassifierProvider),
-    exaSearch: ref.watch(exaSearchProvider),
     connectivity: ref.watch(connectivityServiceProvider),
-    // Web search stays opt-in: it needs a key, spends a quota, sends the
-    // query off-device and breaks the offline guarantee — for an answer the
-    // on-device model plus a clarifying question usually beats.
-    allowWebFallback: ref.watch(apiConfigProvider).exaApiKey.isNotEmpty,
   );
 });
 
@@ -113,7 +102,6 @@ class ApiConfig {
   String openaiApiKey;
   String openaiBaseUrl;
   String openaiModel;
-  String exaApiKey;
 
   CloudProviderType activeProvider;
   String groqModel;
@@ -128,7 +116,6 @@ class ApiConfig {
     this.openaiApiKey = '',
     this.openaiBaseUrl = 'https://api.openai.com/v1',
     this.openaiModel = 'gpt-4o-mini',
-    this.exaApiKey = '',
     this.activeProvider = CloudProviderType.groq,
     this.groqModel = 'meta-llama/llama-3.3-70b-versatile',
     this.geminiModel = 'gemini-2.0-flash',
@@ -233,8 +220,12 @@ class ApiConfig {
     'groq_api_key',
     'gemini_api_key',
     'openai_api_key',
-    'exa_api_key',
   ];
+
+  /// The key of the removed web-search provider. [migrateSecrets] deletes it
+  /// wherever an older build left it; keep the cleanup, old installs still
+  /// carry it.
+  static const removedSecretKey = 'exa_api_key';
 
   /// Moves secrets that older builds wrote to plain prefs into the keystore.
   ///
@@ -250,6 +241,8 @@ class ApiConfig {
       if (old.isNotEmpty) await storage.write(key: key, value: old);
       await prefs.remove(key);
     }
+    await prefs.remove(removedSecretKey);
+    await storage.delete(key: removedSecretKey);
   }
 
   /// - Writes: the keystore for [secretKeys], prefs for the rest.
@@ -258,7 +251,6 @@ class ApiConfig {
     await storage.write(key: 'groq_api_key', value: groqApiKey);
     await storage.write(key: 'gemini_api_key', value: geminiApiKey);
     await storage.write(key: 'openai_api_key', value: openaiApiKey);
-    await storage.write(key: 'exa_api_key', value: exaApiKey);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('openai_base_url', openaiBaseUrl);
     await prefs.setString('openai_model', openaiModel);
@@ -285,7 +277,6 @@ class ApiConfig {
       openaiBaseUrl:
           prefs.getString('openai_base_url') ?? 'https://api.openai.com/v1',
       openaiModel: prefs.getString('openai_model') ?? 'gpt-4o-mini',
-      exaApiKey: await secret('exa_api_key'),
       groqModel:
           prefs.getString('groq_model') ?? 'meta-llama/llama-3.3-70b-versatile',
       geminiModel: prefs.getString('gemini_model') ?? 'gemini-2.0-flash',

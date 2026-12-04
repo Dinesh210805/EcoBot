@@ -21,7 +21,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late TextEditingController _keyCtrl;
   late TextEditingController _urlCtrl;
-  late TextEditingController _exaCtrl;
   CloudProviderType _provider = CloudProviderType.groq;
   String _model = '';
   List<String> _fetchedModels = [];
@@ -42,14 +41,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _model = _modelFor(config);
     _keyCtrl = TextEditingController(text: _keyFor(config));
     _urlCtrl = TextEditingController(text: config.openaiBaseUrl);
-    _exaCtrl = TextEditingController(text: config.exaApiKey);
     _temperature = config.temperature;
     _maxTokens = config.maxTokens;
     _topP = config.topP;
 
     _keyCtrl.addListener(_onFieldChanged);
     _urlCtrl.addListener(_onFieldChanged);
-    _exaCtrl.addListener(_onFieldChanged);
 
     if (_keyCtrl.text.trim().length >= 20) _fetchModels();
   }
@@ -81,10 +78,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _debounce?.cancel();
     _keyCtrl.removeListener(_onFieldChanged);
     _urlCtrl.removeListener(_onFieldChanged);
-    _exaCtrl.removeListener(_onFieldChanged);
     _keyCtrl.dispose();
     _urlCtrl.dispose();
-    _exaCtrl.dispose();
     super.dispose();
   }
 
@@ -218,14 +213,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     config.activeProvider = _provider;
     config.openaiBaseUrl = _urlCtrl.text.trim();
-    config.exaApiKey = _exaCtrl.text.trim();
     config.temperature = _temperature;
     config.maxTokens = _maxTokens;
     config.topP = _topP;
 
     await config.save();
     await config.applyTo(ref.read(cloudClassifierProvider));
-    ref.read(exaSearchProvider).updateApiKey(config.exaApiKey);
 
     if (mounted) setState(() => _saving = false);
   }
@@ -271,10 +264,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _sectionHeader('On-device model', Icons.memory),
           const SizedBox(height: 8),
           const _ModelRow(),
-          const SizedBox(height: 24),
-          _sectionHeader('Web Search Fallback', Icons.search),
-          const SizedBox(height: 8),
-          _buildExaCard(theme),
         ],
       ),
     );
@@ -595,79 +584,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 setState(() => _topP = v);
                 _save();
               },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExaCard(ThemeData theme) {
-    final hasKey = _exaCtrl.text.trim().isNotEmpty;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.search,
-                  size: 20,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Exa Search',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: hasKey
-                        ? const Color(0xFF34D399).withAlpha(25)
-                        : const Color(0xFFFB923C).withAlpha(25),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    hasKey ? 'Configured' : 'No key',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: hasKey
-                          ? const Color(0xFF34D399)
-                          : const Color(0xFFFB923C),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Web search fallback when classification confidence is low',
-              style: TextStyle(
-                fontSize: 12,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _exaCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Exa API Key',
-                border: OutlineInputBorder(),
-                isDense: true,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-              ),
             ),
           ],
         ),
