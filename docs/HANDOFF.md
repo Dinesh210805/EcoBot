@@ -47,7 +47,9 @@ Connect a phone. Then:
 - P0.1–P0.3 baseline run; Phase 2 kill-mid-download check; P3 runs (off / BM25 / hybrid).
 - Phase 5: ≤ 3 taps to a result; History search/delete; Nearby offline with location on and off; TalkBack labels.
 - Phase 6: Nearby → E-waste offline shows the CPCB recyclers.
-- Phase 7: `describe` answers on the E2B model (vision encoder present); text p50 within 10% of the previous
+- Phase 7, **first**: the model still loads. `loadFromFile` now loads with `supportImage: true`; if the phone
+  rejects that, the whole on-device tier goes down, typed text included. Then: `describe` answers on the E2B
+  model (vision encoder present); text p50 within 10% of the previous
   commit; airplane-mode bottle photo → editable name → result; time a photo against the 20 s timeout.
 - Phase 8: Export JSONL from a real run scores on the laptop; the R8 release build classifies offline on a phone.
 - Generation timeout is 20 s from the LLD; set it to the phone's p95 × 2 once measured.
@@ -72,6 +74,8 @@ Connect a phone. Then:
   with `NoModelManager`, `connectivityServiceProvider` with `FakeConnectivity`, `facilitiesProvider`,
   `packVersionProvider` (see `test/accessibility_test.dart`).
 - Tests read shipped assets with paths relative to `ecobot_app/`; run `flutter test` there.
+- **Model won't load on the phone?** Suspect `supportImage: true, maxNumImages: 1` in
+  `GemmaService.loadFromFile` (P7.1) first; loading without them brings text back and loses photos.
 - **Drift check:** `scripts/check_generated.sh` regenerates first, so an *unstaged* hand-edit is silently
   overwritten and passes. It catches staged or committed edits, which is what CI sees.
 - **Push:** `git push` can print "RPC failed / connection reset" after the push actually landed. Check with

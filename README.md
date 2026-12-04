@@ -17,7 +17,8 @@ of guessing.
   `flutter_gemma` / `flutter_edge_ai`; the model allowlist pattern comes from Google AI Edge
   Gallery. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Safety by construction:** every answer, from every source, passes one guard that can only
-  make it more cautious. This is checked by 835 property tests.
+  make it more cautious. This is checked by 835 property tests: 443 in `python -m pytest scripts/eval/test_safety.py` and 392 in
+  `flutter test test/safety_guard_test.dart`.
 - **Cloud is optional:** bring your own Groq, Gemini or OpenAI key if you want. Without one,
   nothing leaves the phone.
 

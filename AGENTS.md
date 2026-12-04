@@ -2,7 +2,7 @@
 
 > **Keep this file current.** Update it in the same commit as any change it describes.
 >
-> **Last reviewed:** 2026-11-29.
+> **Last reviewed:** 2026-12-04.
 
 Instructions for AI coding agents (and humans) working in this repo.
 
