@@ -357,6 +357,16 @@ def main() -> None:
 
     balanced = balance(everything, rng)
     train, val, test = split(balanced, rng)
+    # Chat rows join train after the split, so they never shift which items
+    # land in test: the golden set stays comparable across prompt versions.
+    follow_ups = list(behaviours.chat_rows())
+    invalid_follow = [r for r in follow_ups
+                      if validate(extract_json(r["messages"][-1]["content"]) or {})]
+    if invalid_follow:
+        raise SystemExit(f"FATAL: {len(invalid_follow)} follow-up rows fail schema validation")
+    stats["family_chat"] = len(follow_ups)
+    train = train + follow_ups
+    random.Random(SEED + 1).shuffle(train)
 
     write(OUT / "train.jsonl", train)
     write(OUT / "val.jsonl", val)

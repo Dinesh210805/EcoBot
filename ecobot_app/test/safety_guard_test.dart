@@ -56,11 +56,13 @@ void main() {
       'bin_label': spec.label,
       'recyclable': recyclable,
       'confidence': 'high',
+      'reply': 'model reply under test',
       'reason': 'model output under test',
       'preparation_steps': const <String>[],
       'safety_notes': null,
       'special_facility_required': false,
       'clarification_question': null,
+      'quick_replies': const <String>[],
     };
   }
 

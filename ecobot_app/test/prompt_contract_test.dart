@@ -58,7 +58,8 @@ void main() {
     });
 
     test('renderedPrompt matches the training string for a bare item', () {
-      const golden = '<|turn>system\n'
+      const golden =
+          '<|turn>system\n'
           '${PromptContract.systemPrompt}'
           '<turn|>\n'
           '<|turn>user\n'
@@ -68,21 +69,23 @@ void main() {
       expect(PromptContract.renderedPrompt('old newspaper'), golden);
     });
 
-    test('system content sits in its own turn, not merged into the user turn',
-        () {
-      final prompt = PromptContract.renderedPrompt('old newspaper');
-      final sysIndex = prompt.indexOf(PromptContract.systemPrompt);
-      final userIndex = prompt.indexOf('Item: old newspaper');
-      expect(sysIndex, greaterThan(0));
-      expect(userIndex, greaterThan(sysIndex));
-      // A turn boundary must separate them. The Gemma 3 form put only a blank
-      // line here, and that is precisely the regression this guards.
-      final between = prompt.substring(
-        sysIndex + PromptContract.systemPrompt.length,
-        userIndex,
-      );
-      expect(between, PromptContract.turnMid);
-    });
+    test(
+      'system content sits in its own turn, not merged into the user turn',
+      () {
+        final prompt = PromptContract.renderedPrompt('old newspaper');
+        final sysIndex = prompt.indexOf(PromptContract.systemPrompt);
+        final userIndex = prompt.indexOf('Item: old newspaper');
+        expect(sysIndex, greaterThan(0));
+        expect(userIndex, greaterThan(sysIndex));
+        // A turn boundary must separate them. The Gemma 3 form put only a blank
+        // line here, and that is precisely the regression this guards.
+        final between = prompt.substring(
+          sysIndex + PromptContract.systemPrompt.length,
+          userIndex,
+        );
+        expect(between, PromptContract.turnMid);
+      },
+    );
 
     // The app must never build the templated string itself: for a .litertlm
     // bundle off iOS, flutter_gemma passes message text through untouched and
@@ -272,6 +275,61 @@ void main() {
           reason: '$category is missing from the system prompt',
         );
       }
+    });
+  });
+
+  group('chat fields (contract v3)', () {
+    test('Earlier item sits above the item, as in schema.build_user_turn', () {
+      expect(
+        PromptContract.buildUserTurn('and the lid?', earlierItem: 'pizza box'),
+        'Earlier item: pizza box\nItem: and the lid?',
+      );
+    });
+
+    test('repair keeps item, reply and up to four quick replies', () {
+      final fixed = PromptContract.repair({
+        'item': 'bulb',
+        'category': 'e_waste',
+        'confidence': 'low',
+        'reply': 'Hmm!',
+        'clarification_question': 'LED or CFL?',
+        'quick_replies': ['LED', 'CFL', 'Filament', 'Tube', 'Extra'],
+      })!;
+      expect(fixed['item'], 'bulb');
+      expect(fixed['reply'], 'Hmm!');
+      expect(fixed['quick_replies'], ['LED', 'CFL', 'Filament', 'Tube']);
+      expect(PromptContract.validate(fixed), isEmpty);
+    });
+
+    test('repair gives a silent model a line for its own bin', () {
+      final fixed = PromptContract.repair({
+        'item': 'banana peel',
+        'category': 'wet_waste',
+        'confidence': 'high',
+      })!;
+      expect(
+        PromptContract.replyTemplates['wet_waste'],
+        contains(fixed['reply']),
+      );
+    });
+
+    test('hash and fallback match the pinned Python values', () {
+      // scripts/finetune/test_schema.py pins the same numbers.
+      expect(PromptContract.stableHash('pizza box'), 529092480);
+      expect(PromptContract.stableHash('used AA battery'), 340131979);
+      expect(
+        PromptContract.fallbackReply('hazardous', 'used AA battery'),
+        PromptContract.replyTemplates['hazardous']![1],
+      );
+    });
+
+    test('a question gets an asking line, never a bin', () {
+      expect(
+        PromptContract.replyTemplates['unknown'],
+        contains(
+          PromptContract.fallbackReply('dry_waste', 'bottle', question: true),
+        ),
+      );
     });
   });
 }

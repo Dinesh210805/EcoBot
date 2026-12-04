@@ -3,18 +3,33 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 14:50
-**Phase / step:** Phases 4–8 done on the laptop. Everything left needs a phone: P0 (baseline and the
-fine-tune decision), the phone checks listed below, and Phase 9, which runs only if P0.3 says so.
-**Branch:** `main` · **Last commit:** `12cf253` (plus this handoff). Working tree clean. Pushed to
-`origin/main`; CI is green there.
+**Updated:** 2026-12-04 16:20
+**Phase / step:** Windows desktop (`docs/specs/release/feature-windows-desktop.md`): D1 done, D2–D4
+in progress. Phone work (P0, phone checks, Phase 9) is unchanged below.
+**Branch:** `main` · **Last commit:** `2d63653`. Not pushed yet.
 
-**Standing instruction (2026-12-04):** "complete the project, complete all phases". The user chose:
-- treat each `⟂ new session` mark as a save point: update this file, commit, keep going;
-- build the release **unsigned** (no upload key is created);
-- **pushing to GitHub is allowed** (for the CI proof in P8.1);
-- phone checks stay open and listed, never ticked as passed. No phone was connected.
-- Specs are approved on that instruction without an interview; `spec-reviewer` still runs (≤ 2 rounds).
+**Standing instruction (2026-12-04):** "complete the project, complete all phases", then "do
+everything, make the app ready for my resume", then "build a desktop version from the same codebase,
+run the local model, test its performance, tune it, test it like a real user, fix what breaks".
+- `⟂ new session` marks are save points: update this file, commit, keep going.
+- Pushing to GitHub is allowed. **No Android emulator** (the user said so).
+- Phone checks stay open and listed, never ticked as passed.
+
+## Windows desktop (in progress)
+- `flutter build windows --release` → `ecobot_app/build/windows/x64/runner/Release/ecobot_app.exe`.
+  Needs Windows **Developer Mode** (on now) for plugin symlinks.
+- Models on disk: `D:/ecobot-models/gemma-4-E2B-it.litertlm` (sha matches `models.json`), and the
+  user's own E4B at `C:/Users/Dinesh/.litert-lm/models/gemma4-e4b/model.litertlm` (**never move or
+  delete it**). The app's copy of E4B is in `%APPDATA%/com.ecobot/ecobot_app/models/`.
+- Bugs found and fixed so far (each with a test): GPU crash on Windows (CPU backend now), import moved the
+  user's file away, `clearTemporaryFiles` throws on Windows, RAM/space unreadable off Android,
+  "not downloaded" shown while the model loads, window title/size/icon.
+- Measured on i7-1360P, 16 GB, CPU backend (5- and 3-item smoke runs; the full run is pending):
+  E2B ≈ 11.5 s per item (prefill ≈ 6 s, decode ≈ 18 tok/s), first item ≈ 19 s; E4B ≈ 45 s per item
+  (prefill ≈ 27 s, 5.3 tok/s), so E4B never beats the 20 s timeout on this laptop. `maxTokens=1024`
+  fails with `INTERNAL: ERROR`; 2048 stays.
+- Benchmark: `flutter test integration_test/model_benchmark_test.dart -d windows
+  --dart-define=ECOBOT_MODEL=<file> --dart-define=ECOBOT_OUT=<jsonl> [--dart-define=ECOBOT_LIMIT=n]`.
 
 ## Done
 - Phase 4 (`docs/specs/ai/feature-ask-and-correct.md`): Exa removed, `InferenceGate` single flight + 20 s
@@ -60,14 +75,11 @@ fine-tune decision), the phone checks listed below, and Phase 9, which runs only
   across operating systems.
 
 ## Next action
-Connect a phone. Then:
-1. Download E2B and run P0.1–P0.3: the golden set in Diagnostics, Export JSONL, then score it on the
-   laptop with `python scripts/eval/run_eval.py --backend replay --predictions <file>`. Write HLD D4 with
-   `n`, the device and the fine-tune decision.
-2. Work through "Open (needs the phone)" below and tick each spec's phone check with what you saw.
-3. Set `GemmaService.generationTimeout` to the measured p95 × 2.
-4. Only if P0.3 says fine-tune: write the Phase 9 spec.
-5. To ship: create an upload key, write `ecobot_app/android/key.properties` (git-ignored), rebuild.
+1. Windows D3: score the full E2B run (`D:/ecobot-models/e2b-cpu-full.jsonl`) with
+   `python scripts/eval/run_eval.py --backend replay --predictions <file>`; set the Windows timeout
+   from p95 × 2; write `docs/eval/windows-benchmark.md`.
+2. Windows D4: import E2B in the app, then the real-user edge-case list in the spec; fix what breaks.
+3. Phone work, when a phone is connected: P0.1–P0.3, then "Open (needs the phone)".
 
 ## Open (needs the phone)
 - P0.1–P0.3 baseline run; Phase 2 kill-mid-download check; P3 runs (off / BM25 / hybrid).
@@ -106,14 +118,18 @@ Connect a phone. Then:
   overwritten and passes. It catches staged or committed edits, which is what CI sees.
 - **Push:** `git push` can print "RPC failed / connection reset" after the push actually landed. Check with
   `git status -sb` before retrying. `-c http.postBuffer=524288000` helps.
+- **`flutter create` upgrades every package.** Adding the Windows runner rewrote `pubspec.lock`
+  (flutter_gemma 1.5.2 → 1.11.4) and broke the build. `git checkout pubspec.lock`, then `flutter pub get`.
+- **Windows integration tests:** a second `flutter test -d windows` run sometimes fails with C1083
+  "cannot open source file ... cpp_client_wrapper"; rerunning works. Don't build and test at once.
 - **Release build** takes about 11 minutes the first time. Gradle needs `dl.google.com`; a DNS blip fails it
   with "No such host is known".
 
 ## Prompt for the next session
 ```
-Continue EcoBot. Read CLAUDE.md, then docs/HANDOFF.md, the README "Progress" list, and docs/PLAN.md.
-Phases 4–8 are done on the laptop; what remains needs a connected Android phone. With the phone
-connected, start P0: download Gemma 4 E2B (2.59 GB, ask before the metered download), run the golden
-set in Settings → Diagnostics, Export JSONL, score it with run_eval.py --backend replay, and write
-HLD D4 with n, device and the fine-tune decision. Then work through "Open (needs the phone)".
+Continue EcoBot. Read CLAUDE.md, then docs/HANDOFF.md, the README "Progress" list, and
+docs/specs/release/feature-windows-desktop.md. Windows D1 is done; finish D2–D4 on this laptop
+(no emulator): score the E2B benchmark, set the Windows timeout from its p95, write
+docs/eval/windows-benchmark.md, then drive the Windows app through the spec's edge-case list and
+fix what breaks, each fix with a test. Phone work (P0 and the phone checks) waits for a phone.
 ```

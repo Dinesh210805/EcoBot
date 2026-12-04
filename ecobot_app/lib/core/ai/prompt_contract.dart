@@ -34,7 +34,7 @@ class PromptContract {
       '- non_recyclable -> grey, "Non-Recyclable Reject": multi-layer packets, soiled or mixed material\n'
       '- unknown -> unknown, "Needs Clarification": you genuinely cannot tell\n\n'
       'Output schema (all keys required, in this order):\n'
-      '{"category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null}\n'
+      '{"item": str, "category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}\n'
       '\nRules:\n'
       '1. bin_color and bin_label MUST match the category exactly per the table above.\n'
       '2. Contamination beats material. A clean paper cup is dry_waste; one with chai in it is non_recyclable.\n'
@@ -42,8 +42,12 @@ class PromptContract {
       '4. If the item name could plausibly be two different categories, do NOT guess with high confidence. Set confidence to "low", set category to your best guess or "unknown", and put a single specific question in clarification_question.\n'
       '5. clarification_question is null whenever confidence is "high".\n'
       '6. reason is one sentence. preparation_steps are short imperatives. safety_notes is null unless there is a real hazard.\n'
-      '7. If the input is not a waste item at all, use category "unknown" and ask what they want to dispose of.\n'
-      '8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.';
+      '7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.\n'
+      '8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.\n'
+      '9. item is the short name of the thing you are answering about, e.g. "pizza box lid".\n'
+      '10. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Use their language mix (Hinglish in, Hinglish out). Never name a bin other than the one for your category.\n'
+      '11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.\n'
+      '12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?".';
 
   /// Canonical category -> (bin colour, bin label). The model is trained to
   /// derive these from the category, and [repair] re-derives them defensively
@@ -69,17 +73,98 @@ class PromptContract {
   /// and without a context block, and rows where the notes are deliberately
   /// irrelevant, so passing retrieved notes here is in-distribution and the
   /// model has been trained to ignore poor retrieval rather than parrot it.
-  static String buildUserTurn(String item, {List<String>? context}) {
+  ///
+  /// [earlierItem] is the item discussed just before, for a follow-up like
+  /// "and the lid?"; the model uses it only when the new message points back.
+  static String buildUserTurn(
+    String item, {
+    List<String>? context,
+    String? earlierItem,
+  }) {
     final trimmed = item.trim();
+    final earlier = earlierItem?.trim() ?? '';
+    final turn = earlier.isEmpty
+        ? 'Item: $trimmed'
+        : 'Earlier item: $earlier\nItem: $trimmed';
     if (context == null || context.isEmpty) {
-      return 'Item: $trimmed';
+      return turn;
     }
     final notes = <String>[];
     for (var i = 0; i < context.length; i++) {
       notes.add('${i + 1}. ${context[i].trim()}');
     }
     final joined = notes.join('\n');
-    return 'Reference notes:\n$joined\n\nItem: $trimmed';
+    return 'Reference notes:\n$joined\n\n$turn';
+  }
+
+  /// Warm lines per category for answers no model wrote. Mirrors
+  /// `schema.REPLY_TEMPLATES`; each names only its own category's bin.
+  static const Map<String, List<String>> replyTemplates = {
+    'wet_waste': [
+      'Easy one! This goes in the green wet-waste bin.',
+      'Good news, this can be composted. Green bin for it.',
+      'Kitchen and garden stuff like this belongs in the green bin.',
+    ],
+    'dry_waste': [
+      'Nice, this one can be recycled! Keep it clean and dry for the blue bin.',
+      'Your kabadiwala will happily take this. It goes in the blue dry bin.',
+      'This is recyclable, so give it a quick clean and put it in the blue bin.',
+    ],
+    'hazardous': [
+      'Careful with this one, it\'s hazardous. Keep it out of your everyday bins.',
+      'This needs special handling, so it goes to the red hazardous bin, not the regular trash.',
+      'Please don\'t toss this with normal waste. It\'s hazardous, red bin only.',
+    ],
+    'e_waste': [
+      'This counts as e-waste, so please keep it away from the regular trash.',
+      'Electronics like this go to an e-waste collector. Red bin, not the dustbin.',
+      'Don\'t bin this one! It\'s e-waste and needs an authorised collector.',
+    ],
+    'sanitary': [
+      'This goes in the black sanitary bin. Wrap it up well first, please.',
+      'Sanitary waste like this needs the black bin, wrapped in paper.',
+      'Wrap it up and put it in the black sanitary bin. Thanks for asking!',
+    ],
+    'construction': [
+      'That\'s construction debris, so it goes to the grey C&D pile, not your home bins.',
+      'Building waste like this needs a C&D collection point. Keep it out of household bins.',
+      'This is building waste. Your local body collects it separately as C&D waste.',
+    ],
+    'non_recyclable': [
+      'Sadly this one can\'t be recycled, so it goes in the grey reject bin.',
+      'This one\'s a reject, I\'m afraid. Grey bin for it.',
+      'Not recyclable, unfortunately. Put it in the grey bin.',
+    ],
+    'unknown': [
+      'Happy to help! I just need one more detail to get this right.',
+      'I want to get this right for you, so let me ask one thing.',
+      'Almost there! Tell me a little more and I\'ll find the right bin.',
+    ],
+  };
+
+  /// FNV-1a, 32 bit, over UTF-8. Mirrors `schema.stable_hash`.
+  static int stableHash(String text) {
+    var hash = 0x811c9dc5;
+    for (final byte in utf8.encode(text)) {
+      hash ^= byte;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash;
+  }
+
+  /// The warm line for [category]; the same [seed] always picks the same one.
+  /// With [question] set it asks instead, so it never names a bin before the
+  /// answer is known. Mirrors `schema.default_reply`.
+  static String fallbackReply(
+    String category,
+    String seed, {
+    bool question = false,
+  }) {
+    final key = question || !replyTemplates.containsKey(category)
+        ? unknownCategory
+        : category;
+    final lines = replyTemplates[key]!;
+    return lines[stableHash(seed.trim().toLowerCase()) % lines.length];
   }
 
   /// The turn markers the Gemma 4 template renders, for reference and tests
@@ -164,9 +249,17 @@ class PromptContract {
         (answer['clarification_question']?.toString().isNotEmpty ?? false)) {
       errors.add('high_confidence_with_question');
     }
-    if (category == unknownCategory &&
-        !(answer['clarification_question']?.toString().isNotEmpty ?? false)) {
+    final hasQuestion =
+        answer['clarification_question']?.toString().isNotEmpty ?? false;
+    if (category == unknownCategory && !hasQuestion) {
       errors.add('unknown_without_question');
+    }
+    if (answer['reply']?.toString().trim().isEmpty ?? true) {
+      errors.add('reply_empty');
+    }
+    final quick = answer['quick_replies'];
+    if (quick is! List || (quick.isNotEmpty && !hasQuestion)) {
+      errors.add('quick_replies_mismatch');
     }
     return errors;
   }
@@ -193,7 +286,13 @@ class PromptContract {
         ? (confidence == 'high' && hasQuestion ? 'medium' : confidence!)
         : 'medium';
 
+    final item = answer['item']?.toString().trim() ?? '';
+    final reply = answer['reply']?.toString().trim() ?? '';
+    final quick = answer['quick_replies'];
+    final reason = answer['reason']?.toString() ?? '';
+
     return <String, dynamic>{
+      'item': item,
       'category': category,
       'bin_color': spec.color,
       'bin_label': spec.label,
@@ -201,13 +300,23 @@ class PromptContract {
           ? answer['recyclable']
           : category == 'dry_waste',
       'confidence': resolvedConfidence,
-      'reason': answer['reason']?.toString() ?? '',
+      'reply': reply.isNotEmpty
+          ? reply
+          : fallbackReply(
+              category!,
+              item.isNotEmpty ? item : reason,
+              question: hasQuestion,
+            ),
+      'reason': reason,
       'preparation_steps': steps is List
           ? steps.map((s) => s.toString()).toList()
           : <String>[],
       'safety_notes': answer['safety_notes']?.toString(),
       'special_facility_required': answer['special_facility_required'] == true,
       'clarification_question': hasQuestion ? question : null,
+      'quick_replies': hasQuestion && quick is List
+          ? quick.map((q) => q.toString()).take(4).toList()
+          : <String>[],
     };
   }
 
@@ -217,19 +326,25 @@ class PromptContract {
   /// failure — offline, no provider, parse error — to the blue recycling bin,
   /// which is how an unidentified battery or medicine bottle ends up in
   /// household recycling. Unknown must look unknown.
-  static Map<String, dynamic> unknownAnswer(String question) {
+  static Map<String, dynamic> unknownAnswer(
+    String question, {
+    List<String> quickReplies = const [],
+  }) {
     final spec = binTable[unknownCategory]!;
     return <String, dynamic>{
+      'item': '',
       'category': unknownCategory,
       'bin_color': spec.color,
       'bin_label': spec.label,
       'recyclable': false,
       'confidence': 'low',
+      'reply': fallbackReply(unknownCategory, question, question: true),
       'reason': 'Not enough information to route this item safely.',
       'preparation_steps': const <String>[],
       'safety_notes': null,
       'special_facility_required': false,
       'clarification_question': question,
+      'quick_replies': quickReplies,
     };
   }
 }

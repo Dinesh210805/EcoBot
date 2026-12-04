@@ -28,8 +28,9 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 607 tests
+cd ecobot_app && flutter test                        # 612 tests
 cd ecobot_app && flutter run                         # on a connected Android device
+cd ecobot_app && flutter build windows               # desktop build (needs Windows Developer Mode)
 python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
 python -m pytest scripts/test_build_pack.py -q       # data pack merge + validation
 python scripts/build_pack.py                         # rebuild assets/pack/pack.json
@@ -39,6 +40,9 @@ bash scripts/check_generated.sh                      # generated files match the
 ```
 CI (`.github/workflows/ci.yml`) runs on every push: `pytest scripts -q`, `flutter analyze`, `flutter test`
 and `scripts/check_generated.sh`. `flutter analyze` fails on infos too, so keep it at "No issues found!".
+The real-model benchmark runs on the Windows build: `flutter test integration_test/model_benchmark_test.dart
+-d windows --dart-define=ECOBOT_MODEL=<.litertlm> --dart-define=ECOBOT_OUT=<replay.jsonl>`; plain `flutter test`
+skips it. On Windows the model runs on CPU (`preferredBackendFor`): the GPU path crashes the process.
 Flutter ≥ 3.44 / Dart ≥ 3.12 (the `flutter_gemma` packages refuse to resolve below that).
 Python deps: `pip install -r requirements.txt` into `venv/`.
 

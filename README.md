@@ -370,4 +370,11 @@ Finished items stay in this list, struck through, with the time they were finish
 - [ ] D3 Benchmark and tune
 - [ ] D4 Real-user pass and fixes
 
+**Chat** (`docs/specs/ui/feature-chat.md`)
+- [ ] C0 Baseline on the current prompt
+- [x] ~~C1 Prompt contract v3: item, reply, quick_replies~~ — done 2026-12-04 17:58 (pytest 483, flutter test 617; golden set unchanged)
+- [ ] C2 The service speaks: replies on every path, follow-ups, the guard
+- [ ] C3 The chat screen
+- [ ] C4 Check it on the laptop, like a user
+
 </details>

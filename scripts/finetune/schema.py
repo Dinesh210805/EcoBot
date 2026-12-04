@@ -41,17 +41,84 @@ CLASSIFIABLE = tuple(c for c in CATEGORIES if c != "unknown")
 CONFIDENCES = ("high", "medium", "low")
 
 FIELDS = (
+    "item",
     "category",
     "bin_color",
     "bin_label",
     "recyclable",
     "confidence",
+    "reply",
     "reason",
     "preparation_steps",
     "safety_notes",
     "special_facility_required",
     "clarification_question",
+    "quick_replies",
 )
+
+# --- Replies nobody's model wrote --------------------------------------------
+# The warm line for an answer that no model wrote: dataset rows, the safety
+# override, and in the app the lookup / correction / cloud / dead-end answers
+# (emitted to Dart as `PromptContract.fallbackReply`). Each line names only its
+# own category's bin, so it can never contradict the badge under it.
+
+REPLY_TEMPLATES: dict[str, tuple[str, ...]] = {
+    "wet_waste": (
+        "Easy one! This goes in the green wet-waste bin.",
+        "Good news, this can be composted. Green bin for it.",
+        "Kitchen and garden stuff like this belongs in the green bin.",
+    ),
+    "dry_waste": (
+        "Nice, this one can be recycled! Keep it clean and dry for the blue bin.",
+        "Your kabadiwala will happily take this. It goes in the blue dry bin.",
+        "This is recyclable, so give it a quick clean and put it in the blue bin.",
+    ),
+    "hazardous": (
+        "Careful with this one, it's hazardous. Keep it out of your everyday bins.",
+        "This needs special handling, so it goes to the red hazardous bin, not the regular trash.",
+        "Please don't toss this with normal waste. It's hazardous, red bin only.",
+    ),
+    "e_waste": (
+        "This counts as e-waste, so please keep it away from the regular trash.",
+        "Electronics like this go to an e-waste collector. Red bin, not the dustbin.",
+        "Don't bin this one! It's e-waste and needs an authorised collector.",
+    ),
+    "sanitary": (
+        "This goes in the black sanitary bin. Wrap it up well first, please.",
+        "Sanitary waste like this needs the black bin, wrapped in paper.",
+        "Wrap it up and put it in the black sanitary bin. Thanks for asking!",
+    ),
+    "construction": (
+        "That's construction debris, so it goes to the grey C&D pile, not your home bins.",
+        "Building waste like this needs a C&D collection point. Keep it out of household bins.",
+        "This is building waste. Your local body collects it separately as C&D waste.",
+    ),
+    "non_recyclable": (
+        "Sadly this one can't be recycled, so it goes in the grey reject bin.",
+        "This one's a reject, I'm afraid. Grey bin for it.",
+        "Not recyclable, unfortunately. Put it in the grey bin.",
+    ),
+    "unknown": (
+        "Happy to help! I just need one more detail to get this right.",
+        "I want to get this right for you, so let me ask one thing.",
+        "Almost there! Tell me a little more and I'll find the right bin.",
+    ),
+}
+
+
+def stable_hash(text: str) -> int:
+    """FNV-1a, 32 bit, over UTF-8. Mirrored in Dart; a pinned test keeps them equal."""
+    h = 0x811C9DC5
+    for byte in text.encode("utf-8"):
+        h ^= byte
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def default_reply(category: str, seed: str) -> str:
+    """The warm line for [category]; the same [seed] always picks the same one."""
+    lines = REPLY_TEMPLATES[category]
+    return lines[stable_hash(seed.strip().lower()) % len(lines)]
 
 # --- Prompt construction ----------------------------------------------------
 
@@ -70,7 +137,7 @@ Categories and their bins (Indian municipal colour code):
 - unknown -> unknown, "Needs Clarification": you genuinely cannot tell
 
 Output schema (all keys required, in this order):
-{"category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null}
+{"item": str, "category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}
 
 Rules:
 1. bin_color and bin_label MUST match the category exactly per the table above.
@@ -79,11 +146,16 @@ Rules:
 4. If the item name could plausibly be two different categories, do NOT guess with high confidence. Set confidence to "low", set category to your best guess or "unknown", and put a single specific question in clarification_question.
 5. clarification_question is null whenever confidence is "high".
 6. reason is one sentence. preparation_steps are short imperatives. safety_notes is null unless there is a real hazard.
-7. If the input is not a waste item at all, use category "unknown" and ask what they want to dispose of.
-8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation."""
+7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.
+8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.
+9. item is the short name of the thing you are answering about, e.g. "pizza box lid".
+10. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Use their language mix (Hinglish in, Hinglish out). Never name a bin other than the one for your category.
+11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.
+12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?"."""
 
 
-def build_user_turn(item: str, context: list[str] | None = None) -> str:
+def build_user_turn(item: str, context: list[str] | None = None,
+                    earlier_item: str | None = None) -> str:
     """Build the user message. This exact shape must be used at inference.
 
     The context slot is not decoration. The app performs on-device RAG and
@@ -93,14 +165,17 @@ def build_user_turn(item: str, context: list[str] | None = None) -> str:
     context-present and context-absent examples in the same format.
     """
     item = item.strip()
+    earlier = (earlier_item or "").strip()
+    turn = f"Earlier item: {earlier}\nItem: {item}" if earlier else f"Item: {item}"
     if not context:
-        return f"Item: {item}"
+        return turn
     notes = "\n".join(f"{i}. {c.strip()}" for i, c in enumerate(context, 1))
-    return f"Reference notes:\n{notes}\n\nItem: {item}"
+    return f"Reference notes:\n{notes}\n\n{turn}"
 
 
 def build_messages(item: str, answer: dict[str, Any], context: list[str] | None = None,
-                   history: list[tuple[str, dict[str, Any]]] | None = None) -> dict:
+                   history: list[tuple[str, dict[str, Any]]] | None = None,
+                   earlier_item: str | None = None) -> dict:
     """Assemble a training row in OpenAI/Unsloth `messages` format.
 
     `history` carries prior (user_text, assistant_json) turns so we can teach
@@ -111,8 +186,10 @@ def build_messages(item: str, answer: dict[str, Any], context: list[str] | None 
     for prior_user, prior_answer in history or []:
         messages.append({"role": "user", "content": prior_user})
         messages.append({"role": "assistant", "content": dumps(prior_answer)})
-    messages.append({"role": "user", "content": build_user_turn(item, context)})
-    messages.append({"role": "assistant", "content": dumps(answer)})
+    messages.append({"role": "user", "content": build_user_turn(item, context, earlier_item)})
+    # An answer built without a name answers about what the person typed.
+    named = answer if answer.get("item") else {**answer, "item": item.strip()}
+    messages.append({"role": "assistant", "content": dumps(named)})
     return {"messages": messages}
 
 
@@ -132,24 +209,36 @@ def dumps(answer: dict[str, Any]) -> str:
 def make_answer(category: str, reason: str, *, recyclable: bool | None = None,
                 confidence: str = "high", preparation_steps: list[str] | None = None,
                 safety_notes: str | None = None, special_facility_required: bool = False,
-                clarification_question: str | None = None) -> dict[str, Any]:
-    """Construct an answer with bin colour/label derived, never hand-typed."""
+                clarification_question: str | None = None, item: str = "",
+                reply: str | None = None,
+                quick_replies: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
+    """Construct an answer with bin colour/label derived, never hand-typed.
+
+    Without a [reply], the answer speaks with `default_reply` for its own
+    category, so an override built here always talks about the new bin.
+    """
     if category not in BIN_TABLE:
         raise ValueError(f"unknown category: {category!r}")
     bin_color, bin_label = BIN_TABLE[category]
     if recyclable is None:
         recyclable = category == "dry_waste"
+    question = clarification_question or None
     return {
+        "item": item.strip(),
         "category": category,
         "bin_color": bin_color,
         "bin_label": bin_label,
         "recyclable": bool(recyclable),
         "confidence": confidence,
+        # A question is not an answer yet, so its default line asks, never names a bin.
+        "reply": (reply or "").strip()
+        or default_reply("unknown" if question else category, item or reason),
         "reason": reason.strip(),
         "preparation_steps": preparation_steps or [],
         "safety_notes": safety_notes,
         "special_facility_required": bool(special_facility_required),
-        "clarification_question": clarification_question,
+        "clarification_question": question,
+        "quick_replies": [str(q).strip() for q in quick_replies][:4] if question else [],
     }
 
 
@@ -191,6 +280,10 @@ def repair(answer: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         safety_notes=answer.get("safety_notes") or None,
         special_facility_required=bool(answer.get("special_facility_required", False)),
         clarification_question=answer.get("clarification_question") or None,
+        item=str(answer.get("item") or ""),
+        reply=str(answer.get("reply") or ""),
+        quick_replies=[str(q) for q in answer.get("quick_replies") or []
+                       if isinstance(answer.get("quick_replies"), list)],
     )
     return fixed, issues
 
@@ -227,6 +320,14 @@ def validate(answer: dict[str, Any]) -> list[str]:
     # Rule 4/7: bailing out to `unknown` obliges the model to ask something.
     if category == "unknown" and not answer.get("clarification_question"):
         errors.append("unknown_without_question")
+    # Rule 10: every answer says something to the person.
+    if not str(answer.get("reply") or "").strip():
+        errors.append("reply_empty")
+    # Rule 11: tap-able answers only answer a question. A question without
+    # them is still valid: the person can always type.
+    quick = answer.get("quick_replies")
+    if not isinstance(quick, list) or (quick and not answer.get("clarification_question")):
+        errors.append("quick_replies_mismatch")
     return errors
 
 

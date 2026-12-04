@@ -168,7 +168,10 @@ class SafetyGuard {
     final spec = PromptContract.binTable[family.key]!;
     final wrongLabel = PromptContract.binTable[predicted]?.label ?? predicted;
     final familyLabel = family.key.replaceAll('_', '-');
+    final named = answer['item']?.toString().trim() ?? '';
+    final answered = named.isNotEmpty ? named : item.trim();
     return GuardResult({
+      'item': answered,
       'category': family.key,
       'bin_color': spec.color,
       'bin_label': spec.label,
@@ -176,6 +179,8 @@ class SafetyGuard {
       // Never 'high': this is a rule firing, not the model being certain. The
       // user should see that something intervened and be able to correct it.
       'confidence': 'medium',
+      // The model's words named the bin it chose; speak for this one instead.
+      'reply': PromptContract.fallbackReply(family.key, answered),
       'reason':
           'Safety override: this matches a $familyLabel pattern, '
           'so it cannot go to $wrongLabel.',
@@ -183,6 +188,7 @@ class SafetyGuard {
       'safety_notes': family.note,
       'special_facility_required': family.needsFacility,
       'clarification_question': null,
+      'quick_replies': const <String>[],
     }, '$predicted->${family.key}');
   }
 

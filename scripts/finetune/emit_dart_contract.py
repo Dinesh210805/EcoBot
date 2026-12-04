@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from schema import BIN_TABLE, CONFIDENCES, SYSTEM_PROMPT  # noqa: E402
+from schema import BIN_TABLE, CONFIDENCES, REPLY_TEMPLATES, SYSTEM_PROMPT  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "ecobot_app" / "lib" / "core" / "ai" / "prompt_contract.dart"
@@ -58,6 +58,12 @@ def main() -> None:
         for cat, (color, label) in BIN_TABLE.items()
     )
     confidences = ", ".join(f"'{c}'" for c in CONFIDENCES)
+    templates = "\n".join(
+        f"    '{cat}': [\n"
+        + "".join(f"      {dart_string(line)},\n" for line in lines)
+        + "    ],"
+        for cat, lines in REPLY_TEMPLATES.items()
+    )
 
     dart = f"""// GENERATED FILE — DO NOT EDIT BY HAND.
 //
@@ -102,17 +108,59 @@ class PromptContract {{
   /// and without a context block, and rows where the notes are deliberately
   /// irrelevant, so passing retrieved notes here is in-distribution and the
   /// model has been trained to ignore poor retrieval rather than parrot it.
-  static String buildUserTurn(String item, {{List<String>? context}}) {{
+  ///
+  /// [earlierItem] is the item discussed just before, for a follow-up like
+  /// "and the lid?"; the model uses it only when the new message points back.
+  static String buildUserTurn(
+    String item, {{
+    List<String>? context,
+    String? earlierItem,
+  }}) {{
     final trimmed = item.trim();
+    final earlier = earlierItem?.trim() ?? '';
+    final turn = earlier.isEmpty
+        ? 'Item: $trimmed'
+        : 'Earlier item: $earlier\\nItem: $trimmed';
     if (context == null || context.isEmpty) {{
-      return 'Item: $trimmed';
+      return turn;
     }}
     final notes = <String>[];
     for (var i = 0; i < context.length; i++) {{
       notes.add('${{i + 1}}. ${{context[i].trim()}}');
     }}
     final joined = notes.join('\\n');
-    return 'Reference notes:\\n$joined\\n\\nItem: $trimmed';
+    return 'Reference notes:\\n$joined\\n\\n$turn';
+  }}
+
+  /// Warm lines per category for answers no model wrote. Mirrors
+  /// `schema.REPLY_TEMPLATES`; each names only its own category's bin.
+  static const Map<String, List<String>> replyTemplates = {{
+{templates}
+  }};
+
+  /// FNV-1a, 32 bit, over UTF-8. Mirrors `schema.stable_hash`.
+  static int stableHash(String text) {{
+    var hash = 0x811c9dc5;
+    for (final byte in utf8.encode(text)) {{
+      hash ^= byte;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }}
+    return hash;
+  }}
+
+  /// The warm line for [category]; the same [seed] always picks the same one.
+  /// With [question] set it asks instead, so it never names a bin before the
+  /// answer is known. Mirrors `schema.default_reply`.
+  static String fallbackReply(
+    String category,
+    String seed, {{
+    bool question = false,
+  }}) {{
+    final key = question || !replyTemplates.containsKey(category)
+        ? unknownCategory
+        : category;
+    final lines = replyTemplates[key]!;
+    return lines[stableHash(seed.trim().toLowerCase()) % lines.length];
   }}
 
   /// The turn markers the Gemma 4 template renders, for reference and tests
@@ -197,9 +245,17 @@ class PromptContract {{
         (answer['clarification_question']?.toString().isNotEmpty ?? false)) {{
       errors.add('high_confidence_with_question');
     }}
-    if (category == unknownCategory &&
-        !(answer['clarification_question']?.toString().isNotEmpty ?? false)) {{
+    final hasQuestion =
+        answer['clarification_question']?.toString().isNotEmpty ?? false;
+    if (category == unknownCategory && !hasQuestion) {{
       errors.add('unknown_without_question');
+    }}
+    if (answer['reply']?.toString().trim().isEmpty ?? true) {{
+      errors.add('reply_empty');
+    }}
+    final quick = answer['quick_replies'];
+    if (quick is! List || (quick.isNotEmpty && !hasQuestion)) {{
+      errors.add('quick_replies_mismatch');
     }}
     return errors;
   }}
@@ -226,7 +282,13 @@ class PromptContract {{
         ? (confidence == 'high' && hasQuestion ? 'medium' : confidence!)
         : 'medium';
 
+    final item = answer['item']?.toString().trim() ?? '';
+    final reply = answer['reply']?.toString().trim() ?? '';
+    final quick = answer['quick_replies'];
+    final reason = answer['reason']?.toString() ?? '';
+
     return <String, dynamic>{{
+      'item': item,
       'category': category,
       'bin_color': spec.color,
       'bin_label': spec.label,
@@ -234,13 +296,23 @@ class PromptContract {{
           ? answer['recyclable']
           : category == 'dry_waste',
       'confidence': resolvedConfidence,
-      'reason': answer['reason']?.toString() ?? '',
+      'reply': reply.isNotEmpty
+          ? reply
+          : fallbackReply(
+              category!,
+              item.isNotEmpty ? item : reason,
+              question: hasQuestion,
+            ),
+      'reason': reason,
       'preparation_steps': steps is List
           ? steps.map((s) => s.toString()).toList()
           : <String>[],
       'safety_notes': answer['safety_notes']?.toString(),
       'special_facility_required': answer['special_facility_required'] == true,
       'clarification_question': hasQuestion ? question : null,
+      'quick_replies': hasQuestion && quick is List
+          ? quick.map((q) => q.toString()).take(4).toList()
+          : <String>[],
     }};
   }}
 
@@ -250,19 +322,25 @@ class PromptContract {{
   /// failure — offline, no provider, parse error — to the blue recycling bin,
   /// which is how an unidentified battery or medicine bottle ends up in
   /// household recycling. Unknown must look unknown.
-  static Map<String, dynamic> unknownAnswer(String question) {{
+  static Map<String, dynamic> unknownAnswer(
+    String question, {{
+    List<String> quickReplies = const [],
+  }}) {{
     final spec = binTable[unknownCategory]!;
     return <String, dynamic>{{
+      'item': '',
       'category': unknownCategory,
       'bin_color': spec.color,
       'bin_label': spec.label,
       'recyclable': false,
       'confidence': 'low',
+      'reply': fallbackReply(unknownCategory, question, question: true),
       'reason': 'Not enough information to route this item safely.',
       'preparation_steps': const <String>[],
       'safety_notes': null,
       'special_facility_required': false,
       'clarification_question': question,
+      'quick_replies': quickReplies,
     }};
   }}
 }}

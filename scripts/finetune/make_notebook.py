@@ -11,7 +11,12 @@ Run:  python scripts/finetune/make_notebook.py
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from schema import FIELDS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fine_tuning" / "ecobot_gemma4_unsloth.ipynb"
@@ -194,8 +199,7 @@ BIN_TABLE = {
     "unknown": ("unknown", "Needs Clarification"),
 }
 CONFIDENCES = ("high", "medium", "low")
-FIELDS = ("category", "bin_color", "bin_label", "recyclable", "confidence", "reason",
-          "preparation_steps", "safety_notes", "special_facility_required", "clarification_question")
+FIELDS = __FIELDS__
 
 _JSON_RE = re.compile(r"\\{.*\\}", re.DOTALL)
 
@@ -225,8 +229,13 @@ def validate(answer):
         errors.append("high_confidence_with_question")
     if category == "unknown" and not answer.get("clarification_question"):
         errors.append("unknown_without_question")
+    if not str(answer.get("reply") or "").strip():
+        errors.append("reply_empty")
+    quick = answer.get("quick_replies")
+    if not isinstance(quick, list) or (quick and not answer.get("clarification_question")):
+        errors.append("quick_replies_mismatch")
     return errors
-""")
+""".replace("__FIELDS__", repr(FIELDS)))
 
 code("""
 # ---------------------------------------------------------------------------

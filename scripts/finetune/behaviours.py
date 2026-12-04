@@ -126,18 +126,23 @@ VERNACULAR: list[tuple[str, str, str, list[str]]] = [
 # Without these the model happily classifies "what is the weather" as dry_waste,
 # because every training row it has ever seen ended in a classification.
 
-OUT_OF_SCOPE: list[tuple[str, str]] = [
-    ("what is the weather today", "I only help with waste disposal. What item would you like to sort?"),
-    ("write me a poem", "I only handle waste classification. Which item are you trying to dispose of?"),
-    ("hello", "Hello. Tell me the item you want to dispose of and I will give you the bin and the steps."),
-    ("who is the prime minister of india", "That is outside what I do. Which waste item can I help you sort?"),
-    ("can you book me a cab", "I cannot do that. I can tell you which bin an item belongs in, though — what have you got?"),
-    ("2 + 2", "I am a waste sorting assistant. What item would you like classified?"),
-    ("tell me a joke", "Not my area. Name a waste item and I will sort it for you."),
-    ("how do I invest in stocks", "I only cover waste and recycling. What item are you disposing of?"),
-    ("thanks", "Glad to help. Send another item whenever you need it sorted."),
-    ("", "I did not catch an item. What would you like to dispose of?"),
+OUT_OF_SCOPE: list[tuple[str, str, str]] = [
+    # (what they typed, the warm reply, the question back to waste)
+    ("what is the weather today", "Ha, I'm no weather app, I only know rubbish!", "Got anything you want to throw away?"),
+    ("write me a poem", "Poems aren't my thing, but sorting waste is!", "What are you throwing away today?"),
+    ("hello", "Hi there! I'm EcoBot, and I'll tell you which bin anything goes in.", "What are you throwing away?"),
+    ("who is the prime minister of india", "That's outside my corner, I only do waste and recycling.", "Is there something you'd like to throw away?"),
+    ("can you book me a cab", "I wish I could! I can only help with your waste, though.", "What have you got to throw away?"),
+    ("2 + 2", "Maths isn't my strong point, I'm all about bins.", "What would you like to throw away?"),
+    ("tell me a joke", "Why did the bottle go to the kabadiwala? It wanted a second life! Anyway, I'm better at bins than jokes.", "What are you throwing away today?"),
+    ("how do I invest in stocks", "Money tips aren't my area, I stick to waste and recycling.", "Got anything to throw away?"),
+    ("thanks", "Anytime! Glad I could help.", "Anything else you'd like to throw away?"),
+    ("", "Oops, I didn't catch that.", "What would you like to throw away?"),
 ]
+
+# Starters a person can tap after small talk; they are real items, so a tap is
+# answered at once.
+SCOPE_QUICK_REPLIES = ("Old phone charger", "Banana peel", "Pizza box")
 
 
 PHRASINGS = (
@@ -162,6 +167,8 @@ def ambiguity_rows(rng: random.Random) -> Iterator[dict]:
             confidence="low",
             preparation_steps=[],
             clarification_question=question,
+            item=item,
+            quick_replies=[reply for reply, *_ in resolutions][:4],
         )
         # Same refusal-to-guess across several phrasings. A user does not type
         # a bare noun; they type "which bin for bottle?". Without this the
@@ -198,15 +205,80 @@ def vernacular_rows() -> Iterator[dict]:
 
 
 def out_of_scope_rows() -> Iterator[dict]:
-    for text, question in OUT_OF_SCOPE:
+    for text, reply, question in OUT_OF_SCOPE:
         answer = make_answer(
             "unknown",
             "This is not a waste item, so there is nothing to classify.",
             recyclable=False,
             confidence="low",
             clarification_question=question,
+            reply=reply,
+            quick_replies=SCOPE_QUICK_REPLIES,
         )
         yield build_messages(text or "(no input)", answer)
+
+
+# --- Follow-ups in a chat ---------------------------------------------------
+# The app passes the item just discussed as "Earlier item". These rows teach
+# the model to use it when the new message points back ("and the lid?") and to
+# ignore it when the message is a new item. They go to train only: a bare
+# "and the lid?" cannot be scored without the line before it.
+
+FollowUp = tuple[str, str, str, str, str, list[str]]
+# (earlier item, what they typed, item answered, category, reply, steps)
+
+FOLLOW_UPS: list[FollowUp] = [
+    ("pizza box", "and the lid?", "pizza box lid", "dry_waste", "The clean lid is fine! It's just cardboard, so blue bin.", ["Tear it off the greasy base", "Keep it dry"]),
+    ("pizza box", "what if it's totally clean?", "clean pizza box", "dry_waste", "A clean one is great, that's recyclable cardboard. Blue bin!", ["Flatten it", "Keep it dry"]),
+    ("plastic water bottle", "and the cap?", "plastic bottle cap", "dry_waste", "Caps are plastic too, so keep them on and send them along. Blue bin.", ["Screw it back on the bottle"]),
+    ("glass jar of pickle", "what about the metal lid?", "metal jar lid", "dry_waste", "Metal lids are good scrap. Blue bin, or sell them with your metal.", ["Wipe off the oil"]),
+    ("old phone", "and its charger?", "phone charger", "e_waste", "The charger is e-waste too, so keep it with the phone for an e-waste collector.", ["Keep the cable with it", "Hand to a CPCB-authorised collector"]),
+    ("old phone", "what about the box it came in?", "phone box", "dry_waste", "The cardboard box is easy, that one's recyclable. Blue bin.", ["Remove the plastic tray", "Flatten it"]),
+    ("milk packet", "and if I don't wash it?", "unwashed milk packet", "non_recyclable", "Unwashed, the milk goes sour and spoils the rest, so it becomes a reject. Grey bin.", ["Next time, rinse and dry it"]),
+    ("chai cup", "and a clean one?", "clean paper cup", "dry_waste", "A clean, dry paper cup can go in the blue bin.", ["Keep it dry"]),
+    ("banana peel", "and the sticker on it?", "fruit sticker", "non_recyclable", "That tiny sticker is plastic, so peel it off for the grey bin.", ["Peel it off before composting"]),
+    ("paint tin", "what if it's empty and dry?", "empty dry paint tin", "dry_waste", "Fully empty and dried out, the metal tin can be recycled. Blue bin.", ["Make sure no wet paint is left"]),
+    ("pizza box", "banana peel", "banana peel", "wet_waste", "Banana peel is easy, it goes in the green wet-waste bin.", ["Compost it if you can"]),
+    ("old phone", "used AA battery", "used AA battery", "hazardous", "Careful with that battery, it's hazardous. Keep it out of the regular bins.", ["Tape both ends", "Hand to a hazardous-waste collection point"]),
+]
+
+
+# More small talk, train-only like the follow-ups: adding rows to
+# OUT_OF_SCOPE would reshuffle the held-out split.
+CHAT_SMALL_TALK: list[tuple[str, str, str]] = [
+    ("hi", "Hey! Good to see you.", "What can I help you throw away?"),
+    ("who are you", "I'm EcoBot! I tell you which bin your waste goes in, right here on your phone.", "What are you throwing away?"),
+]
+
+
+def chat_rows() -> Iterator[dict]:
+    """Train-only chat behaviour: extra small talk, then the follow-ups."""
+    for text, reply, question in CHAT_SMALL_TALK:
+        yield build_messages(text, make_answer(
+            "unknown",
+            "This is not a waste item, so there is nothing to classify.",
+            recyclable=False,
+            confidence="low",
+            clarification_question=question,
+            reply=reply,
+            quick_replies=SCOPE_QUICK_REPLIES,
+        ))
+    yield from follow_up_rows()
+
+
+def follow_up_rows() -> Iterator[dict]:
+    for earlier, text, item, category, reply, steps in FOLLOW_UPS:
+        answer = make_answer(
+            category,
+            f"Answered as {item}, following on from {earlier}.",
+            confidence="high",
+            preparation_steps=steps,
+            safety_notes=_hazard_note(category),
+            special_facility_required=category in ("e_waste", "hazardous"),
+            item=item,
+            reply=reply,
+        )
+        yield build_messages(text, answer, earlier_item=earlier)
 
 
 def _hazard_note(category: str) -> str | None:

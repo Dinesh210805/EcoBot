@@ -171,6 +171,9 @@ def guard(item: str, answer: dict[str, Any]) -> tuple[dict[str, Any], str | None
         preparation_steps=_STEPS[family],
         safety_notes=SAFETY_NOTES[family],
         special_facility_required=family in ("e_waste", "hazardous"),
+        # The model's words named the bin it chose; the reply is rebuilt for
+        # the bin the guard chose instead (make_answer's default).
+        item=str(answer.get("item") or item.strip()),
     )
     return overridden, f"{predicted}->{family}"
 
