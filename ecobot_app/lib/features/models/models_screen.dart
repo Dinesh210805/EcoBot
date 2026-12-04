@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
+import 'package:ecobot_app/core/ui/retro_card.dart';
 
 const _tokensUrl = 'https://huggingface.co/settings/tokens';
 
@@ -95,7 +96,7 @@ class _ModelCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final sizeGb = (entry.sizeInBytes / 1000000000).toStringAsFixed(1);
 
-    return Card(
+    return RetroCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -157,7 +158,10 @@ class _ModelCard extends ConsumerWidget {
       ),
       ModelReady() => Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green),
+          Icon(
+            Icons.check_circle,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           const SizedBox(width: 6),
           const Expanded(child: Text('Ready')),
           TextButton(
@@ -169,7 +173,10 @@ class _ModelCard extends ConsumerWidget {
       ModelFailed(:final message) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message, style: TextStyle(color: Colors.red.shade400)),
+          Text(
+            message,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
           const SizedBox(height: 8),
           download,
         ],
@@ -276,7 +283,7 @@ class _TokenCardState extends ConsumerState<_TokenCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return RetroCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

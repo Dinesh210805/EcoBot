@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
+import 'package:ecobot_app/core/ui/retro_card.dart';
 
 /// One answer, bin first: the bin block, a safety note, the steps, then
 /// "Why?" and "Wrong?".
@@ -31,8 +33,7 @@ class ResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final answer = result.classification;
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return RetroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -122,8 +123,18 @@ class _BinBlock extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final style = binStyleFor(classification.category);
     final text = Theme.of(context).textTheme;
+    final retro = RetroStyle.of(context);
     return Container(
-      color: style.color,
+      // The exact bin colour in every theme; only the rule under it follows
+      // the theme's ink.
+      decoration: BoxDecoration(
+        color: style.color,
+        border: retro.borderWidth > 0
+            ? Border(
+                bottom: BorderSide(color: retro.ink, width: retro.borderWidth),
+              )
+            : null,
+      ),
       padding: const EdgeInsets.all(16),
       child: MergeSemantics(
         child: Row(

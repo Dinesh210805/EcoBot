@@ -15,6 +15,7 @@ import 'package:ecobot_app/features/scan/result_card.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/retro_card.dart';
 
 /// The home tab: one question, "What are you throwing away?", and its answer.
 ///
@@ -286,7 +287,7 @@ class _QuestionBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Card(
+    return RetroCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -339,7 +340,7 @@ class _ModelBanner extends ConsumerWidget {
     if (message == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Card(
+      child: RetroCard(
         color: Theme.of(context).colorScheme.secondaryContainer,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),

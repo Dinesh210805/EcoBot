@@ -42,6 +42,19 @@ class RetroStyle extends ThemeExtension<RetroStyle> {
   /// Colour of outlines and hard shadows.
   final Color ink;
 
+  /// The style of the nearest theme; a theme without one (not built by
+  /// [themeFor]) gets a flat look: no outline, no shadow.
+  static RetroStyle of(BuildContext context) {
+    final theme = Theme.of(context);
+    return theme.extension<RetroStyle>() ??
+        RetroStyle(
+          borderWidth: 0,
+          shadowOffset: 0,
+          radius: 12,
+          ink: theme.colorScheme.outline,
+        );
+  }
+
   @override
   RetroStyle copyWith({
     double? borderWidth,

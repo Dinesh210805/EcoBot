@@ -169,7 +169,7 @@ is the Background column.
     Settings writes `app_theme = pixel` to the mock prefs, and the `MaterialApp`'s theme becomes
     `themeFor(AppTheme.pixel)`. The full suite and analyze stay green.
 
-- [ ] **R5 Retro surfaces: outlines and hard shadows**
+- [x] **R5 Retro surfaces: outlines and hard shadows** (`retro_card_test` 2 passed; no stock `Card` left in `lib/features`; `flutter test` 607 passed; analyze clean; phone check open)
   - **What changes:**
     - `lib/core/ui/retro_card.dart` (new) has `RetroCard({required child, Color? color, EdgeInsets?
       margin})`. It is a box drawn from the theme's `RetroStyle`:
@@ -184,6 +184,10 @@ is the Background column.
       - `models_screen.dart:98` and `:279`.
     - `models_screen.dart:160,172`: `Colors.green` and `Colors.red.shade400` become the theme's
       `primary` and `error`.
+  - **Built as:** the fill is a `Material`, as in `Card`, so list tiles and ink splashes inside have a
+    surface to paint on. The outline is a foreground decoration, so the full-bleed bin block never
+    covers it. `RetroStyle.of(context)` falls back to a flat style (no outline, no shadow) under a theme
+    that `themeFor` did not build.
   - **Why a widget:** Flutter's `Card` draws only blurred elevation shadows. The hard offset shadow is
     the main mark of the Poster and Pixel looks, and it needs its own box.
   - **Logic:** the bin block keeps `binStyleFor(category).color` with white text in every theme. Only its

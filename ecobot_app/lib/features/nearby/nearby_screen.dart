@@ -10,6 +10,7 @@ import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/retro_card.dart';
 
 /// Authorised drop-off points: a list that works offline, a map when online.
 ///
@@ -186,7 +187,7 @@ class _FacilityCard extends StatelessWidget {
     final distance = facility.distanceKm;
     final accepts = (row['accepts'] as List).cast<String>();
     final phone = row['phone'] as String?;
-    return Card(
+    return RetroCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
         child: Column(
