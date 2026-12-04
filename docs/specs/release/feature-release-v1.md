@@ -27,7 +27,13 @@ chose an **unsigned** build: no upload key is created yet.
 
 ## Steps
 
-- [ ] **P8.1 GitHub Actions and a local drift check**
+- [x] **P8.1 GitHub Actions and a local drift check**. Evidence:
+  - the drift check exits 0 clean and 1 with a staged hand-edit;
+  - `flutter analyze` printed "No issues found!";
+  - CI was green on `main`: https://github.com/Dinesh210805/EcoBot/actions/runs/47260677484;
+  - CI went red on the throwaway branch `ci-drift-proof`, at "Generated files match their generators" with
+    `M ecobot_app/lib/core/ai/safety_guard.dart`: https://github.com/Dinesh210805/EcoBot/actions/runs/47262930455.
+    The branch is deleted.
   - **What changes:**
     - `scripts/check_generated.sh` (new) runs the five generators from the AGENTS.md table:
       `emit_dart_safety.py`, `emit_dart_contract.py`, `build_dataset.py`, `make_notebook.py` and
