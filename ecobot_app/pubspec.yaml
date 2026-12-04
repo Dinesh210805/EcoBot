@@ -48,7 +48,6 @@ dependencies:
   geolocator: ^13.0.2
 
   # Permissions
-  permission_handler: ^11.4.0
 
   # url launcher (sell links, phone, navigation)
   url_launcher: ^6.3.1
