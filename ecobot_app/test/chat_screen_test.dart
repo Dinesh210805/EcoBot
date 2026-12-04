@@ -1,0 +1,231 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+
+import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/services/classification_service.dart';
+import 'package:ecobot_app/features/chat/chat_message.dart';
+import 'package:ecobot_app/features/chat/chat_screen.dart';
+import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/models/waste_classification.dart';
+import 'package:ecobot_app/providers.dart';
+
+import 'fakes.dart';
+
+/// The chat inside the app's providers and strings.
+Widget chatApp(FakeClassificationService service, FakeHistoryService history) {
+  return ProviderScope(
+    overrides: [
+      classificationServiceProvider.overrideWithValue(service),
+      historyServiceProvider.overrideWithValue(history),
+      modelManagerProvider.overrideWith(NoModelManager.new),
+    ],
+    child: const MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: ChatScreen()),
+    ),
+  );
+}
+
+Future<void> say(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField), text);
+  await tester.tap(find.byTooltip('Get answer'));
+  await tester.pumpAndSettle();
+}
+
+/// A service whose answers wait for [gate], to see the chat while busy.
+class SlowService extends FakeClassificationService {
+  final gate = Completer<void>();
+
+  @override
+  Future<ClassificationResult> classify(
+    String itemName, {
+    List<String> replies = const [],
+    String? earlierItem,
+  }) async {
+    await gate.future;
+    return super.classify(
+      itemName,
+      replies: replies,
+      earlierItem: earlierItem,
+    );
+  }
+}
+
+ClassificationResult answerFor(String item, String category) {
+  final spec = PromptContract.binTable[category]!;
+  return ClassificationResult(
+    classification: WasteClassification.fromContract(
+      {
+        'category': category,
+        'bin_color': spec.color,
+        'bin_label': spec.label,
+        'confidence': 'high',
+      },
+      itemName: item,
+      source: ClassificationSource.local,
+    ),
+    method: 'lookup',
+    responseTimeMs: 1,
+  );
+}
+
+void main() {
+  testWidgets('opens with a greeting and tap-able starters', (tester) async {
+    await tester.pumpWidget(
+      chatApp(FakeClassificationService(), FakeHistoryService()),
+    );
+    await tester.pump();
+
+    expect(find.textContaining("Hi! I'm EcoBot"), findsOneWidget);
+    for (final starter in ChatScreen.starters) {
+      expect(find.widgetWithText(ActionChip, starter), findsOneWidget);
+    }
+  });
+
+  testWidgets('a typed item shows the reply and the bin card', (tester) async {
+    final history = FakeHistoryService();
+    await tester.pumpWidget(chatApp(FakeClassificationService(), history));
+
+    await say(tester, 'used AA battery');
+
+    expect(
+      find.text('used AA battery'),
+      findsNWidgets(2),
+      reason: 'my bubble, and the item on the bin card',
+    );
+    expect(find.text('Careful with that one, it is hazardous.'), findsOneWidget);
+    expect(find.text('Hazardous'), findsOneWidget);
+    expect(find.text('Red bin'), findsOneWidget);
+    expect(history.saved, hasLength(1));
+  });
+
+  testWidgets('a question offers quick replies; a tap answers it', (
+    tester,
+  ) async {
+    final service = FakeClassificationService();
+    final history = FakeHistoryService();
+    await tester.pumpWidget(chatApp(service, history));
+
+    await say(tester, 'cell');
+    expect(find.text('Is it a battery?'), findsOneWidget);
+    expect(history.saved, isEmpty, reason: 'a question is not saved');
+
+    await tester.tap(find.widgetWithText(ActionChip, 'AA battery'));
+    await tester.pumpAndSettle();
+
+    expect(service.calls, ['cell', 'cell: AA battery']);
+    expect(find.text('Red bin'), findsOneWidget);
+    expect(
+      find.widgetWithText(ActionChip, 'AA battery'),
+      findsNothing,
+      reason: 'chips belong to the latest message only',
+    );
+  });
+
+  testWidgets('a follow-up carries the last item along', (tester) async {
+    final service = FakeClassificationService();
+    await tester.pumpWidget(chatApp(service, FakeHistoryService()));
+
+    await say(tester, 'old phone battery');
+    await say(tester, 'and its box?');
+
+    expect(service.earlierItems, [null, 'old phone battery']);
+  });
+
+  testWidgets('a photo shows, then EcoBot asks before answering', (
+    tester,
+  ) async {
+    ImagePickerPlatform.instance = FakeCamera();
+    final service = FakeClassificationService()..photoName = 'AA battery';
+    final history = FakeHistoryService();
+    await tester.pumpWidget(chatApp(service, history));
+
+    await tester.tap(find.byTooltip('Take a photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel('Your photo'), findsOneWidget);
+    expect(find.text('Looks like AA battery. Is that right?'), findsOneWidget);
+    expect(service.calls, isEmpty, reason: 'no bin before the user confirms');
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Yes'));
+    await tester.pumpAndSettle();
+
+    expect(service.calls, ['AA battery']);
+    expect(find.text('Red bin'), findsOneWidget);
+    expect(history.inputKinds, ['photo']);
+  });
+
+  testWidgets('send is disabled while EcoBot is thinking', (tester) async {
+    final service = SlowService();
+    await tester.pumpWidget(chatApp(service, FakeHistoryService()));
+
+    await tester.enterText(find.byType(TextField), 'cell');
+    await tester.tap(find.byTooltip('Get answer'));
+    await tester.pump();
+
+    expect(find.text('EcoBot is thinking…'), findsOneWidget);
+    final send = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.send_rounded),
+    );
+    expect(send.onPressed, isNull);
+
+    service.gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('EcoBot is thinking…'), findsNothing);
+  });
+
+  testWidgets('the banner says when there is no offline model', (tester) async {
+    await tester.pumpWidget(
+      chatApp(FakeClassificationService(), FakeHistoryService()),
+    );
+    await tester.pump();
+
+    expect(find.text('Get it'), findsOneWidget);
+  });
+
+  group('planTurn', () {
+    test('after a question, the message is a reply to the same item', () {
+      final asked = BotAnswer(
+        result: ClassificationResult(
+          classification: WasteClassification.fromContract(
+            PromptContract.unknownAnswer('Is it a battery?'),
+            itemName: 'cell',
+            source: ClassificationSource.local,
+          ),
+          method: 'on_device',
+          responseTimeMs: 1,
+        ),
+        item: 'cell',
+      );
+      final turn = planTurn([const UserText('cell'), asked], 'AA');
+      expect(turn.item, 'cell');
+      expect(turn.replies, ['AA']);
+    });
+
+    test('after an answer, the message is new and remembers the item', () {
+      final answered = BotAnswer(
+        result: answerFor('pizza box', 'non_recyclable'),
+        item: 'pizza box',
+      );
+      final turn = planTurn([answered], 'and the lid?');
+      expect(turn.item, 'and the lid?');
+      expect(turn.replies, isEmpty);
+      expect(turn.earlierItem, 'pizza box');
+    });
+
+    test('a note in between starts afresh', () {
+      final answered = BotAnswer(
+        result: answerFor('pizza box', 'non_recyclable'),
+        item: 'pizza box',
+      );
+      const note = BotNote(NoteKind.failed, 'Something went wrong.');
+      expect(planTurn([answered, note], 'banana').earlierItem, isNull);
+    });
+  });
+}

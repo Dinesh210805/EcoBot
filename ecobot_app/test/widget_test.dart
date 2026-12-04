@@ -35,7 +35,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('What are you throwing away?'), findsOneWidget);
-    expect(find.text('Scan'), findsOneWidget);
+    expect(find.textContaining("Hi! I'm EcoBot"), findsOneWidget);
+    expect(find.text('Ask'), findsOneWidget);
   });
 }

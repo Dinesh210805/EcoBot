@@ -15,6 +15,8 @@ import 'package:ecobot_app/core/ui/retro_card.dart';
 /// - Contract: never shows a bin by colour alone (colour + icon + words).
 ///   [onCorrect] is called with the bin the user picked and must return what
 ///   happened; the card shows the outcome. [readOnly] hides "Wrong?".
+///   [compact] (the chat bubble) keeps the bin, the safety note and the steps
+///   in view and folds the drop-off button, "Wrong?" and "Why?" under "More".
 class ResultCard extends StatelessWidget {
   const ResultCard({
     super.key,
@@ -22,17 +24,39 @@ class ResultCard extends StatelessWidget {
     this.onFindDropOff,
     this.onCorrect,
     this.readOnly = false,
+    this.compact = false,
   });
 
   final ClassificationResult result;
   final VoidCallback? onFindDropOff;
   final Future<CorrectionOutcome> Function(String category)? onCorrect;
   final bool readOnly;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final answer = result.classification;
+    final dropOff = answer.specialFacilityRequired && onFindDropOff != null
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: onFindDropOff,
+              icon: const Icon(Icons.place_rounded),
+              label: Text(l10n.findDropOff),
+            ),
+          )
+        : null;
+    final details = <Widget>[
+      ?dropOff,
+      _Footer(
+        confidence: answer.confidence,
+        onWrong: readOnly || onCorrect == null
+            ? null
+            : () => _pickRightBin(context),
+      ),
+      _WhyPanel(result: result),
+    ];
     return RetroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,25 +79,17 @@ class ResultCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   _Steps(steps: answer.preparationSteps),
                 ],
-                if (answer.specialFacilityRequired &&
-                    onFindDropOff != null) ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: onFindDropOff,
-                    icon: const Icon(Icons.place_rounded),
-                    label: Text(l10n.findDropOff),
-                  ),
-                ],
               ],
             ),
           ),
-          _Footer(
-            confidence: answer.confidence,
-            onWrong: readOnly || onCorrect == null
-                ? null
-                : () => _pickRightBin(context),
-          ),
-          _WhyPanel(result: result),
+          if (compact)
+            ExpansionTile(
+              title: Text(l10n.more),
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+              children: details,
+            )
+          else
+            ...details,
         ],
       ),
     );

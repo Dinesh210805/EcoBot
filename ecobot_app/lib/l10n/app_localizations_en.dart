@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'EcoBot';
 
   @override
-  String get tabScan => 'Scan';
+  String get tabAsk => 'Ask';
 
   @override
   String get tabHistory => 'History';
@@ -24,9 +24,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get scanPrompt => 'What are you throwing away?';
-
-  @override
   String get scanHint => 'e.g. old phone charger, raddi, banana peel';
 
   @override
@@ -36,18 +33,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takePhoto => 'Take a photo';
 
   @override
-  String get photoConfirm =>
-      'From your photo. Is that right? Fix the name if not, then tap the arrow.';
-
-  @override
   String get photoUnknown =>
       'Couldn\'t tell what that is. Type its name instead.';
 
   @override
-  String get recent => 'Recent';
+  String get chatGreeting =>
+      'Hi! I\'m EcoBot. Tell me what you\'re throwing away, and I\'ll tell you which bin it goes in.';
 
   @override
-  String get checking => 'Checking…';
+  String get chatThinking => 'EcoBot is thinking…';
+
+  @override
+  String chatPhotoConfirm(String name) {
+    return 'Looks like $name. Is that right?';
+  }
+
+  @override
+  String get chatYes => 'Yes';
+
+  @override
+  String get chatNotIt => 'No, it\'s something else';
+
+  @override
+  String get chatTypeIt =>
+      'No problem. Type what it is and I\'ll take it from there.';
+
+  @override
+  String get yourPhoto => 'Your photo';
+
+  @override
+  String get more => 'More';
 
   @override
   String get classifyFailed => 'Something went wrong. Please try again.';
@@ -161,15 +176,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
-
-  @override
-  String get replyHint => 'Your answer';
-
-  @override
-  String get reply => 'Answer';
-
-  @override
-  String get gaveUp => 'EcoBot could not place this item.';
 
   @override
   String get searchHistory => 'Search history';

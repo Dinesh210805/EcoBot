@@ -156,7 +156,7 @@ The bin badge always shows colour, icon and words; its bin comes from code, neve
     - the model's `item` becomes `itemName` and the guard sees it;
     - a dead end has quick replies.
 
-- [ ] **C3. The chat screen**
+- [x] **C3. The chat screen**
   - What changes:
     - `lib/features/chat/chat_screen.dart` (new) replaces `ScanScreen` in `app_shell.dart`
       (tab label "Ask"); `lib/features/chat/chat_message.dart` (new: a `sealed class

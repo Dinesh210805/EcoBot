@@ -11,7 +11,7 @@ import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
 
 import 'classification_service_test.dart' show FakeConnectivity;
-import 'scan_screen_test.dart' show NoModelManager;
+import 'fakes.dart' show NoModelManager;
 
 /// Settings inside a MaterialApp that follows `appThemeProvider`, as
 /// `EcoBotApp` does.

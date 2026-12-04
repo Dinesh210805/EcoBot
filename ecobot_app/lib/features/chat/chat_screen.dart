@@ -1,0 +1,233 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/data/correction_store.dart';
+import 'package:ecobot_app/core/services/classification_service.dart';
+import 'package:ecobot_app/features/chat/chat_bubbles.dart';
+import 'package:ecobot_app/features/chat/chat_message.dart';
+import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/providers.dart';
+
+/// The home tab: a chat with EcoBot about what you are throwing away.
+///
+/// - Contract: every answer comes from `ClassificationService.classify`,
+///   through [planTurn] (reply to a question, or a new item with the last
+///   item as `earlierItem`). An answer with a real category is saved to
+///   History; questions, notes and small talk are not. A fresh chat starts
+///   with each launch.
+/// - Reads/Writes: `history` through `HistoryService`; `corrections` through
+///   `ClassificationService.correct`.
+class ChatScreen extends ConsumerStatefulWidget {
+  const ChatScreen({super.key, this.onFindDropOff});
+
+  /// Called with the category when the user asks for a drop-off point.
+  final void Function(String category)? onFindDropOff;
+
+  /// Real items to tap after the greeting; each is answered at once.
+  static const starters = ['Old phone charger', 'Banana peel', 'Pizza box'];
+
+  @override
+  ConsumerState<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends ConsumerState<ChatScreen> {
+  final _input = TextEditingController();
+  List<ChatMessage> _thread = const [];
+  bool _busy = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_thread.isEmpty) {
+      _thread = [
+        BotNote(
+          NoteKind.greeting,
+          AppLocalizations.of(context).chatGreeting,
+          chips: ChatScreen.starters,
+        ),
+      ];
+    }
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  void _add(ChatMessage message) {
+    if (mounted) setState(() => _thread = [..._thread, message]);
+  }
+
+  /// Sends [text] as the person's message and adds EcoBot's answer.
+  ///
+  /// - Fails: an exception from the service adds a "try again" note, never a
+  ///   bin.
+  Future<void> _send(String text, {String inputKind = 'text'}) async {
+    final message = text.trim();
+    if (message.isEmpty || _busy) return;
+    final turn = planTurn(_thread, message);
+    _input.clear();
+    _add(UserText(message));
+    await _answer(
+      () => ref
+          .read(classificationServiceProvider)
+          .classify(
+            turn.item,
+            replies: turn.replies,
+            earlierItem: turn.earlierItem,
+          ),
+      item: turn.item,
+      replies: turn.replies,
+      earlierItem: turn.earlierItem,
+      inputKind: inputKind,
+    );
+  }
+
+  Future<void> _answer(
+    Future<ClassificationResult> Function() classify, {
+    required String item,
+    required List<String> replies,
+    required String? earlierItem,
+    required String inputKind,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final result = await classify();
+      _add(
+        BotAnswer(
+          result: result,
+          item: item,
+          replies: replies,
+          earlierItem: earlierItem,
+        ),
+      );
+      if (result.classification.category != PromptContract.unknownCategory) {
+        await ref
+            .read(historyServiceProvider)
+            .saveClassification(result, inputKind: inputKind);
+      }
+    } on Exception catch (error) {
+      debugPrint('[ChatScreen] classification failed: $error');
+      _add(BotNote(NoteKind.failed, l10n.classifyFailed));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Shows the photo, then asks the person to confirm the name read from it.
+  Future<void> _sendPhoto() async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final picker = ImagePicker();
+    // Desktop builds have no camera picker; there the button opens a file.
+    final picked = await picker.pickImage(
+      source: picker.supportsImageSource(ImageSource.camera)
+          ? ImageSource.camera
+          : ImageSource.gallery,
+      maxWidth: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null || !mounted) return;
+    _add(UserPhoto(picked.path));
+    setState(() => _busy = true);
+    String? name;
+    try {
+      name = await ref
+          .read(classificationServiceProvider)
+          .namePhoto(File(picked.path));
+    } on Exception catch (error) {
+      debugPrint('[ChatScreen] photo naming failed: $error');
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _add(
+      name == null
+          ? BotNote(NoteKind.photoUnknown, l10n.photoUnknown)
+          : BotNote(
+              NoteKind.photoConfirm,
+              l10n.chatPhotoConfirm(name),
+              chips: [l10n.chatYes, l10n.chatNotIt],
+              photoName: name,
+            ),
+    );
+  }
+
+  /// A tapped chip: an answer to EcoBot's question, a starter, or a photo
+  /// check ("Yes" sends the photo's name; anything else asks them to type).
+  void _onChip(ChatMessage source, String chip) {
+    final l10n = AppLocalizations.of(context);
+    if (source is BotNote && source.kind == NoteKind.photoConfirm) {
+      final name = source.photoName;
+      if (chip == l10n.chatYes && name != null) {
+        _send(name, inputKind: 'photo');
+      } else {
+        _add(UserText(chip));
+        _add(BotNote(NoteKind.photoUnknown, l10n.chatTypeIt));
+      }
+      return;
+    }
+    _send(chip);
+  }
+
+  /// Stores the person's bin for [answer]; a saved one is answered again.
+  Future<CorrectionOutcome> _correct(BotAnswer answer, String category) async {
+    final service = ref.read(classificationServiceProvider);
+    final item = answer.result.classification.itemName;
+    final outcome = await service.correct(item, category);
+    if (outcome is CorrectionSaved) {
+      await _answer(
+        () => service.classify(item),
+        item: item,
+        replies: const [],
+        earlierItem: null,
+        inputKind: 'text',
+      );
+    }
+    return outcome;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final newestFirst = _thread.reversed.toList();
+    return Column(
+      children: [
+        const ModelBanner(),
+        Expanded(
+          // Reversed, so the newest message sits at the bottom and the list
+          // follows it as the chat grows.
+          child: ListView(
+            reverse: true,
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            children: [
+              if (_busy) const ThinkingBubble(),
+              for (final (index, message) in newestFirst.indexed)
+                MessageView(
+                  message: message,
+                  latest: index == 0 && !_busy,
+                  onChip: (chip) => _onChip(message, chip),
+                  onCorrect: message is BotAnswer
+                      ? (category) => _correct(message, category)
+                      : null,
+                  onFindDropOff: widget.onFindDropOff,
+                ),
+            ],
+          ),
+        ),
+        InputBar(
+          controller: _input,
+          enabled: !_busy,
+          hint: l10n.scanHint,
+          onSend: () => _send(_input.text),
+          onPhoto: _sendPhoto,
+        ),
+      ],
+    );
+  }
+}

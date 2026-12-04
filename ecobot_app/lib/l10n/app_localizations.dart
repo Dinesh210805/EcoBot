@@ -100,11 +100,11 @@ abstract class AppLocalizations {
   /// **'EcoBot'**
   String get appTitle;
 
-  /// No description provided for @tabScan.
+  /// No description provided for @tabAsk.
   ///
   /// In en, this message translates to:
-  /// **'Scan'**
-  String get tabScan;
+  /// **'Ask'**
+  String get tabAsk;
 
   /// No description provided for @tabHistory.
   ///
@@ -124,12 +124,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
-  /// No description provided for @scanPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'What are you throwing away?'**
-  String get scanPrompt;
-
   /// No description provided for @scanHint.
   ///
   /// In en, this message translates to:
@@ -148,29 +142,59 @@ abstract class AppLocalizations {
   /// **'Take a photo'**
   String get takePhoto;
 
-  /// No description provided for @photoConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'From your photo. Is that right? Fix the name if not, then tap the arrow.'**
-  String get photoConfirm;
-
   /// No description provided for @photoUnknown.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t tell what that is. Type its name instead.'**
   String get photoUnknown;
 
-  /// No description provided for @recent.
+  /// No description provided for @chatGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Recent'**
-  String get recent;
+  /// **'Hi! I\'m EcoBot. Tell me what you\'re throwing away, and I\'ll tell you which bin it goes in.'**
+  String get chatGreeting;
 
-  /// No description provided for @checking.
+  /// No description provided for @chatThinking.
   ///
   /// In en, this message translates to:
-  /// **'Checking…'**
-  String get checking;
+  /// **'EcoBot is thinking…'**
+  String get chatThinking;
+
+  /// No description provided for @chatPhotoConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks like {name}. Is that right?'**
+  String chatPhotoConfirm(String name);
+
+  /// No description provided for @chatYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get chatYes;
+
+  /// No description provided for @chatNotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'No, it\'s something else'**
+  String get chatNotIt;
+
+  /// No description provided for @chatTypeIt.
+  ///
+  /// In en, this message translates to:
+  /// **'No problem. Type what it is and I\'ll take it from there.'**
+  String get chatTypeIt;
+
+  /// No description provided for @yourPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get yourPhoto;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
 
   /// No description provided for @classifyFailed.
   ///
@@ -303,24 +327,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// No description provided for @replyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Your answer'**
-  String get replyHint;
-
-  /// No description provided for @reply.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer'**
-  String get reply;
-
-  /// No description provided for @gaveUp.
-  ///
-  /// In en, this message translates to:
-  /// **'EcoBot could not place this item.'**
-  String get gaveUp;
 
   /// No description provided for @searchHistory.
   ///

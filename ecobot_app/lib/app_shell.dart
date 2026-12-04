@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ecobot_app/features/history/history_screen.dart';
 import 'package:ecobot_app/features/nearby/nearby_screen.dart';
-import 'package:ecobot_app/features/scan/scan_screen.dart';
+import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
@@ -54,7 +54,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          ScanScreen(
+          ChatScreen(
             onFindDropOff: (category) {
               ref.read(nearbyCategoryProvider.notifier).state = category;
               _select(_nearbyTab);
@@ -69,8 +69,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         onDestinationSelected: _select,
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.search_rounded),
-            label: l10n.tabScan,
+            icon: const Icon(Icons.chat_bubble_rounded),
+            label: l10n.tabAsk,
           ),
           NavigationDestination(
             icon: const Icon(Icons.history_rounded),

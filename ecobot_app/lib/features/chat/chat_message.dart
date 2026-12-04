@@ -1,0 +1,100 @@
+import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/services/classification_service.dart';
+
+/// One message in the chat thread.
+///
+/// - Contract: immutable. The thread is a list the chat screen replaces,
+///   never edits; it lives only while the screen does (a fresh chat each
+///   launch; History keeps the answers).
+sealed class ChatMessage {
+  const ChatMessage();
+}
+
+/// What the person typed or tapped.
+final class UserText extends ChatMessage {
+  const UserText(this.text);
+  final String text;
+}
+
+/// A photo the person sent, shown as a small picture.
+final class UserPhoto extends ChatMessage {
+  const UserPhoto(this.path);
+  final String path;
+}
+
+/// EcoBot's answer to [item] after [replies] to its questions.
+///
+/// [earlierItem] is what the answer was a follow-up to, if anything.
+final class BotAnswer extends ChatMessage {
+  const BotAnswer({
+    required this.result,
+    required this.item,
+    this.replies = const [],
+    this.earlierItem,
+  });
+
+  final ClassificationResult result;
+  final String item;
+  final List<String> replies;
+  final String? earlierItem;
+
+  /// True when the answer is a question the next message should reply to.
+  bool get asks =>
+      (result.classification.clarificationQuestion?.isNotEmpty ?? false) &&
+      replies.length < ClassificationService.maxReplies;
+}
+
+/// What a [BotNote] is for; decides what its chips do.
+enum NoteKind { greeting, photoConfirm, photoUnknown, failed }
+
+/// A line from EcoBot that is not an answer: the greeting, a photo check, or
+/// "something went wrong". [chips] are tap-able; [photoName] is the name read
+/// from a photo, for [NoteKind.photoConfirm].
+final class BotNote extends ChatMessage {
+  const BotNote(this.kind, this.text, {this.chips = const [], this.photoName});
+
+  final NoteKind kind;
+  final String text;
+  final List<String> chips;
+  final String? photoName;
+}
+
+/// What to ask `ClassificationService.classify` for after [text].
+typedef ChatTurn = ({String item, List<String> replies, String? earlierItem});
+
+/// Reads [text] against the [thread] so far (oldest first).
+///
+/// - After a question, [text] answers it: same item, one more reply.
+/// - Otherwise [text] is a new item, and the last real answer's item rides
+///   along as `earlierItem`, so "and the lid?" can be understood.
+ChatTurn planTurn(List<ChatMessage> thread, String text) {
+  final last = _lastAnswer(thread);
+  if (last != null && last.asks) {
+    return (
+      item: last.item,
+      replies: [...last.replies, text],
+      earlierItem: last.earlierItem,
+    );
+  }
+  final answered = last?.result.classification;
+  final earlier =
+      answered == null || answered.category == PromptContract.unknownCategory
+      ? null
+      : answered.itemName;
+  return (item: text, replies: const <String>[], earlierItem: earlier);
+}
+
+/// The last bot answer, unless a note came after it (a note starts afresh).
+BotAnswer? _lastAnswer(List<ChatMessage> thread) {
+  for (final message in thread.reversed) {
+    switch (message) {
+      case BotAnswer():
+        return message;
+      case BotNote():
+        return null;
+      case UserText() || UserPhoto():
+        continue;
+    }
+  }
+  return null;
+}

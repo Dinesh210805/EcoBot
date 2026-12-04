@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/features/history/history_screen.dart';
 import 'package:ecobot_app/features/nearby/nearby_screen.dart';
-import 'package:ecobot_app/features/scan/scan_screen.dart';
+import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
@@ -17,7 +17,7 @@ import 'package:ecobot_app/providers.dart';
 
 import 'classification_service_test.dart' show FakeConnectivity;
 import 'history_screen_test.dart' show MemoryHistory, row;
-import 'scan_screen_test.dart'
+import 'fakes.dart'
     show FakeClassificationService, FakeHistoryService, NoModelManager;
 
 const _facility = <String, Object?>{
@@ -78,8 +78,9 @@ Future<void> expectAccessible(WidgetTester tester) async {
   handle.dispose();
 }
 
-/// Scan with the red card for "cell: AA battery".
-Future<void> pumpScanWithCard(
+/// The chat with the red card for "cell: AA battery", answered by tapping
+/// the quick reply, as a user would.
+Future<void> pumpChatWithCard(
   WidgetTester tester, {
   double textScale = 1,
   AppTheme theme = AppTheme.poster,
@@ -87,7 +88,7 @@ Future<void> pumpScanWithCard(
 }) async {
   await tester.pumpWidget(
     app(
-      const Scaffold(body: ScanScreen()),
+      const Scaffold(body: ChatScreen()),
       textScale: textScale,
       theme: theme,
       modelManager: modelManager,
@@ -96,14 +97,11 @@ Future<void> pumpScanWithCard(
   await tester.enterText(find.byType(TextField), 'cell');
   await tester.tap(find.byTooltip('Get answer'));
   await tester.pumpAndSettle();
-  // At large text sizes the reply box is below the fold; scroll as a user would.
-  await tester.scrollUntilVisible(
-    find.text('Answer'),
-    100,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await tester.enterText(find.byType(TextField).last, 'AA battery');
-  await tester.tap(find.text('Answer'));
+  // At large text sizes the chip can sit past the fold; scroll as a user would.
+  final chip = find.widgetWithText(ActionChip, 'AA battery');
+  await tester.ensureVisible(chip);
+  await tester.pumpAndSettle();
+  await tester.tap(chip);
   await tester.pumpAndSettle();
 }
 
@@ -120,20 +118,20 @@ void main() {
   });
 
   for (final theme in AppTheme.values) {
-    testWidgets('${theme.name}: Scan with a result card', (tester) async {
-      await pumpScanWithCard(tester, theme: theme);
+    testWidgets('${theme.name}: Chat with a result card', (tester) async {
+      await pumpChatWithCard(tester, theme: theme);
       expect(find.text('Hazardous'), findsOneWidget);
       await expectAccessible(tester);
     });
 
     testWidgets(
-      '${theme.name}: Scan with a result card does not overflow at 200% text',
+      '${theme.name}: Chat with a result card does not overflow at 200% text',
       (tester) async {
         tester.view.physicalSize = const Size(1080, 2340);
         tester.view.devicePixelRatio = 3;
         addTearDown(tester.view.reset);
 
-        await pumpScanWithCard(tester, textScale: 2, theme: theme);
+        await pumpChatWithCard(tester, textScale: 2, theme: theme);
 
         expect(find.text('Hazardous'), findsOneWidget);
         expect(tester.takeException(), isNull);

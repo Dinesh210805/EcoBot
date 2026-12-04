@@ -24,11 +24,11 @@ import 'package:ecobot_app/features/nearby/nearby_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 
 import 'package:ecobot_app/core/services/classification_service.dart';
-import 'package:ecobot_app/features/scan/scan_screen.dart';
+import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 
 import '../test/accessibility_test.dart' show app;
-import '../test/scan_screen_test.dart' show FakeClassificationService;
+import '../test/fakes.dart' show FakeClassificationService;
 import '../test/history_screen_test.dart' show MemoryHistory, row;
 
 /// A model manager that reports the offline model as ready, so the
@@ -59,6 +59,9 @@ class ShowcaseService extends FakeClassificationService {
           'bin_label': 'Hazardous Waste',
           'recyclable': false,
           'confidence': 'high',
+          'reply':
+              "Careful with this one! Old batteries are hazardous, so they "
+              'never go in the regular dustbin.',
           'reason':
               'Batteries hold heavy metals and can catch fire when crushed.',
           'preparation_steps': [
@@ -156,7 +159,7 @@ void main() {
       _phone(tester);
       await tester.pumpWidget(
         app(
-          const Scaffold(body: SafeArea(child: ScanScreen())),
+          const Scaffold(body: SafeArea(child: ChatScreen())),
           theme: theme,
           modelManager: ReadyModelManager.new,
           service: ShowcaseService(),
@@ -165,6 +168,9 @@ void main() {
       await _decodeImages(tester);
       await tester.enterText(find.byType(TextField), 'used AA battery');
       await tester.tap(find.byTooltip('Get answer'));
+      await tester.pumpAndSettle();
+      // Show the start of EcoBot's answer, as a user sees it arrive.
+      await tester.ensureVisible(find.textContaining('Careful with this one'));
       await tester.pumpAndSettle();
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
