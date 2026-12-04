@@ -61,6 +61,7 @@ dependencies:
   shared_preferences: ^2.3.4
   crypto: ^3.0.8
   flutter_secure_storage: ^10.0.0
+  package_info_plus: ^9.0.1
 
 dev_dependencies:
   flutter_test:
@@ -86,3 +87,4 @@ flutter:
     - assets/pack/
     - assets/models.json
     - assets/images/
+    - assets/THIRD_PARTY_NOTICES.md

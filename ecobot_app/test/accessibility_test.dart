@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:ecobot_app/app/theme.dart';
+import 'package:ecobot_app/features/history/history_screen.dart';
+import 'package:ecobot_app/features/nearby/nearby_screen.dart';
+import 'package:ecobot_app/features/scan/scan_screen.dart';
+import 'package:ecobot_app/features/settings/settings_screen.dart';
+import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/services/history_service.dart';
+import 'package:ecobot_app/providers.dart';
+
+import 'classification_service_test.dart' show FakeConnectivity;
+import 'history_screen_test.dart' show MemoryHistory, row;
+import 'scan_screen_test.dart'
+    show FakeClassificationService, FakeHistoryService, NoModelManager;
+
+const _facility = <String, Object?>{
+  'name': 'Koramangala E-waste Centre',
+  'city': 'Bengaluru',
+  'address': '80 Feet Road',
+  'lat': 12.93,
+  'lng': 77.62,
+  'phone': '080 1234 5678',
+  'source': 'CPCB list',
+  'source_date': '2026-11-01',
+  'accepts': ['e_waste', 'hazardous'],
+};
+
+/// [screen] inside the app's theme, strings and test providers.
+Widget app(Widget screen, {double textScale = 1, HistoryService? history}) {
+  return ProviderScope(
+    overrides: [
+      classificationServiceProvider.overrideWithValue(
+        FakeClassificationService(),
+      ),
+      historyServiceProvider.overrideWithValue(history ?? FakeHistoryService()),
+      modelManagerProvider.overrideWith(NoModelManager.new),
+      connectivityServiceProvider.overrideWithValue(
+        FakeConnectivity(online: false),
+      ),
+      facilitiesProvider.overrideWith((ref) async => [_facility]),
+      packVersionProvider.overrideWith((ref) async => 1),
+    ],
+    child: MaterialApp(
+      theme: buildTheme(Brightness.light),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: screen,
+    ),
+  );
+}
+
+Future<void> expectAccessible(WidgetTester tester) async {
+  final handle = tester.ensureSemantics();
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  handle.dispose();
+}
+
+/// Scan with the red card for "cell: AA battery".
+Future<void> pumpScanWithCard(
+  WidgetTester tester, {
+  double textScale = 1,
+}) async {
+  await tester.pumpWidget(
+    app(const Scaffold(body: ScanScreen()), textScale: textScale),
+  );
+  await tester.enterText(find.byType(TextField), 'cell');
+  await tester.tap(find.byTooltip('Get answer'));
+  await tester.pumpAndSettle();
+  // At large text sizes the reply box is below the fold; scroll as a user would.
+  await tester.scrollUntilVisible(
+    find.text('Answer'),
+    100,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.enterText(find.byType(TextField).last, 'AA battery');
+  await tester.tap(find.text('Answer'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    PackageInfo.setMockInitialValues(
+      appName: 'EcoBot',
+      packageName: 'com.ecobot.app',
+      version: '1.0.0',
+      buildNumber: '1',
+      buildSignature: '',
+    );
+  });
+
+  testWidgets('Scan with a result card', (tester) async {
+    await pumpScanWithCard(tester);
+    expect(find.text('Hazardous'), findsOneWidget);
+    await expectAccessible(tester);
+  });
+
+  testWidgets('Scan with a result card does not overflow at 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await pumpScanWithCard(tester, textScale: 2);
+
+    expect(find.text('Hazardous'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('History', (tester) async {
+    await tester.pumpWidget(
+      app(
+        const Scaffold(body: HistoryScreen()),
+        history: MemoryHistory([row('1', 'plastic bottle')]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('plastic bottle'), findsOneWidget);
+    await expectAccessible(tester);
+  });
+
+  testWidgets('Nearby (list)', (tester) async {
+    await tester.pumpWidget(app(const Scaffold(body: NearbyScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('Koramangala E-waste Centre'), findsOneWidget);
+    await expectAccessible(tester);
+  });
+
+  testWidgets('Settings', (tester) async {
+    await tester.pumpWidget(app(const SettingsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Cloud provider'), findsWidgets);
+    await expectAccessible(tester);
+  });
+}

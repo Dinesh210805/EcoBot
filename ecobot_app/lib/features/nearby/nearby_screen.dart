@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/geo/facility_ranking.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
@@ -15,7 +14,7 @@ import 'package:ecobot_app/providers.dart';
 ///
 /// - Contract: opening the tab never asks for location; "Use my location"
 ///   does. The category filter starts from `nearbyCategoryProvider`.
-/// - Reads: `facilities` (via `AppDatabase.facilities`), the saved location.
+/// - Reads: `facilities` (via `facilitiesProvider`), the saved location.
 ///   The map's tiles are the only network use, and only when online.
 class NearbyScreen extends ConsumerStatefulWidget {
   const NearbyScreen({super.key});
@@ -37,7 +36,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
   }
 
   Future<void> _load() async {
-    final rows = await AppDatabase.facilities();
+    final rows = await ref.read(facilitiesProvider.future);
     final saved = await ref.read(locationServiceProvider).saved();
     if (!mounted) return;
     setState(() {

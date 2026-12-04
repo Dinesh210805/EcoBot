@@ -1,0 +1,18 @@
+# Third-party notices
+
+EcoBot uses or adapts the work below. Files copied from another project keep their original
+copyright header. Files ported to another language say so in their first comment, together
+with what changed.
+
+| Work | Used for | Licence | Source |
+|---|---|---|---|
+| flutter_edge_ai / flutter_gemma (© Sasha Denisov) | LLM and embedding runtime, model downloads, vector store | MIT | https://github.com/DenisovAV/flutter_gemma |
+| flutter_gemma example app (© Sasha Denisov) | `services/model_download_service.dart` → `GemmaModelInstaller.download`; `services/auth_token_service.dart` → `HfTokenStore` (keystore instead of prefs); `model_download_screen.dart` → `ModelsScreen` (adapted) | MIT | `example/lib/` in the repository above |
+| Google AI Edge Gallery (© Google LLC) | Model allowlist schema, download gating, HF OAuth pattern (ported from Kotlin, not copied) | Apache-2.0 | https://github.com/google-ai-edge/gallery |
+| Material Symbols (© Google LLC) | UI icons | Apache-2.0 | https://github.com/google/material-design-icons |
+| Fluent Emoji (© Microsoft) | Category and item illustrations | MIT | https://github.com/microsoft/fluentui-emoji |
+| Gemma 4 E2B / E4B weights | On-device classifier, downloaded at runtime | Gemma Terms of Use | https://ai.google.dev/gemma/terms |
+| EmbeddingGemma 2 Text 270M weights | On-device retrieval embeddings, downloaded at runtime | Apache-2.0 | https://huggingface.co/litert-community/embeddinggemma-2-text-270m-litert-lm |
+
+Apache-2.0 works: modified files carry a notice of change. If an upstream NOTICE file exists,
+its contents are reproduced in the app's About → Licences screen (Flutter's `LicenseRegistry`).

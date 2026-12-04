@@ -466,6 +466,60 @@ abstract class AppLocalizations {
   /// **'Diagnostics'**
   String get diagnostics;
 
+  /// No description provided for @diagnosticsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the test set on this phone'**
+  String get diagnosticsExplain;
+
+  /// No description provided for @modelChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get modelChecking;
+
+  /// No description provided for @modelNotDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not downloaded'**
+  String get modelNotDownloaded;
+
+  /// No description provided for @modelDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {percent}%'**
+  String modelDownloading(int percent);
+
+  /// No description provided for @modelNeedsToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a Hugging Face token'**
+  String get modelNeedsToken;
+
+  /// No description provided for @modelReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get modelReady;
+
+  /// No description provided for @modelProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem. Tap to see.'**
+  String get modelProblem;
+
+  /// No description provided for @showKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the key'**
+  String get showKey;
+
+  /// No description provided for @baseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get baseUrl;
+
   /// No description provided for @about.
   ///
   /// In en, this message translates to:

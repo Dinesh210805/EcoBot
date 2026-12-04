@@ -73,7 +73,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P5.2 Scan + result card + Why panel (F14, F5)~~ — done 2026-12-04 07:44 (≤ 3 taps phone check open)
 - [x] ~~P5.3 History: search, delete (F7)~~ — done 2026-12-04 07:48 (phone check open)
 - [x] ~~P5.4 Nearby: offline list + map (F8)~~ — done 2026-12-04 07:53 (phone check open)
-- [ ] P5.5 Settings shrink; licences screen
+- [x] ~~P5.5 Settings shrink; licences screen~~ — done 2026-12-04 08:10 (TalkBack phone check open)
 
 **Phase 6 — Facility data**
 - [ ] P6.1 Parse the CPCB authorised recycler list

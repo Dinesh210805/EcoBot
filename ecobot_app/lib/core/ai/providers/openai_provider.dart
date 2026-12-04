@@ -36,24 +36,6 @@ class OpenAIProvider implements CloudProvider {
   bool get isAvailable => apiKey.isNotEmpty;
 
   @override
-  Future<List<String>> fetchModels() async {
-    if (!isAvailable) return [];
-    try {
-      final url = '${baseUrl.endsWith('/') ? baseUrl : '$baseUrl/'}models';
-      final response = await _dio.get(
-        url,
-        options: Options(headers: {'Authorization': 'Bearer $apiKey'}),
-      );
-      final data = response.data;
-      final List models = data['data'] ?? [];
-      return models.map((m) => m['id'] as String).toList();
-    } catch (e) {
-      print('[OpenAIProvider] fetchModels failed: $e');
-      return [];
-    }
-  }
-
-  @override
   Future<WasteClassification?> classify(String itemName) async {
     return _classifyWithMessages([
       {'role': 'user', 'content': 'Classify this waste item: $itemName'},

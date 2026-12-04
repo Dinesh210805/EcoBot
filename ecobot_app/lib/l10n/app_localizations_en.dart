@@ -248,6 +248,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnostics => 'Diagnostics';
 
   @override
+  String get diagnosticsExplain => 'Run the test set on this phone';
+
+  @override
+  String get modelChecking => 'Checking…';
+
+  @override
+  String get modelNotDownloaded => 'Not downloaded';
+
+  @override
+  String modelDownloading(int percent) {
+    return 'Downloading $percent%';
+  }
+
+  @override
+  String get modelNeedsToken => 'Needs a Hugging Face token';
+
+  @override
+  String get modelReady => 'Ready';
+
+  @override
+  String get modelProblem => 'Problem. Tap to see.';
+
+  @override
+  String get showKey => 'Show or hide the key';
+
+  @override
+  String get baseUrl => 'Base URL';
+
+  @override
   String get about => 'About';
 
   @override

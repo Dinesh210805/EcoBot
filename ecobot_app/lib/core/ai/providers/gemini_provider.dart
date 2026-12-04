@@ -34,27 +34,6 @@ class GeminiProvider implements CloudProvider {
   bool get isAvailable => apiKey.isNotEmpty;
 
   @override
-  Future<List<String>> fetchModels() async {
-    if (!isAvailable) return [];
-    try {
-      final url =
-          'https://generativelanguage.googleapis.com/v1beta/models?key=$apiKey';
-      final response = await _dio.get(url);
-      final data = response.data;
-      final List models = data['models'] ?? [];
-      return models
-          .map((m) => m['name'] as String? ?? '')
-          .where((n) => n.isNotEmpty)
-          .map((n) => n.startsWith('models/') ? n.substring(7) : n)
-          .where((n) => !n.contains('evaluation') && !n.contains('tuned'))
-          .toList();
-    } catch (e) {
-      print('[GeminiProvider] fetchModels failed: $e');
-      return [];
-    }
-  }
-
-  @override
   Future<WasteClassification?> classify(String itemName) async {
     return _classifyWithContent([
       {'text': 'Classify this waste item: $itemName'},

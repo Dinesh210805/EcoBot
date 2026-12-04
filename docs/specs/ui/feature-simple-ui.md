@@ -1,6 +1,6 @@
 # Simple UI: three tabs, a result card that puts the bin first, history, nearby drop-off points and a small settings screen (P5.1–P5.5, F14, F5, F6, F3, F7, F8)
 
-> **Status:** in progress. **Written:** 2026-12-04. **Branch:** main.
+> **Status:** done on the laptop; phone checks open (≤ 3 taps, search/delete, Nearby offline, TalkBack). **Written:** 2026-12-04. **Branch:** main.
 
 ## 1. Goal
 
@@ -201,7 +201,7 @@ by default), Diagnostics, About and licences.
 - Phone check: in airplane mode with location on, the nearest facility is first and shows a distance; with
   location off, the list is by city and says "Turn on location to sort by distance".
 
-### - [ ] P5.5 Settings shrink, licences, delete onboarding; accessibility checks
+### - [x] P5.5 Settings shrink, licences, delete onboarding; accessibility checks
 
 **What changes**
 - `lib/features/settings/settings_screen.dart`: rewritten under 400 lines with four sections: Offline model

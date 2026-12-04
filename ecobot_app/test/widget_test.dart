@@ -31,7 +31,7 @@ void main() {
             ModelCatalog.parse(File('assets/models.json').readAsStringSync()),
           ),
         ],
-        child: EcoBotApp(apiConfig: config, setupComplete: true),
+        child: EcoBotApp(apiConfig: config),
       ),
     );
     await tester.pump();

@@ -281,7 +281,7 @@ flowchart LR
 
 | Screen | What is on it, top to bottom |
 |---|---|
-| **Scan** | Model status banner only when it matters ("Download the offline model, 2.6 GB"); one text field "What are you throwing away?" with a camera icon button; recent 3 items as chips |
+| **Scan** | Prompt and one text field "What are you throwing away?" with send and camera buttons; the model status banner below the field, only when the model is not ready (below, so 200% text never pushes the input off screen); recent 3 items as chips; then the result card, or the question with a reply box |
 | **Result card** | Big bin block: bin colour + category label + icon (e.g. 🔋 "Hazardous, red bin"); safety note in an error-coloured box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; footer: confidence, "Why?" (source + passages), "Wrong?" |
 | **Clarify** | The question in plain words, a text field, two or three suggested answers as chips when the model gives them |
 | **History** | Search field; list rows with icon, item, bin colour dot + label, date; swipe to delete |
@@ -296,9 +296,12 @@ Rules:
 - **Touch targets ≥ 48 dp**, semantic labels on every icon button, layouts that reflow at 200%
   text.
 - **All strings in ARB** from day one, so the v1.1 Hindi UI is a translation, not a refactor.
-- **Icons:** Material Symbols Rounded for the UI (`material_symbols_icons`). One Fluent Emoji
-  flat SVG per category and for common items (battery, bottle, banana peel, phone, paint can),
-  bundled under `assets/icons/`. Only the files we use ship.
+- **Icons:** Flutter's built-in rounded Material icons, one per category (`BinStyle` in
+  `lib/core/ui/bin_style.dart`; no icon package or SVG assets; see `docs/specs/ui/feature-simple-ui.md`).
+- **Location:** Nearby never asks for location when it opens; "Use my location" does. The app
+  never sends location anywhere (no IP geolocation, no reverse geocoding).
+- **Built (P5.1–P5.5):** `ScanScreen`, `ResultCard`, `HistoryScreen`, `NearbyScreen`,
+  `SettingsScreen`, `AppShell`; strings in `lib/l10n/app_en.arb`.
 - **Ported:** the model download and downloaded-models screens start from the `flutter_gemma`
   example (`model_download_screen.dart`, `downloaded_models_screen.dart`), restyled to this
   layout.

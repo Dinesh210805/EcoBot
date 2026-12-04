@@ -152,7 +152,6 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _ModelBanner(),
         Text(l10n.scanPrompt, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         TextField(
@@ -178,6 +177,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             ),
           ),
         ),
+        // Below the input, so large text never pushes the input off screen.
+        const SizedBox(height: 12),
+        const _ModelBanner(),
         if (_recent.isNotEmpty) ...[
           const SizedBox(height: 8),
           Wrap(
@@ -295,19 +297,27 @@ class _ModelBanner extends ConsumerWidget {
     };
     if (message == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Card(
         color: Theme.of(context).colorScheme.secondaryContainer,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-          child: Row(
+          // A column, not a row: at large text sizes a side-by-side button
+          // squeezes the message into a sliver and pushes the input away.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: Text(message)),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ModelsScreen()),
+              Text(message),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ModelsScreen(),
+                    ),
+                  ),
+                  child: Text(l10n.getModel),
                 ),
-                child: Text(l10n.getModel),
               ),
             ],
           ),
