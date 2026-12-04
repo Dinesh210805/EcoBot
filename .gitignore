@@ -45,3 +45,7 @@ Thumbs.db
 ecobot_app/android/key.properties
 *.jks
 *.keystore
+
+# Scraped Earth911 articles: copyrighted, re-fetchable with scraping/crawl_earth911.py.
+# Only the distilled facts in data/processed/ are committed.
+data/raw/earth911/

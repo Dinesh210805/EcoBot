@@ -15,6 +15,7 @@ the right bin, how to prepare it, and where to drop it off.**
 ![On-device AI](https://img.shields.io/badge/AI-Gemma%204%20on--device-4285F4?logo=google&logoColor=white)
 ![Offline first](https://img.shields.io/badge/works-offline-2E7D32)
 ![Privacy](https://img.shields.io/badge/privacy-no%20server-1B1B1B)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Features](#features) · [How it works](#how-it-works) · [Get the app](#get-the-app) ·
 [Build from source](#build-from-source) · [Testing](#testing-and-ci) · [Docs](#documentation)
@@ -258,9 +259,9 @@ Issues and pull requests are welcome.
 
 ## License
 
-No licence has been chosen for this repository yet, so all rights are reserved by default. The
-third-party code, models, data and fonts that EcoBot uses keep their own licences, listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+EcoBot is released under the [MIT License](LICENSE). The third-party code, models, data and fonts it
+uses keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Gemma
+models are under Google's Gemma terms and are downloaded by the user, not shipped with the app.
 
 ## Acknowledgements
 

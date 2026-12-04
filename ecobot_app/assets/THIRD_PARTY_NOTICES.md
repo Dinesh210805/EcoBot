@@ -15,6 +15,7 @@ with what changed.
 | All India Pincode Directory (Department of Posts, Government of India) | Facility locations, derived offline (`scraping/geocode_facilities.py`) | Government Open Data License – India | https://www.indiapost.gov.in/vas/pages/findpincode.aspx |
 | IndiaPIN (© 2022 Harshvardhan) | The republished pincode directory with latitude and longitude | MIT | https://github.com/harshvardhaniimi/IndiaPIN |
 | OpenStreetMap map tiles (© OpenStreetMap contributors) | The Nearby map, only when online; attribution shown on the map | ODbL (data), tile usage policy | https://www.openstreetmap.org/copyright |
+| Earth911 recycling guides (© Earth911, Inc.) | Source articles for `data/processed/disposal_guides.json`. Each was distilled by an LLM into short, reworded disposal facts mapped to CPCB categories. The articles themselves are not redistributed (`data/raw/earth911/` is git-ignored) | Earth911 terms of use | https://earth911.com/recycling-guide/ |
 | Archivo Black (© 2017 The Archivo Black Project Authors) | Poster theme headings, bundled in `ecobot_app/assets/fonts/` | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/archivoblack |
 | VT323 (© 2011 The VT323 Project Authors) | Pixel and Night theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/vt323 |
 | Righteous (© 2011 Brian J. Bonislawsky, Astigmatic) | 70s theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/righteous |
