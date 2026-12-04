@@ -8,7 +8,6 @@ import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
-import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
@@ -76,8 +75,10 @@ class FakeHistoryService extends HistoryService {
   }) async => saved.add(result);
 
   @override
-  Future<List<WasteClassification>> getHistory({int limit = 50}) async =>
-      const [];
+  Future<List<WasteClassification>> getHistory({
+    String query = '',
+    int limit = 50,
+  }) async => const [];
 }
 
 /// A model manager that reports "no model" and touches no files.

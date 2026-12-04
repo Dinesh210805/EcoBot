@@ -150,7 +150,7 @@ by default), Diagnostics, About and licences.
 - Phone check: on first launch, type "paint can" and tap send: a red Hazardous card is on screen after at most
   3 taps from launch.
 
-### - [ ] P5.3 History: search, swipe to delete, clear all (F7)
+### - [x] P5.3 History: search, swipe to delete, clear all (F7)
 
 **What changes**
 - `lib/core/services/history_service.dart`: `getHistory({String query = '', int limit = 50})` filters by

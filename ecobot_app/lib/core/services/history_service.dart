@@ -41,10 +41,18 @@ class HistoryService {
     });
   }
 
-  Future<List<WasteClassification>> getHistory({int limit = 50}) async {
+  /// The newest [limit] answers, newest first. A non-empty [query] keeps
+  /// only items whose name contains it, ignoring case.
+  Future<List<WasteClassification>> getHistory({
+    String query = '',
+    int limit = 50,
+  }) async {
     final db = await AppDatabase.database;
+    final text = query.trim();
     final rows = await db.query(
       'history',
+      where: text.isEmpty ? null : r"item_name LIKE ? ESCAPE '\'",
+      whereArgs: text.isEmpty ? null : ['%${_escapeLike(text)}%'],
       orderBy: 'timestamp DESC',
       limit: limit,
     );
@@ -74,22 +82,20 @@ class HistoryService {
         .toList();
   }
 
+  /// Deletes the one answer with [id]; other rows are untouched.
+  Future<void> deleteEntry(String id) async {
+    final db = await AppDatabase.database;
+    await db.delete('history', where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> clearHistory() async {
     final db = await AppDatabase.database;
     await db.delete('history');
   }
 
-  Future<int> getItemCount() async {
-    final db = await AppDatabase.database;
-    final result = await db.rawQuery('SELECT COUNT(*) as count FROM history');
-    return result.first['count'] as int? ?? 0;
-  }
-
-  Map<String, int> getCategoryBreakdown(List<WasteClassification> items) {
-    final breakdown = <String, int>{};
-    for (final item in items) {
-      breakdown[item.category] = (breakdown[item.category] ?? 0) + 1;
-    }
-    return breakdown;
-  }
+  /// [text] with LIKE's wildcards (and the escape character) escaped.
+  static String _escapeLike(String text) => text
+      .replaceAll(r'\', r'\\')
+      .replaceAll('%', r'\%')
+      .replaceAll('_', r'\_');
 }
