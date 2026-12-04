@@ -1,23 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ecobot_app/features/history/history_screen.dart';
-import 'package:ecobot_app/features/map/map_screen.dart';
+import 'package:ecobot_app/features/nearby/nearby_screen.dart';
 import 'package:ecobot_app/features/scan/scan_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/providers.dart';
 
 /// The app frame: three tabs (Scan, History, Nearby) and a settings gear.
 ///
 /// - Contract: Scan is the first tab. "Find a drop-off point" on a result
 ///   switches to Nearby.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   static const _historyTab = 1;
   static const _nearbyTab = 2;
   int _tab = 0;
@@ -52,9 +54,14 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _tab,
         children: [
-          ScanScreen(onFindDropOff: (_) => _select(_nearbyTab)),
+          ScanScreen(
+            onFindDropOff: (category) {
+              ref.read(nearbyCategoryProvider.notifier).state = category;
+              _select(_nearbyTab);
+            },
+          ),
           HistoryScreen(key: ValueKey(_historyVisits)),
-          const MapScreen(),
+          const NearbyScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(

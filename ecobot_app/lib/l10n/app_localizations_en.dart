@@ -189,6 +189,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnOnLocation => 'Turn on location to sort by distance';
 
   @override
+  String get useMyLocation => 'Update my location';
+
+  @override
   String get directions => 'Directions';
 
   @override

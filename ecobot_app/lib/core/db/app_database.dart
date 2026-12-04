@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:ecobot_app/core/geo/haversine.dart';
 
 /// The app's single SQLite database (`ecobot.db`), schema version 4.
 ///
@@ -137,17 +136,12 @@ class AppDatabase {
     return int.tryParse(rows.first['value'].toString());
   }
 
-  /// Facilities nearest to a point, optionally only those accepting
-  /// [category].
+  /// Every facility, or only those accepting [category], in no order.
   ///
-  /// - Contract: each row has the `facilities` columns plus `accepts` (the
-  ///   accepted categories joined with ", ") and `distance_km`, sorted nearest
-  ///   first.
-  static Future<List<Map<String, dynamic>>> getNearbyFacilities(
-    double latitude,
-    double longitude, {
+  /// - Contract: each row has the `facilities` columns plus `accepts`, the
+  ///   accepted categories as a `List<String>`. `rankFacilities` orders them.
+  static Future<List<Map<String, Object?>>> facilities({
     String? category,
-    int limit = 10,
   }) async {
     final db = await database;
     final hasCategory = category != null && category.isNotEmpty;
@@ -158,23 +152,14 @@ class AppDatabase {
       where: hasCategory ? 'accepts_json LIKE ?' : null,
       whereArgs: hasCategory ? ['%"$category"%'] : null,
     );
-
-    final withDistance = rows.map((row) {
-      final accepts = (jsonDecode(row['accepts_json'] as String) as List)
-          .join(', ');
-      final distance = haversineDistance(
-        latitude,
-        longitude,
-        row['lat'] as double,
-        row['lng'] as double,
-      );
-      return {...row, 'accepts': accepts, 'distance_km': distance};
-    }).toList();
-
-    withDistance.sort(
-      (a, b) =>
-          (a['distance_km'] as double).compareTo(b['distance_km'] as double),
-    );
-    return withDistance.take(limit).toList();
+    return [
+      for (final row in rows)
+        {
+          ...row,
+          'accepts': List<String>.from(
+            jsonDecode(row['accepts_json'] as String) as List,
+          ),
+        },
+    ];
   }
 }

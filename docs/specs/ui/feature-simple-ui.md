@@ -167,7 +167,7 @@ by default), Diagnostics, About and licences.
 - `flutter test test/history_screen_test.dart` passes: swiping a row removes only that row.
 - Phone check: on the phone, searching "bottle" shows only bottle rows, and swiping one away removes only it.
 
-### - [ ] P5.4 Nearby: offline list, map toggle, Directions (F8)
+### - [x] P5.4 Nearby: offline list, map toggle, Directions (F8)
 
 **What changes**
 - `lib/core/geo/facility_ranking.dart` (new): `rankFacilities(rows, {LatLng? from})`, pure; distance from
@@ -182,7 +182,11 @@ by default), Diagnostics, About and licences.
   (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>`, opened externally, so the maps app
   handles it) and "Call" when a phone number exists; each row shows its source and date.
 - `lib/core/geo/location_service.dart`: delete `_tryIpGeo` and its `dio` import (the package stays; the
-  cloud providers use it); GPS, then the saved location.
+  cloud providers use it). Also delete `_reverseGeocode` (found while building: it sent every GPS fix to
+  `nominatim.openstreetmap.org` for a city name nobody needs, the same F11 breach). What is left:
+  `saved()` (no prompt) and `current()` (GPS, saved for next time).
+- Opening Nearby uses only the saved location, so the app never asks for location at launch (all three
+  tabs are built at start); "Use my location" asks.
 - `test/facility_ranking_test.dart` (new).
 
 **Logic**
@@ -193,7 +197,7 @@ by default), Diagnostics, About and licences.
 **Done when**
 - `flutter test test/facility_ranking_test.dart` passes: from a point in Bengaluru, a Bengaluru facility comes
   before a Delhi one and has a distance; with no point, rows are ordered by city then name and have no distance.
-- `grep -rn "ip-api\|ipapi\|_tryIpGeo" ecobot_app/lib` prints nothing.
+- `grep -rn "ip-api\|ipapi\|_tryIpGeo\|nominatim" ecobot_app/lib` prints nothing.
 - Phone check: in airplane mode with location on, the nearest facility is first and shows a distance; with
   location off, the list is by city and says "Turn on location to sort by distance".
 

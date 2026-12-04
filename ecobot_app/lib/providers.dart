@@ -28,6 +28,10 @@ final locationServiceProvider = Provider<LocationService>((ref) {
   return LocationService();
 });
 
+/// The category the Nearby tab filters by; null shows every facility.
+/// Scan's "Find a drop-off point" sets it before switching tabs.
+final nearbyCategoryProvider = StateProvider<String?>((ref) => null);
+
 /// The data pack index, loaded once after `main` has seeded the database.
 final lookupIndexProvider = FutureProvider<LookupIndex>((ref) async {
   return LookupIndex.load(await AppDatabase.database);

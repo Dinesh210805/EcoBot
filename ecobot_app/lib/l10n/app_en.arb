@@ -55,6 +55,7 @@
 
   "filterAll": "All",
   "turnOnLocation": "Turn on location to sort by distance",
+  "useMyLocation": "Update my location",
   "directions": "Directions",
   "call": "Call",
   "showMap": "Map",

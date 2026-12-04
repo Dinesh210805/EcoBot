@@ -358,6 +358,12 @@ abstract class AppLocalizations {
   /// **'Turn on location to sort by distance'**
   String get turnOnLocation;
 
+  /// No description provided for @useMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update my location'**
+  String get useMyLocation;
+
   /// No description provided for @directions.
   ///
   /// In en, this message translates to:
