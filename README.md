@@ -64,7 +64,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P3.3 Retrieval ablation numbers in HLD D3~~ — done 2026-11-29 20:22 (laptop BM25 only; phone runs pending, see the spec)
 
 **Phase 4 — Pipeline**
-- [ ] P4.1 Cascade cleanup, single-flight + timeout (F1)
+- [x] ~~P4.1 Cascade cleanup, single-flight + timeout (F1)~~ — done 2026-12-04 07:10
 - [ ] P4.2 Corrections, still guarded (F6)
 - [ ] P4.3 Clarify round-trip (F3)
 

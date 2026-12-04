@@ -5,32 +5,107 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
+import 'package:ecobot_app/models/waste_classification.dart';
 
 import 'lookup_test.dart' show seededDatabase;
 
-/// The cascade on a phone with no model, no network and no cloud key.
+/// A model tier that answers with [answer] (null = no answer) and counts calls.
+class FakeGemma extends GemmaService {
+  FakeGemma(this.answer, {this.ready = true});
+
+  final Map<String, dynamic>? answer;
+  final bool ready;
+  int calls = 0;
+
+  @override
+  bool get isReady => ready;
+
+  @override
+  String? get modelId => ready ? 'fake-gemma' : null;
+
+  @override
+  Future<Map<String, dynamic>?> classify(
+    String item, {
+    List<String>? context,
+  }) async {
+    calls++;
+    return answer;
+  }
+}
+
+/// A cloud tier that is set up and answers [category], counting calls.
+class FakeCloud extends CloudClassifier {
+  FakeCloud({this.category});
+
+  final String? category;
+  int calls = 0;
+
+  @override
+  bool get isAvailable => category != null;
+
+  @override
+  String get sourceName => 'fake-cloud';
+
+  @override
+  Future<WasteClassification?> classify(String itemName) async {
+    calls++;
+    final value = category;
+    if (value == null) return null;
+    return WasteClassification.fromContract(
+      modelAnswer(value),
+      itemName: itemName,
+      source: ClassificationSource.cloud,
+    );
+  }
+}
+
+class FakeConnectivity extends ConnectivityService {
+  FakeConnectivity({required this.online});
+
+  final bool online;
+
+  @override
+  bool get isOnline => online;
+}
+
+/// A repaired, contract-shaped answer for [category].
+Map<String, dynamic> modelAnswer(
+  String category, {
+  String confidence = 'high',
+  String? question,
+}) {
+  final spec = PromptContract.binTable[category]!;
+  return {
+    'category': category,
+    'bin_color': spec.color,
+    'bin_label': spec.label,
+    'recyclable': false,
+    'confidence': confidence,
+    'reason': 'fake',
+    'preparation_steps': <String>[],
+    'safety_notes': null,
+    'special_facility_required': false,
+    'clarification_question': question,
+  };
+}
+
+/// The cascade: its order and where it falls through.
 void main() {
   late Directory dir;
   late Database db;
-  late ClassificationService service;
+  late LookupIndex index;
 
   setUpAll(() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
     dir = await Directory.systemTemp.createTemp('ecobot_cascade_');
     db = await seededDatabase(dir);
-    final index = await LookupIndex.load(db);
-    service = ClassificationService(
-      lookup: () async => index,
-      gemma: GemmaService(),
-      retriever: Retriever(),
-      cloudClassifier: CloudClassifier(),
-      connectivity: ConnectivityService(),
-    );
+    index = await LookupIndex.load(db);
   });
 
   tearDownAll(() async {
@@ -38,24 +113,96 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  test('a keyword hit is a medium guess when nothing else answers', () async {
-    final result = await service.classify('raddi');
-    expect(result.classification.category, 'dry_waste');
-    expect(result.classification.confidence, 'medium');
-    expect(result.method, 'lookup_keyword');
-    expect(result.isFullyOffline, isTrue);
+  ClassificationService service({
+    GemmaService? gemma,
+    CloudClassifier? cloud,
+    bool online = false,
+  }) {
+    return ClassificationService(
+      lookup: () async => index,
+      gemma: gemma ?? GemmaService(),
+      retriever: Retriever(),
+      cloudClassifier: cloud ?? CloudClassifier(),
+      connectivity: FakeConnectivity(online: online),
+    );
+  }
+
+  group('no model, no network, no cloud key', () {
+    test('a keyword hit is a medium guess when nothing else answers', () async {
+      final result = await service().classify('raddi');
+      expect(result.classification.category, 'dry_waste');
+      expect(result.classification.confidence, 'medium');
+      expect(result.method, 'lookup_keyword');
+      expect(result.isFullyOffline, isTrue);
+    });
+
+    test('an exact name answers at once with high confidence', () async {
+      final result = await service().classify('newspaper');
+      expect(result.classification.category, 'dry_waste');
+      expect(result.classification.confidence, 'high');
+      expect(result.method, 'lookup');
+    });
+
+    test('an unknown item gets a question, not a bin', () async {
+      final result = await service().classify('zzqx');
+      expect(result.classification.category, 'unknown');
+      expect(result.classification.clarificationQuestion, isNotEmpty);
+    });
   });
 
-  test('an exact name answers at once with high confidence', () async {
-    final result = await service.classify('newspaper');
-    expect(result.classification.category, 'dry_waste');
-    expect(result.classification.confidence, 'high');
-    expect(result.method, 'lookup');
-  });
+  group('order and fall-through', () {
+    test('an exact lookup hit answers and the model is not called', () async {
+      final gemma = FakeGemma(modelAnswer('wet_waste'));
+      final result = await service(gemma: gemma).classify('newspaper');
+      expect(result.method, 'lookup');
+      expect(gemma.calls, 0);
+    });
 
-  test('an unknown item gets a question, not a bin', () async {
-    final result = await service.classify('zzqx');
-    expect(result.classification.category, 'unknown');
-    expect(result.classification.clarificationQuestion, isNotEmpty);
+    test('a keyword hit is held back when the model answers', () async {
+      final gemma = FakeGemma(modelAnswer('wet_waste'));
+      final result = await service(gemma: gemma).classify('raddi');
+      expect(result.method, 'on_device');
+      expect(result.classification.category, 'wet_waste');
+      expect(result.modelId, 'fake-gemma');
+    });
+
+    test(
+      'a low-confidence model question is returned, not sent to the cloud',
+      () async {
+        final gemma = FakeGemma(
+          modelAnswer('dry_waste', confidence: 'low', question: 'Is it metal?'),
+        );
+        final cloud = FakeCloud(category: 'wet_waste');
+        final result = await service(
+          gemma: gemma,
+          cloud: cloud,
+          online: true,
+        ).classify('zzqx');
+        expect(result.classification.clarificationQuestion, 'Is it metal?');
+        expect(cloud.calls, 0);
+      },
+    );
+
+    test('model null → the cloud answers when online and set up', () async {
+      final cloud = FakeCloud(category: 'wet_waste');
+      final result = await service(
+        gemma: FakeGemma(null),
+        cloud: cloud,
+        online: true,
+      ).classify('zzqx');
+      expect(result.method, 'cloud');
+      expect(result.classification.category, 'wet_waste');
+    });
+
+    test('model null and offline → the keyword guess at medium', () async {
+      final cloud = FakeCloud(category: 'wet_waste');
+      final result = await service(
+        gemma: FakeGemma(null),
+        cloud: cloud,
+      ).classify('raddi');
+      expect(result.method, 'lookup_keyword');
+      expect(result.classification.confidence, 'medium');
+      expect(cloud.calls, 0);
+    });
   });
 }

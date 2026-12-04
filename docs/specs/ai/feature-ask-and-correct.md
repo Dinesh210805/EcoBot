@@ -87,14 +87,14 @@ keyword guess → question.
 - `flutter test test/api_config_test.dart` passes, including the new case.
 - Full `flutter test` and the safety pytest pass.
 
-### - [ ] P4.1b One model call at a time, with a timeout; close each chat
+### - [x] P4.1b One model call at a time, with a timeout; close each chat
 
 **What changes**
 - `lib/core/ai/inference_gate.dart` (new): `InferenceGate` with `run<T>(action, {onTimeout})`.
 - `lib/core/ai/gemma_service.dart`: `_generate` goes through one `InferenceGate`; closes each chat;
   `generationTimeout` (new, 20 s).
 - `test/inference_gate_test.dart` (new). `test/classification_service_test.dart` gains fake tiers: test
-  classes that `implements GemmaService`, `CloudClassifier` and `ConnectivityService` (overriding
+  classes that extend `GemmaService`, `CloudClassifier` and `ConnectivityService` (overriding
   `isReady`, `classify`, `modelId`, `isAvailable`, `isOnline`, `sourceName`), and a real `Retriever()` (no
   passages).
 

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
+import 'package:ecobot_app/core/ai/inference_gate.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 
@@ -13,6 +16,8 @@ import 'package:ecobot_app/core/config/app_config.dart';
 ///   there is `ModelManager`'s job, and `main.dart` calls [loadFromFile] when
 ///   the manager reports `ModelReady`.
 /// - Reads: the Hugging Face token from [HfTokenStore] on [initialise].
+/// - Contract: one generation at a time; a caller waits at most
+///   [generationTimeout] and then gets null (see [InferenceGate]).
 class GemmaService {
   GemmaService({this.maxTokens = 2048, HfTokenStore? tokenStore})
     : _tokenStore = tokenStore ?? const HfTokenStore();
@@ -21,6 +26,12 @@ class GemmaService {
   /// and the JSON answer is ~180, so 2048 leaves room for a follow-up turn
   /// without paying for KV cache the phone will never use.
   final int maxTokens;
+
+  /// How long a classification waits for the model before the cascade moves
+  /// on. LLD §6 starts at 20 s; set it to the phone's measured p95 × 2.
+  static const Duration generationTimeout = Duration(seconds: 20);
+
+  final InferenceGate _gate = InferenceGate(timeout: generationTimeout);
 
   Future<void>? _initialising;
   bool _modelReady = false;
@@ -198,11 +209,28 @@ class GemmaService {
     return repaired;
   }
 
-  Future<String?> _generate(String userTurn) async {
-    try {
-      final model = _model;
-      if (model == null) return null;
+  /// One generation through [_gate]: queued behind any running one, stopped
+  /// after [generationTimeout].
+  Future<String?> _generate(String userTurn) {
+    final model = _model;
+    if (model == null) return Future.value();
+    final call = _Call();
+    return _gate.run(
+      () => _generateNow(model, userTurn, call),
+      onTimeout: () {
+        call.timedOut = true;
+        unawaited(call.chat?.stopGeneration());
+      },
+    );
+  }
 
+  Future<String?> _generateNow(
+    InferenceModel model,
+    String userTurn,
+    _Call call,
+  ) async {
+    if (call.timedOut) return null; // gave up while queued
+    try {
       // A fresh chat per classification. Sessions are stateless by design here
       // — carrying KV cache across unrelated items would let a previous answer
       // bias the next one, and each classification is independent.
@@ -217,27 +245,40 @@ class GemmaService {
         systemInstruction: PromptContract.systemPrompt,
         modelType: ModelType.gemma4,
       );
-      await chat.addQueryChunk(Message.text(text: userTurn, isUser: true));
-      final response = await chat.generateChatResponse();
-
-      // `ModelResponse` is a sealed hierarchy, NOT a String. Calling
-      // `toString()` on it yields 'TextResponse("{...}")' — which the JSON
-      // extractor cannot parse, so every on-device answer would silently fall
-      // through to the cloud tier. Match on the variant instead.
-      return switch (response) {
-        TextResponse(:final token) => token,
-        // Guarded against, not supported: the corpus is trained on the
-        // non-thinking template, so a thinking block means the wrong chat
-        // template is in play. Surface it rather than parsing reasoning as an
-        // answer.
-        ThinkingResponse(:final content) => _rejectThinking(content),
-        FunctionCallResponse() ||
-        ParallelFunctionCallResponse() => _rejectUnexpected('function call'),
-      };
+      call.chat = chat;
+      try {
+        // The timeout may have fired while the chat was being created.
+        if (call.timedOut) return null;
+        await chat.addQueryChunk(Message.text(text: userTurn, isUser: true));
+        final response = await chat.generateChatResponse();
+        if (call.timedOut) return null;
+        return _textOf(response);
+      } finally {
+        // Each chat opens its own native session; close it or it leaks.
+        await chat.close();
+      }
     } on Exception catch (error) {
       debugPrint('[GemmaService] inference failed: $error');
       return null;
     }
+  }
+
+  /// The answer text, or null for any response kind EcoBot does not expect.
+  ///
+  /// - Why a switch: `ModelResponse` is a sealed hierarchy, not a String;
+  ///   `toString()` gives 'TextResponse("{...}")', which the JSON extractor
+  ///   cannot parse, so every on-device answer would fall through.
+  String? _textOf(ModelResponse response) {
+    return switch (response) {
+      TextResponse(:final token) => token,
+      // Guarded against, not supported: the corpus is trained on the
+      // non-thinking template, so a thinking block means the wrong chat
+      // template is in play. Surface it rather than parsing reasoning as an
+      // answer.
+      ThinkingResponse(:final content) => _rejectThinking(content),
+      FunctionCallResponse() ||
+      ParallelFunctionCallResponse() => _rejectUnexpected('function call'),
+    };
   }
 
   String? _rejectThinking(String content) {
@@ -258,4 +299,10 @@ class GemmaService {
     );
     return null;
   }
+}
+
+/// One generation's state, shared by the gate's action and its timeout.
+class _Call {
+  bool timedOut = false;
+  InferenceChat? chat;
 }

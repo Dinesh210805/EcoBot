@@ -208,11 +208,13 @@ Spec: `docs/specs/ai/feature-model-manager.md`.
 
 ## 6. Inference control
 
-- **Single flight.** `GemmaService` keeps one model instance and runs one generation at a
-  time. A second call waits on the same `Future` lock. LiteRT-LM can't run two sessions on one
-  model in parallel anyway.
-- **Timeout.** Each generation has a timeout (start at 20 s; set it from the measured p95 × 2).
-  On timeout, it returns `null` and the cascade falls through.
+- **Single flight (built, P4.1b).** `GemmaService` keeps one model instance and runs one
+  generation at a time through `InferenceGate` (`lib/core/ai/inference_gate.dart`). A second call
+  waits on the same `Future` chain. LiteRT-LM can't run two sessions on one model in parallel anyway.
+- **Timeout (built, P4.1b).** `GemmaService.generationTimeout` is 20 s, counted from the call; set
+  it from the measured p95 × 2. On timeout the caller gets `null` and the cascade falls through;
+  `stopGeneration()` is called and the gate stays held until the native call returns, so the model
+  is never entered twice. Each chat is closed after its answer (each opens a native session).
 - **Output cap.** `maxTokens` is sized to the contract, so a run-on can't stall the UI.
 - **Warm-up.** After `Ready`, one short prompt loads the model while the user types, hiding
   the cold-load cost.
