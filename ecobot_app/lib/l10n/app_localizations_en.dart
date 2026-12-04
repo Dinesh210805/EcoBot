@@ -1,0 +1,264 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'EcoBot';
+
+  @override
+  String get tabScan => 'Scan';
+
+  @override
+  String get tabHistory => 'History';
+
+  @override
+  String get tabNearby => 'Nearby';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get scanPrompt => 'What are you throwing away?';
+
+  @override
+  String get scanHint => 'e.g. old phone charger, raddi, banana peel';
+
+  @override
+  String get send => 'Get answer';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String get checking => 'Checking…';
+
+  @override
+  String get classifyFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String get modelMissingBanner =>
+      'Offline model not downloaded. Answers come from the built-in list.';
+
+  @override
+  String get modelBusyBanner =>
+      'The offline model is getting ready. Answers come from the built-in list until then.';
+
+  @override
+  String get getModel => 'Get it';
+
+  @override
+  String binName(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'wet_waste': 'Wet waste (kitchen)',
+      'dry_waste': 'Dry waste (recyclable)',
+      'hazardous': 'Hazardous',
+      'e_waste': 'E-waste',
+      'sanitary': 'Sanitary',
+      'construction': 'Construction debris',
+      'non_recyclable': 'Reject (not recyclable)',
+      'other': 'Not sure yet',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String binColourName(String colour) {
+    String _temp0 = intl.Intl.selectLogic(colour, {
+      'green': 'Green bin',
+      'blue': 'Blue bin',
+      'red': 'Red bin',
+      'black': 'Black bin',
+      'grey': 'Grey bin',
+      'other': 'No bin yet',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String confidenceWords(String confidence) {
+    String _temp0 = intl.Intl.selectLogic(confidence, {
+      'high': 'Sure',
+      'medium': 'Fairly sure',
+      'other': 'Not sure',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String sourceWords(String method) {
+    String _temp0 = intl.Intl.selectLogic(method, {
+      'lookup': 'built-in list',
+      'lookup_keyword': 'built-in list (best guess)',
+      'on_device': 'offline model',
+      'on_device_rag': 'offline model',
+      'cloud': 'your cloud provider',
+      'cloud_vision': 'your cloud provider',
+      'correction': 'your correction',
+      'other': 'EcoBot',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get safetyNoteTitle => 'Be careful';
+
+  @override
+  String get stepsTitle => 'How to throw it away';
+
+  @override
+  String get findDropOff => 'Find a drop-off point';
+
+  @override
+  String get why => 'Why?';
+
+  @override
+  String get wrong => 'Wrong?';
+
+  @override
+  String answeredBy(String source) {
+    return 'Answered by: $source';
+  }
+
+  @override
+  String get safetyChanged =>
+      'EcoBot\'s safety check moved this to a safer bin, because the item looks dangerous.';
+
+  @override
+  String get notesUsed => 'What EcoBot read';
+
+  @override
+  String get noNotes => 'No notes were used.';
+
+  @override
+  String get pickRightBin => 'Which bin is right?';
+
+  @override
+  String get correctionSaved => 'Saved. EcoBot will use this next time.';
+
+  @override
+  String correctionRefused(String bin) {
+    return 'EcoBot kept this as $bin';
+  }
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get replyHint => 'Your answer';
+
+  @override
+  String get reply => 'Answer';
+
+  @override
+  String get gaveUp => 'EcoBot could not place this item.';
+
+  @override
+  String get searchHistory => 'Search history';
+
+  @override
+  String get historyEmpty => 'Nothing here yet. Items you check appear here.';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get clearAllConfirm => 'Delete all history? This cannot be undone.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get turnOnLocation => 'Turn on location to sort by distance';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String get showMap => 'Map';
+
+  @override
+  String get showList => 'List';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String sourceLine(String source, String date) {
+    return 'Source: $source, $date';
+  }
+
+  @override
+  String get noFacilities => 'No drop-off points for this kind of waste yet.';
+
+  @override
+  String get settingsModel => 'Offline model';
+
+  @override
+  String get settingsCloud => 'Cloud provider';
+
+  @override
+  String get cloudOff => 'Off. Nothing leaves your phone.';
+
+  @override
+  String get cloudExplain =>
+      'Optional. With a key, EcoBot asks this provider when the offline answer is missing. Your item name is sent to it.';
+
+  @override
+  String get provider => 'Provider';
+
+  @override
+  String get apiKey => 'API key';
+
+  @override
+  String get modelName => 'Model name';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get diagnostics => 'Diagnostics';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get licences => 'Licences';
+
+  @override
+  String get appVersion => 'App version';
+
+  @override
+  String get dataVersion => 'Data version';
+
+  @override
+  String get modelId => 'Model';
+
+  @override
+  String get none => 'None';
+}

@@ -69,7 +69,7 @@ Finished items stay in this list, struck through, with the time they were finish
 - [x] ~~P4.3 Clarify round-trip (F3)~~ — done 2026-12-04 07:24 (service; the reply box arrives with P5.2)
 
 **Phase 5 — UI**
-- [ ] P5.1 Theme, strings, icon assets
+- [x] ~~P5.1 Theme, strings, icon assets~~ — done 2026-12-04 07:36 (built-in Material icons, no icon assets; see the spec)
 - [ ] P5.2 Scan + result card + Why panel (F14, F5)
 - [ ] P5.3 History: search, delete (F7)
 - [ ] P5.4 Nearby: offline list + map (F8)
