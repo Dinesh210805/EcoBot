@@ -137,7 +137,8 @@ More detail is in [docs/HLD.md](docs/HLD.md) (architecture and decisions) and
 **[Download the APK from GitHub Releases](https://github.com/Dinesh210805/EcoBot/releases).**
 Pick the file for your phone:
 - `app-arm64-v8a-release.apk` for almost every phone from 2017 on;
-- `app-armeabi-v7a-release.apk` for older 32-bit phones.
+- `app-armeabi-v7a-release.apk` for older 32-bit phones. These get the built-in list and the
+  optional cloud provider, but not on-device AI: the LiteRT-LM runtime is 64-bit only.
 
 Open the file on the phone and allow "Install unknown apps" when Android asks. The current release
 is a **beta**: it passes the full automated test suite, and real-phone testing is under way.
