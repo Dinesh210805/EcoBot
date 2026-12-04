@@ -33,6 +33,11 @@ void main() async {
       overrides: [
         apiConfigProvider.overrideWithValue(apiConfig),
         modelCatalogProvider.overrideWithValue(catalog),
+        appThemeProvider.overrideWith(
+          () => AppThemeNotifier(
+            AppTheme.fromName(prefs.getString(AppThemeNotifier.prefsKey)),
+          ),
+        ),
       ],
       child: EcoBotApp(apiConfig: apiConfig),
     ),
@@ -150,9 +155,7 @@ class _EcoBotAppState extends ConsumerState<EcoBotApp> {
     return MaterialApp(
       title: 'EcoBot',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
+      theme: themeFor(ref.watch(appThemeProvider)),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const AppShell(),

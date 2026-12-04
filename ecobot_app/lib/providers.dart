@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
@@ -16,6 +17,33 @@ import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+/// The look the user picked in Settings → Theme.
+///
+/// - Contract: starts at the theme it is constructed with (`main.dart` passes
+///   the saved one, so the first frame is already right); [select] changes it
+///   at once and saves it.
+/// - Writes: prefs key [prefsKey], the enum name.
+class AppThemeNotifier extends Notifier<AppTheme> {
+  AppThemeNotifier([this._initial = AppTheme.poster]);
+
+  static const String prefsKey = 'app_theme';
+
+  final AppTheme _initial;
+
+  @override
+  AppTheme build() => _initial;
+
+  Future<void> select(AppTheme theme) async {
+    state = theme;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prefsKey, theme.name);
+  }
+}
+
+final appThemeProvider = NotifierProvider<AppThemeNotifier, AppTheme>(
+  AppThemeNotifier.new,
+);
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   final service = ConnectivityService();

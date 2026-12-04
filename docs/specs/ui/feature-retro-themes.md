@@ -113,11 +113,12 @@ is the Background column.
       font families;
     - `flutter analyze` reports no issues.
 
-- [ ] **R4b Six themes from data, remembered across restarts**
+- [x] **R4b Six themes from data, remembered across restarts** (`theme_test` 5 passed; `accessibility_test` 30 passed, 6 themes × 5 screens; `flutter test` 604 passed; analyze clean)
   - **What changes:**
     - `lib/app/theme.dart`:
-      - `enum AppTheme` (new): `poster`, `pixel`, `seventies`, `typewriter`, `modern` and `night`,
-        each with its label;
+      - `enum AppTheme` (new): `poster`, `pixel`, `seventies`, `typewriter`, `modern` and `night`.
+        The display names live only in the `themeName` ARB select (R4c), so they are not repeated in
+        Dart;
       - `class _ThemeSpec` (new), with one `const` spec per theme holding the table above;
       - `ThemeData themeFor(AppTheme theme)` (new) builds a theme from its spec, and registers the
         spec's `RetroStyle` in `ThemeData.extensions`;
