@@ -91,7 +91,7 @@ by default), Diagnostics, About and licences.
   all different (so categories are told apart in greyscale).
 - `flutter gen-l10n` exits 0, and `flutter test` (full) passes.
 
-### - [ ] P5.2a Result card: bin first, "Why?", "Wrong?"
+### - [x] P5.2a Result card: bin first, "Why?", "Wrong?"
 
 **What changes**
 - `lib/features/scan/result_card.dart` (new): `ResultCard(result, {onFindDropOff, onCorrect, readOnly})`:
