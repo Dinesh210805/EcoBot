@@ -8,6 +8,7 @@ import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/inference_gate.dart';
+import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
@@ -220,10 +221,15 @@ class GemmaService {
   ///
   /// [earlierItem] is the item discussed just before, so a follow-up like
   /// "and the lid?" can be answered (`PromptContract.buildUserTurn`).
+  ///
+  /// [onPartial] hears the answer while it is written, each time a field
+  /// changes; it is not called after the cut-off. See [answerFrom] for what
+  /// a cut-off returns.
   Future<Map<String, dynamic>?> classify(
     String item, {
     List<String>? context,
     String? earlierItem,
+    void Function(PartialAnswer partial)? onPartial,
   }) async {
     if (!_modelReady) return null;
 
@@ -234,24 +240,35 @@ class GemmaService {
       context: context,
       earlierItem: earlierItem,
     );
-    final raw = await _generate(
+    final call = _Call(onPartial);
+    final finished = await _generate(
       Message.text(text: userTurn, isUser: true),
+      call,
       systemInstruction: PromptContract.systemPrompt,
     );
-    if (raw == null) return null;
+    return answerFrom(finished, call.text.toString());
+  }
 
-    final parsed = PromptContract.extractJson(raw);
+  /// The answer to use from a generation: the [finished] text when the model
+  /// completed, else what it had written by the cut-off ([soFar]).
+  ///
+  /// - Contract: always repaired (`PromptContract.repair`), so the bin comes
+  ///   from the category, never from the model. A cut-off or broken answer
+  ///   still counts once its category is decided (`PartialAnswer.toAnswer`);
+  ///   null means no usable answer, never a category.
+  /// - Why keep a cut-off answer: on a phone the slow model often has the bin
+  ///   long before it finishes the steps; dropping it handed the person the
+  ///   weaker keyword guess instead.
+  static Map<String, dynamic>? answerFrom(String? finished, String soFar) {
+    if (finished == null) return PartialAnswer.parse(soFar).toAnswer();
+    final parsed = PromptContract.extractJson(finished);
     if (parsed == null) {
       debugPrint(
-        '[GemmaService] unparseable output: '
-        '${raw.substring(0, raw.length.clamp(0, 160))}',
+        '[GemmaService] unfinished output: '
+        '${finished.substring(0, finished.length.clamp(0, 160))}',
       );
-      return null;
+      return PartialAnswer.parse(finished).toAnswer();
     }
-
-    // Always repair. A quantised 4B model will occasionally emit a category
-    // and a bin colour that disagree, and the colour is what the UI shows the
-    // user — an unrepaired mismatch routes a battery into the recycling bin.
     final repaired = PromptContract.repair(parsed);
     if (repaired == null) {
       debugPrint('[GemmaService] answer had no valid category: $parsed');
@@ -268,21 +285,22 @@ class GemmaService {
     if (!_modelReady) return null;
     final raw = await _generate(
       Message.withImage(text: photoNamePrompt, imageBytes: image, isUser: true),
+      _Call(null),
       image: true,
     );
     return raw == null ? null : itemNameFromReply(raw);
   }
 
   /// One generation through [_gate]: queued behind any running one, stopped
-  /// after [generationTimeout].
+  /// after [generationTimeout]. The text written so far is in [call].
   Future<String?> _generate(
-    Message message, {
+    Message message,
+    _Call call, {
     String? systemInstruction,
     bool image = false,
   }) {
     final model = _model;
     if (model == null) return Future.value();
-    final call = _Call();
     return _gate.run(
       () => _generateNow(
         model,
@@ -330,9 +348,14 @@ class GemmaService {
         // The timeout may have fired while the chat was being created.
         if (call.timedOut) return null;
         await chat.addQueryChunk(message);
-        final response = await chat.generateChatResponse();
+        // Streamed, so the chat can show the bin before the steps are written.
+        await for (final response in chat.generateChatResponseAsync()) {
+          final token = _textOf(response);
+          if (token == null) return null;
+          call.add(token);
+        }
         if (call.timedOut) return null;
-        return _textOf(response);
+        return call.text.toString();
       } finally {
         // Each chat opens its own native session; close it or it leaks.
         await chat.close();
@@ -383,6 +406,30 @@ class GemmaService {
 
 /// One generation's state, shared by the gate's action and its timeout.
 class _Call {
+  _Call(this.onPartial);
+
+  final void Function(PartialAnswer partial)? onPartial;
+  final StringBuffer text = StringBuffer();
   bool timedOut = false;
   InferenceChat? chat;
+  PartialAnswer? _lastPartial;
+
+  /// Appends [token] and tells [onPartial] when a field it reads changed.
+  void add(String token) {
+    text.write(token);
+    final listener = onPartial;
+    if (listener == null || timedOut) return;
+    final partial = PartialAnswer.parse(text.toString());
+    if (_sameFields(partial, _lastPartial)) return;
+    _lastPartial = partial;
+    listener(partial);
+  }
+
+  static bool _sameFields(PartialAnswer a, PartialAnswer? b) =>
+      b != null &&
+      a.item == b.item &&
+      a.category == b.category &&
+      a.confidence == b.confidence &&
+      a.replySoFar == b.replySoFar &&
+      a.replyClosed == b.replyClosed;
 }

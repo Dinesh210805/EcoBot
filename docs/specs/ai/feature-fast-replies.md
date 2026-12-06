@@ -102,7 +102,7 @@ A Tamil-English message like "intha battery enga podanum" gets its reply in Engl
   expects_question, so it is unchanged (`git status` shows it clean).
 
 ### 2. Stream the answer, and keep a decided answer on timeout
-- [ ] done
+- [x] done (2026-12-06 08:27: `flutter test` 650 passed, including `partial_answer_test.dart` (11) and the four `answerFrom` tests in `gemma_backend_test.dart`; analyze clean. The real-model stream is exercised by step 4.)
 
 **What changes:**
 - `ecobot_app/lib/core/ai/partial_answer.dart` (new): `PartialAnswer`,

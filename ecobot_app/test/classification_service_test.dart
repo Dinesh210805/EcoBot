@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
@@ -17,11 +18,20 @@ import 'package:ecobot_app/models/waste_classification.dart';
 import 'lookup_test.dart' show seededDatabase;
 
 /// A model tier that answers with [answer] (null = no answer) and counts calls.
+///
+/// [stream] is what the model "writes" before answering: each prefix is fed
+/// to `onPartial` in order, as `GemmaService` does while streaming.
 class FakeGemma extends GemmaService {
-  FakeGemma(this.answer, {this.ready = true, this.photoName});
+  FakeGemma(
+    this.answer, {
+    this.ready = true,
+    this.photoName,
+    this.stream = const [],
+  });
 
   final Map<String, dynamic>? answer;
   final bool ready;
+  final List<String> stream;
 
   /// What [describe] returns for any photo.
   final String? photoName;
@@ -44,9 +54,13 @@ class FakeGemma extends GemmaService {
     String item, {
     List<String>? context,
     String? earlierItem,
+    void Function(PartialAnswer partial)? onPartial,
   }) async {
     calls++;
     lastEarlierItem = earlierItem;
+    for (final prefix in stream) {
+      onPartial?.call(PartialAnswer.parse(prefix));
+    }
     return answer;
   }
 }
