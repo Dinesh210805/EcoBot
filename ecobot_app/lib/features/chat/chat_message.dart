@@ -25,18 +25,22 @@ final class UserPhoto extends ChatMessage {
 /// EcoBot's answer to [item] after [replies] to its questions.
 ///
 /// [earlierItem] is what the answer was a follow-up to, if anything.
+/// A [provisional] answer is the model's bin while it is still writing; the
+/// finished answer replaces it.
 final class BotAnswer extends ChatMessage {
   const BotAnswer({
     required this.result,
     required this.item,
     this.replies = const [],
     this.earlierItem,
+    this.provisional = false,
   });
 
   final ClassificationResult result;
   final String item;
   final List<String> replies;
   final String? earlierItem;
+  final bool provisional;
 
   /// True when the answer is a question the next message should reply to.
   bool get asks =>

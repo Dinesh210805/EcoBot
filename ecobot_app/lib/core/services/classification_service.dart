@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/safety_guard.dart';
@@ -70,6 +71,11 @@ class ClassificationService {
   /// [earlierItem] is the item the chat discussed last; only the model reads
   /// it, so "and the lid?" can be answered as "pizza box lid".
   ///
+  /// [onEarly] hears the on-device model's answer while it is still being
+  /// written, so the chat can show the bin before the steps arrive. See
+  /// [_earlyResult] for when it fires; the returned result always replaces
+  /// what it heard.
+  ///
   /// - Contract: every answer has a non-empty `reply`. The model's words where
   ///   it spoke; `PromptContract.fallbackReply` where no model did, and
   ///   whenever the guard changed the bin, so the words never point at a bin
@@ -84,13 +90,18 @@ class ClassificationService {
     String itemName, {
     List<String> replies = const [],
     String? earlierItem,
+    void Function(ClassificationResult early)? onEarly,
   }) async {
     final used = [
       for (final reply in replies.take(maxReplies))
         if (reply.trim().isNotEmpty) reply.trim(),
     ];
     final query = [itemName.trim(), ...used].join(': ');
-    var result = await _classifyInternal(query, earlierItem: earlierItem);
+    var result = await _classifyInternal(
+      query,
+      earlierItem: earlierItem,
+      onEarly: onEarly,
+    );
     if (used.length == maxReplies &&
         result.classification.category == PromptContract.unknownCategory) {
       result = _giveUp(query, result.responseTimeMs);
@@ -180,6 +191,7 @@ class ClassificationService {
   Future<ClassificationResult> _classifyInternal(
     String itemName, {
     String? earlierItem,
+    void Function(ClassificationResult early)? onEarly,
   }) async {
     final query = itemName.trim();
     if (query.isEmpty) {
@@ -213,7 +225,11 @@ class ClassificationService {
       );
     }
 
-    final onDevice = await _classifyOnDevice(query, earlierItem: earlierItem);
+    final onDevice = await _classifyOnDevice(
+      query,
+      earlierItem: earlierItem,
+      onEarly: onEarly,
+    );
     if (onDevice != null) return onDevice;
 
     if (allowCloudFallback &&
@@ -305,6 +321,7 @@ class ClassificationService {
   Future<ClassificationResult?> _classifyOnDevice(
     String query, {
     String? earlierItem,
+    void Function(ClassificationResult early)? onEarly,
   }) async {
     if (!gemma.isReady) return null;
 
@@ -314,6 +331,12 @@ class ClassificationService {
       query,
       context: notes,
       earlierItem: earlierItem,
+      onPartial: onEarly == null
+          ? null
+          : (partial) {
+              final early = _earlyResult(query, partial, stopwatch);
+              if (early != null) onEarly(early);
+            },
     );
     stopwatch.stop();
     if (answer == null) return null;
@@ -332,6 +355,41 @@ class ClassificationService {
       retrievedNotes: notes,
       modelId: gemma.modelId,
     );
+  }
+
+  /// The bin to show while the model is still writing, or null to wait.
+  ///
+  /// - Contract: only for a sure answer (`confidence: high`, a category that
+  ///   is not `unknown`), so an answer that will ask a question never flashes
+  ///   a bin first. It passes the same [_applyGuardrail] as the final answer.
+  ///   The reply is the model's words so far, or the guard's own line when
+  ///   the guard changed the bin; no template stands in, so the words never
+  ///   jump from a template to the model's.
+  ClassificationResult? _earlyResult(
+    String query,
+    PartialAnswer partial,
+    Stopwatch stopwatch,
+  ) {
+    final category = partial.category;
+    if (category == null ||
+        category == PromptContract.unknownCategory ||
+        partial.confidence != 'high') {
+      return null;
+    }
+    final repaired = PromptContract.repair(partial.fields);
+    if (repaired == null) return null;
+    final named = partial.item?.trim() ?? '';
+    final early = ClassificationResult(
+      classification: WasteClassification.fromContract(
+        {...repaired, 'reply': partial.replySoFar ?? ''},
+        itemName: named.isNotEmpty ? named : query,
+        source: ClassificationSource.local,
+      ),
+      method: 'on_device',
+      responseTimeMs: stopwatch.elapsedMilliseconds,
+      modelId: gemma.modelId,
+    );
+    return _applyGuardrail(query, early);
   }
 
   /// The everyday name of the item in [image], for the user to confirm; the

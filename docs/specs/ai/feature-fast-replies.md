@@ -158,14 +158,14 @@ closes, it returns null. `partial_answer_test.dart` also checks that `toAnswer()
 category and its bin, and gives null before the category closes.
 
 ### 3. The early card in the chat
-- [ ] done
+- [x] done (2026-12-06 08:36: `flutter test` 654 passed, including the three `early answer while the model writes` service tests and the chat test `an early card shows while EcoBot writes, then the final one takes its place`; analyze clean)
 
 **What changes:**
 - `ecobot_app/lib/core/services/classification_service.dart`:
   - `classify` (`:83`) and `_classifyInternal` get
     `void Function(ClassificationResult)? onEarly`.
   - `_classifyOnDevice` (`:305`) passes an `onPartial` to `gemma.classify`. It builds each
-    early result, then runs it through `_applyGuardrail` and `_withReply`.
+    early result (`_earlyResult`, new), then runs it through `_applyGuardrail`. It does not go through `_withReply`: a template line would show and then be replaced by the model's words.
 - `ecobot_app/lib/core/ai/gemma_service.dart`: one
   `debugPrint('[GemmaService] early answer <ms> ms')` the first time a partial carries a
   closed category, for step 5 to read in logcat.

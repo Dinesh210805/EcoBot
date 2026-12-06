@@ -380,7 +380,7 @@ Finished items stay in this list, struck through, with the time they were finish
 **Fast replies** (`docs/specs/ai/feature-fast-replies.md`)
 - [x] ~~R1 Contract v4: English replies, no bin fields from the model~~ — done 2026-12-06 08:18 (pytest 488, flutter test 635; answers 7.7% shorter, 0 of 2074 categories changed)
 - [x] ~~R2 Stream the answer; keep a decided answer on timeout~~ — done 2026-12-06 08:27 (flutter test 650)
-- [ ] R3 The early card in the chat
+- [x] ~~R3 The early card in the chat~~ — done 2026-12-06 08:36 (flutter test 654)
 - [ ] R4 Laptop check: accuracy held, replies in English
 - [ ] R5 Phone: measure on a cool phone, set the phone wait
 

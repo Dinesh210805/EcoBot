@@ -85,18 +85,23 @@ class MessageView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _BotBubble(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (reply.isNotEmpty) Text(reply),
-              if (asks) ...[
-                if (reply.isNotEmpty) const SizedBox(height: 8),
-                Text(question!, style: Theme.of(context).textTheme.titleMedium),
+        // Empty only while an early answer waits for its first words.
+        if (reply.isNotEmpty || asks)
+          _BotBubble(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (reply.isNotEmpty) Text(reply),
+                if (asks) ...[
+                  if (reply.isNotEmpty) const SizedBox(height: 8),
+                  Text(
+                    question!,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
         if (showCard) ...[
           const SizedBox(height: 8),
           Padding(

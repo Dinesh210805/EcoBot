@@ -43,6 +43,7 @@ class FakeClassificationService extends ClassificationService {
     String itemName, {
     List<String> replies = const [],
     String? earlierItem,
+    void Function(ClassificationResult early)? onEarly,
   }) async {
     calls.add([itemName, ...replies].join(': '));
     earlierItems.add(earlierItem);

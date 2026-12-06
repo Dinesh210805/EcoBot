@@ -410,6 +410,9 @@ class _Call {
 
   final void Function(PartialAnswer partial)? onPartial;
   final StringBuffer text = StringBuffer();
+
+  /// From the call, queue time included: what the person waits.
+  final Stopwatch clock = Stopwatch()..start();
   bool timedOut = false;
   InferenceChat? chat;
   PartialAnswer? _lastPartial;
@@ -421,6 +424,10 @@ class _Call {
     if (listener == null || timedOut) return;
     final partial = PartialAnswer.parse(text.toString());
     if (_sameFields(partial, _lastPartial)) return;
+    if (partial.category != null && _lastPartial?.category == null) {
+      // Read from logcat to time the early card on a phone.
+      debugPrint('[GemmaService] early answer ${clock.elapsedMilliseconds} ms');
+    }
     _lastPartial = partial;
     listener(partial);
   }

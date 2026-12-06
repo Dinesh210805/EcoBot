@@ -12,22 +12,27 @@ const _full =
 void main() {
   group('PartialAnswer.parse', () {
     test('gives nothing for a category that is still being written', () {
-      final partial = PartialAnswer.parse('{"item": "AA battery", "category": "haz');
+      final partial = PartialAnswer.parse(
+        '{"item": "AA battery", "category": "haz',
+      );
       expect(partial.item, 'AA battery');
       expect(partial.category, isNull);
       expect(partial.replySoFar, isNull);
     });
 
-    test('reads the reply while it is still open, escapes and emoji included', () {
-      final partial = PartialAnswer.parse(
-        '{"item": "cup", "category": "dry_waste", "confidence": "high", '
-        r'"reply": "A \"clean\" cup 🙂 goes in\nblue A',
-      );
-      expect(partial.category, 'dry_waste');
-      expect(partial.confidence, 'high');
-      expect(partial.replySoFar, 'A "clean" cup 🙂 goes in\nblue A');
-      expect(partial.replyClosed, isFalse);
-    });
+    test(
+      'reads the reply while it is still open, escapes and emoji included',
+      () {
+        final partial = PartialAnswer.parse(
+          '{"item": "cup", "category": "dry_waste", "confidence": "high", '
+          r'"reply": "A \"clean\" cup 🙂 goes in\nblue A',
+        );
+        expect(partial.category, 'dry_waste');
+        expect(partial.confidence, 'high');
+        expect(partial.replySoFar, 'A "clean" cup 🙂 goes in\nblue A');
+        expect(partial.replyClosed, isFalse);
+      },
+    );
 
     test('drops an escape that is cut in half', () {
       final partial = PartialAnswer.parse(r'{"reply": "Wait \u00');
@@ -46,7 +51,9 @@ void main() {
     });
 
     test('ignores whatever follows the object, like a stop marker', () {
-      final partial = PartialAnswer.parse('$_full<end_of_turn>{"category": "x"}');
+      final partial = PartialAnswer.parse(
+        '$_full<end_of_turn>{"category": "x"}',
+      );
       expect(partial.category, 'hazardous');
     });
 
@@ -75,11 +82,15 @@ void main() {
     });
 
     test('nothing before the category closes', () {
-      expect(PartialAnswer.parse('{"item": "AA battery", "categ').toAnswer(), isNull);
+      expect(
+        PartialAnswer.parse('{"item": "AA battery", "categ').toAnswer(),
+        isNull,
+      );
     });
 
     test('an unsure answer waits for its question', () {
-      const head = '{"item": "bottle", "category": "dry_waste", '
+      const head =
+          '{"item": "bottle", "category": "dry_waste", '
           '"recyclable": true, "confidence": "low", "reply": "Hmm.", "reason": "x"';
       expect(PartialAnswer.parse(head).toAnswer(), isNull);
       final asked = PartialAnswer.parse(
@@ -92,8 +103,9 @@ void main() {
 
     test('unknown is never answered early', () {
       expect(
-        PartialAnswer.parse('{"item": "x", "category": "unknown", "confidence": "high"')
-            .toAnswer(),
+        PartialAnswer.parse(
+          '{"item": "x", "category": "unknown", "confidence": "high"',
+        ).toAnswer(),
         isNull,
       );
     });

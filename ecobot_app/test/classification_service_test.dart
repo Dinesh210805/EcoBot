@@ -285,7 +285,8 @@ void main() {
       expect(
         result.classification.reply,
         ClassificationService.giveUpReply,
-        reason: 'the "let me ask one thing" lines promise a question it no '
+        reason:
+            'the "let me ask one thing" lines promise a question it no '
             'longer asks',
       );
     });
@@ -418,6 +419,65 @@ void main() {
         online: true,
       ).namePhoto(photo);
       expect(name, isNull);
+    });
+  });
+
+  group('early answer while the model writes', () {
+    const head =
+        '{"item": "AA battery", "category": "dry_waste", '
+        '"recyclable": true, "confidence": "high", "reply": "Rinse it';
+
+    test(
+      'a battery the model calls dry is already red when it shows',
+      () async {
+        final gemma = FakeGemma(modelAnswer('dry_waste'), stream: [head]);
+        final early = <ClassificationResult>[];
+        final result = await service(
+          gemma: gemma,
+        ).classify('zzqx battery', onEarly: early.add);
+        expect(early, isNotEmpty);
+        expect(early.first.classification.category, 'hazardous');
+        expect(
+          early.first.classification.reply,
+          isNot(contains('Rinse')),
+          reason: "the guard's line, not the model's words for the blue bin",
+        );
+        expect(result.classification.category, 'hazardous');
+      },
+    );
+
+    test('an unsure answer shows no early bin', () async {
+      final gemma = FakeGemma(
+        modelAnswer('dry_waste', confidence: 'low', question: 'Metal?'),
+        stream: [head.replaceFirst('"high"', '"low"')],
+      );
+      final early = <ClassificationResult>[];
+      await service(gemma: gemma).classify('zzqx', onEarly: early.add);
+      expect(early, isEmpty);
+    });
+
+    test('the reply arrives word by word', () async {
+      const peel =
+          '{"item": "peel", "category": "wet_waste", '
+          '"recyclable": false, "confidence": "high"';
+      final gemma = FakeGemma(
+        modelAnswer('wet_waste'),
+        stream: [
+          peel,
+          '$peel, "reply": "Green',
+          '$peel, "reply": "Green bin!"',
+        ],
+      );
+      final early = <ClassificationResult>[];
+      await service(gemma: gemma).classify('zzqx peel', onEarly: early.add);
+      expect(early.map((e) => e.classification.reply), [
+        '',
+        'Green',
+        'Green bin!',
+      ]);
+      expect(early.map((e) => e.classification.category).toSet(), {
+        'wet_waste',
+      });
     });
   });
 }

@@ -59,8 +59,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
-  void _add(ChatMessage message) {
-    if (mounted) setState(() => _thread = [..._thread, message]);
+  void _add(ChatMessage message) => _replace(null, message);
+
+  /// Puts [next] where [old] is, or at the end when [old] is null or gone.
+  void _replace(ChatMessage? old, ChatMessage next) {
+    if (!mounted) return;
+    final at = old == null ? -1 : _thread.indexWhere((m) => identical(m, old));
+    setState(
+      () => _thread = at < 0
+          ? [..._thread, next]
+          : [..._thread.take(at), next, ..._thread.skip(at + 1)],
+    );
   }
 
   /// Sends [text] as the person's message and adds EcoBot's answer.
@@ -74,12 +83,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _input.clear();
     _add(UserText(message));
     await _answer(
-      () => ref
+      (onEarly) => ref
           .read(classificationServiceProvider)
           .classify(
             turn.item,
             replies: turn.replies,
             earlierItem: turn.earlierItem,
+            onEarly: onEarly,
           ),
       item: turn.item,
       replies: turn.replies,
@@ -88,8 +98,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  /// Adds EcoBot's answer: an early bin while the model writes, if it gives
+  /// one, then the finished answer in its place.
   Future<void> _answer(
-    Future<ClassificationResult> Function() classify, {
+    Future<ClassificationResult> Function(
+      void Function(ClassificationResult early) onEarly,
+    )
+    classify, {
     required String item,
     required List<String> replies,
     required String? earlierItem,
@@ -97,16 +112,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }) async {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
+    BotAnswer? early;
+    BotAnswer answerFor(
+      ClassificationResult result, {
+      bool provisional = false,
+    }) => BotAnswer(
+      result: result,
+      item: item,
+      replies: replies,
+      earlierItem: earlierItem,
+      provisional: provisional,
+    );
     try {
-      final result = await classify();
-      _add(
-        BotAnswer(
-          result: result,
-          item: item,
-          replies: replies,
-          earlierItem: earlierItem,
-        ),
-      );
+      final result = await classify((result) {
+        final next = answerFor(result, provisional: true);
+        _replace(early, next);
+        early = next;
+      });
+      _replace(early, answerFor(result));
       if (result.classification.category != PromptContract.unknownCategory) {
         await ref
             .read(historyServiceProvider)
@@ -114,7 +137,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     } on Exception catch (error) {
       debugPrint('[ChatScreen] classification failed: $error');
-      _add(BotNote(NoteKind.failed, l10n.classifyFailed));
+      _replace(early, BotNote(NoteKind.failed, l10n.classifyFailed));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -182,7 +205,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final outcome = await service.correct(item, category);
     if (outcome is CorrectionSaved) {
       await _answer(
-        () => service.classify(item),
+        (onEarly) => service.classify(item, onEarly: onEarly),
         item: item,
         replies: const [],
         earlierItem: null,
@@ -212,7 +235,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   message: message,
                   latest: index == 0 && !_busy,
                   onChip: (chip) => _onChip(message, chip),
-                  onCorrect: message is BotAnswer
+                  // A provisional card can't be corrected: its answer is not
+                  // finished, and the finished one replaces it.
+                  onCorrect: message is BotAnswer && !message.provisional
                       ? (category) => _correct(message, category)
                       : null,
                   onFindDropOff: widget.onFindDropOff,

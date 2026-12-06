@@ -39,21 +39,24 @@ Future<void> say(WidgetTester tester, String text) async {
 }
 
 /// A service whose answers wait for [gate], to see the chat while busy.
+///
+/// [early] is sent through `onEarly` before waiting, as the model's bin
+/// arrives while it is still writing.
 class SlowService extends FakeClassificationService {
   final gate = Completer<void>();
+  ClassificationResult? early;
 
   @override
   Future<ClassificationResult> classify(
     String itemName, {
     List<String> replies = const [],
     String? earlierItem,
+    void Function(ClassificationResult early)? onEarly,
   }) async {
+    final first = early;
+    if (first != null) onEarly?.call(first);
     await gate.future;
-    return super.classify(
-      itemName,
-      replies: replies,
-      earlierItem: earlierItem,
-    );
+    return super.classify(itemName, replies: replies, earlierItem: earlierItem);
   }
 }
 
@@ -99,7 +102,10 @@ void main() {
       findsNWidgets(2),
       reason: 'my bubble, and the item on the bin card',
     );
-    expect(find.text('Careful with that one, it is hazardous.'), findsOneWidget);
+    expect(
+      find.text('Careful with that one, it is hazardous.'),
+      findsOneWidget,
+    );
     expect(find.text('Hazardous'), findsOneWidget);
     expect(find.text('Red bin'), findsOneWidget);
     expect(history.saved, hasLength(1));
@@ -178,6 +184,27 @@ void main() {
     service.gate.complete();
     await tester.pumpAndSettle();
     expect(find.text('EcoBot is thinking…'), findsNothing);
+  });
+
+  testWidgets('an early card shows while EcoBot writes, then the final one '
+      'takes its place', (tester) async {
+    final history = FakeHistoryService();
+    final service = SlowService()..early = answerFor('AA battery', 'dry_waste');
+    await tester.pumpWidget(chatApp(service, history));
+
+    await tester.enterText(find.byType(TextField), 'AA battery');
+    await tester.tap(find.byTooltip('Get answer'));
+    await tester.pump();
+
+    expect(find.text('Blue bin'), findsOneWidget);
+    expect(find.text('EcoBot is thinking…'), findsOneWidget);
+    expect(history.saved, isEmpty, reason: 'only the finished answer is kept');
+
+    service.gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Blue bin'), findsNothing);
+    expect(find.text('Red bin'), findsOneWidget);
+    expect(history.saved, hasLength(1));
   });
 
   testWidgets('the banner says when there is no offline model', (tester) async {
