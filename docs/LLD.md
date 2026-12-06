@@ -69,8 +69,11 @@ Processing of raw model text, in order:
 1. `PromptContract.extractJson(raw)`: strip fences and take the first JSON object.
 2. `PromptContract.validate(answer)`: returns a list of errors.
 3. `PromptContract.repair(answer)`: overwrites `bin_color` / `bin_label` from the category
-   and fills missing optional fields. If it is still invalid, the tier returns `null` and the
-   cascade falls through.
+   and fills missing optional fields. Text in an Indian script (`hasIndicScript`) is dropped:
+   the reply becomes the template line for the bin, the reason empties, and such steps and
+   safety notes go, because replies are English only (rule 10; the user turn ends with
+   "Answer in English."). If it is still invalid, the tier returns `null` and the cascade
+   falls through.
 
 Domain object: `WasteClassification` (fields mirror the contract plus `id`, `itemName`,
 `source`, `timestamp`). The cascade wraps it in `ClassificationResult`, which adds `method`,

@@ -188,15 +188,20 @@ python scripts/eval/run_eval.py --backend replay --predictions D:/ecobot-models/
 | critical misses | 0 | 0 | 0 |
 | clarify recall | 16.7% | 20.0% | 33.3% |
 | latency p50 / p95 | 21.4 s / 69.7 s | 20.4 s / 24.2 s | 20.1 s / 23.4 s |
-| replies not in English | n/a | 21 / 207 | 0 / 207 |
+| replies not in English | 199 / 207 Hinglish | 21 / 207 | 0 / 207 |
 
-Scored run: `docs/eval/runs/v4-e2b-windows.metrics.json` (the kept prompt). The laptop had
-nothing else running for both v4 runs, so p95 is the model's own time, not the CPU load
-that inflated C4's tail.
+Scored run: `docs/eval/runs/v4-e2b-windows.metrics.json` (the kept prompt); the first run's
+answers are `docs/eval/runs/v4a-e2b-windows.predictions.jsonl`. The language row:
+```
+python scripts/eval/language_check.py docs/eval/runs/<run>.predictions.jsonl
+```
+(`indian_script` + `hinglish_reply`; v3's rule said "Hinglish in, Hinglish out", and the
+model took it as "always Hinglish"). From item 160 on, C4's answers took 60-80 s (CPU load, see C4),
+so its p95 is not the model's. The laptop had nothing else running for either v4 run.
 
 **The first v4 run broke the language rule.** Rule 10 said "simple English … whatever
-language they wrote in". English questions got English replies, but every one of the 21
-Hindi or Hinglish questions got a reply in Hindi: 19 in Devanagari ("आप अंडे के छिलके हरे डिब्बे
+language they wrote in". English questions got English replies, but 21 replies were in Hindi,
+each to a Hindi or Hinglish question: 19 in Devanagari ("आप अंडे के छिलके हरे डिब्बे
 में डाल सकते हैं।" for "egg shells ko kaunse dustbin mein daalna hai?") and 2 in Hinglish.
 Three reasons and two step lists were in Devanagari too. Two changes fixed it, kept in the
 second run:
@@ -205,9 +210,9 @@ second run:
 
 The app also drops any text in an Indian script (`PromptContract.hasIndicScript`, in
 `repair` and on the early card), and the user sees the template line for the bin instead.
-In the second run it never fired: no reply is a template line and no reason is empty. Count
-made with a short script over `docs/eval/runs/v4-e2b-windows.predictions.jsonl` (U+0900–U+0DFF
-in any text field, and Hinglish words in the reply).
+In the second run it never fired for a reply or a reason: `language_check.py` finds no reply
+that is a template line and no empty reason. A dropped step or safety note leaves no trace in
+the file, so those two are not proven.
 
 The one empty answer of the first run ("thermos", gold `unknown`) was the model ending its
 stream at 157 chunks inside the reply, not a dropped chunk: the log shows no rejected chunk.

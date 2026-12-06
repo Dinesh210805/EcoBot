@@ -280,13 +280,16 @@ about an hour.
   python scripts/eval/run_eval.py --backend replay --predictions docs/eval/runs/v4-e4b-phone.jsonl
   ```
 - **Never uninstall the app to get past an install error.** Uninstalling deletes the 3.6 GB
-  E4B download. On a signature mismatch, stop and ask.
+  E4B download. Before installing, compare the phone's signer
+  (`adb shell dumpsys package com.ecobot.ecobot_app | grep -A3 -i signatures`) with the
+  laptop's debug key. On a mismatch, stop and ask; offer to copy the model off the phone first.
 - Start cool: GPU below 50 °C in `adb shell dumpsys thermalservice`, nothing else running.
 - Time to the early card: the `[GemmaService] early answer` logcat lines from five chat
   messages typed in the app afterwards.
 
 **Done when:** the doc has the commands, n, the device, p50/p95 total time, time to the early
-card, and accuracy. `generationTimeoutFor('android')` returns p95 × 2, and its test passes.
+card, accuracy, and `python scripts/eval/language_check.py` on the phone's predictions file
+(E4B is the model the user runs; the laptop check was E2B). `generationTimeoutFor('android')` returns p95 × 2, and its test passes.
 
 ## Left out on purpose
 - **KV-cache reuse of the system prompt.** Prefill is about 2 s of about 16 s; decode is the

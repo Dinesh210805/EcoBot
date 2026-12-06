@@ -3,130 +3,127 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in the README Progress list and `git log`.
 
-**Updated:** 2026-12-04 22:20
-**Phase / step:** Chat (`docs/specs/ui/feature-chat.md`): C0–C3 done, **C4 waits on the user** (see
-Open questions). Windows (`docs/specs/release/feature-windows-desktop.md`): D1 and D3 done, D2 and D4
-open. Phone work unchanged below.
-**Branch:** `main` · **Last commit:** `9795bc7` (this file is committed after it). Pushed with it.
+**Updated:** 2026-12-06 12:31
+**Phase / step:** Fast replies (`docs/specs/ai/feature-fast-replies.md`): R1–R4 done, **R5 (phone)
+next, ask the user first**. Chat C4 still waits on the user (Open questions). Windows D2 and D4 open.
+**Branch:** `main` · **Last commit:** `1565991` (this file is committed after it). Pushed with it.
 
-**Standing instruction (2026-12-04):** "complete the project, complete all phases", then "do
-everything, make the app ready for my resume", then "build a desktop version, run the local model,
-test and tune it like a real user, fix what breaks", then "make the main chat easy to use, not
-robotic". Pushing to GitHub is allowed. **No Android emulator.** Phone checks stay open, never ticked.
+**Standing instruction:** the user (South India, does not read Hindi) asked for a faster, more
+efficient on-device model with **English replies only**, keeping **E4B** on the phone, and greetings
+still answered by the model. Earlier: "complete the project, make it ready for my resume".
+Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone action (install, long
+model run). **Never uninstall the app**: it deletes the 3.6 GB E4B download.
 
 ## Where things are
-- **The Ask tab is a chat** (C3): greeting with starter chips, bubbles, the bin card under EcoBot's
-  reply with "More" for the rest, quick-reply chips, photo bubble then "Looks like X. Is that right?".
-  A message after an open question is a reply to it (`planTurn`); after an answer it is a new item and
-  the last item rides along as `earlierItem` ("and the lid?").
-- **Prompt contract v3** (C1): the model writes `item`, `reply` (warm, in the user's language mix) and
-  `quick_replies`. Stock E2B fills them well; templates fill `reply` only where no model spoke.
-- **Windows build:** `flutter build windows --release` →
-  `ecobot_app/build/windows/x64/runner/Release/ecobot_app.exe`. App data is in
-  `%APPDATA%/com.ecobot/EcoBot/` (E2B lives in `models/` there).
-- **Numbers** (all in `docs/eval/windows-benchmark.md`, i7-1360P, CPU, E2B, n = 207):
-  - C0 (contract v2): 93.2%, macro-F1 0.867, 0 critical misses.
-  - C4 (contract v3): 92.8%, macro-F1 0.909, 0 critical misses.
-  - p50 about 20.6 s for both prompts; p95 23.9 s for v3 over the uncontended items 1–159.
-- **Fixed this session**, each with a test:
-  - Windows waits 72 s for the model (`generationTimeoutFor`); at 20 s half the answers were cut off
-    and the keyword guess answered.
-  - Keyword lookup takes the longest pattern.
-  - Pack v3: pizza box is non-recyclable; LED bulbs are e-waste.
-  - The give-up answer has its own reply (`giveUpReply`).
-  - A question repeated inside the reply shows once (`replyWithoutQuestion`).
-- **The C4 conversation** runs as `integration_test/chat_transcript_test.dart`, with
-  `ECOBOT_MODEL` and `ECOBOT_PHOTO=D:/ecobot-models/photos/Banana_peel.jpg` (Wikimedia, public
-  domain). Transcript in the benchmark doc: every badge right or a question, except "bottle" (blue,
-  where gold asks).
-- Checks at `9795bc7`:
-  - `flutter test` 635 passed;
-  - `pytest scripts -q` 483 passed;
-  - `flutter analyze` reports no issues;
-  - `check_generated.sh` is clean.
+- **Prompt contract v4** (R1): the model writes 11 fields (`MODEL_FIELDS`); code adds the bin from
+  the category. Rule 10 says English only for every text field, and the user turn ends with
+  `Answer in English.` (`schema.build_user_turn`, `PromptContract.buildUserTurn`).
+  `PromptContract.repair` drops any text in an Indian script (`hasIndicScript`).
+- **Streaming** (R2, R3): `GemmaService.classify(onPartial:)` parses the JSON as it is written
+  (`PartialAnswer`). The chat shows an early, guarded bin card once the category is closed and
+  confidence is high, and the final answer replaces it. A cut-off keeps a decided category.
+- **Laptop numbers** (`docs/eval/windows-benchmark.md` "Contract v4", i7-1360P CPU, E2B, n = 207):
+  194/207, macro-F1 0.909, 0 critical misses, p50 20.1 s, p95 23.4 s, JSON 100%.
+  Replies not in English: C4 199/207 (Hinglish) → first v4 run 21 → 0 with the English line.
+  `python scripts/eval/language_check.py <predictions.jsonl>` makes that count.
+- The chat transcript (with the Tamil-English "intha battery enga podanum") is all English.
+- Checks at the handoff commit (after `1565991`):
+  - `flutter test`: 659 passed;
+  - `pytest scripts -q`: 490 passed;
+  - `flutter analyze`: no issues;
+  - `check_generated.sh`: exit 0.
 
 ## Next action
-1. Get the user's answer on C4 (Open questions). If yes: tick C4 in the spec and README with the
-   evidence from `docs/eval/windows-benchmark.md`, set the spec `done`.
-2. Windows D2: in the running app, ask "banana peel" and "used AA battery", open "More" on the card,
-   and confirm the source line says "offline model". Tick D2 with what was seen.
-3. Windows D4: the spec's edge-case list. The C4 transcript already covers:
-   - gibberish, a long paste and Hinglish;
-   - dangerous items;
-   - the question and reply;
-   - a photo from a file.
+1. **Ask the user** before R5. It installs a test build on the phone and runs E4B for about an hour.
+2. Before installing, compare signers:
+   - on the phone: `adb shell dumpsys package com.ecobot.ecobot_app | grep -A3 -i signatures`;
+   - on the laptop: the debug keystore fingerprint (`keytool -list -v -keystore
+     %USERPROFILE%/.android/debug.keystore -storepass android`).
 
-   Still to do: empty input, emoji, a refused correction, offline, model missing or loading, fast
-   repeated taps, a resized window, every theme, and History search with `%` and `'`.
-4. Phone work, when a phone is connected (below).
+   On a mismatch, stop and ask. Offer to copy the model off first (`run-as … cat` to
+   `/sdcard`, then `adb pull`, both with the user's OK).
+3. Cool the phone: GPU below 50 °C (`adb shell dumpsys thermalservice`), nothing else running.
+4. R5 commands as in the spec (device `9ee29a6b`):
+   ```
+   cd ecobot_app && flutter test integration_test/model_benchmark_test.dart -d 9ee29a6b \
+     --dart-define=ECOBOT_MODEL=/data/user/0/com.ecobot.ecobot_app/files/models/gemma-4-E4B-it.litertlm \
+     --dart-define=ECOBOT_OUT=/data/user/0/com.ecobot.ecobot_app/files/v4-e4b-phone.jsonl \
+     --dart-define=ECOBOT_LIMIT=0
+   adb shell run-as com.ecobot.ecobot_app cat files/v4-e4b-phone.jsonl > docs/eval/runs/v4-e4b-phone.jsonl
+   python scripts/eval/run_eval.py --backend replay --predictions docs/eval/runs/v4-e4b-phone.jsonl
+   python scripts/eval/language_check.py docs/eval/runs/v4-e4b-phone.jsonl
+   ```
+   Set `generationTimeoutFor('android')` to p95 × 2 with a test in `gemma_backend_test.dart`. Read
+   the time to the early card from the logcat `[GemmaService] early answer <ms> ms` lines of five
+   chat messages typed in the app. Write `docs/eval/phone-benchmark.md` (new).
+5. After R5: set the spec `done`, tick R5 in the README, and update `docs/FEATURES.md` if it
+   describes reply language or speed.
 
 ## Open (needs the phone)
+- R5 above. The phone keeps the 20 s timeout until then, so E4B answers longer than 20 s are cut.
+  A cut-off now keeps a decided category.
 - P0.1–P0.3 baseline run; Phase 2 kill-mid-download check; P3 runs (off / BM25 / hybrid).
 - Phase 5: ≤ 3 taps to a result; History search/delete; Nearby offline; TalkBack labels.
 - Phase 6: Nearby → E-waste offline shows the CPCB recyclers.
-- Phase 7, **first**: the model still loads with `supportImage: true`; then `describe` on E2B, photo
-  timing against the phone timeout.
+- Phase 7, **first**: the model still loads with `supportImage: true`; then `describe` on E4B,
+  photo timing against the phone timeout.
 - Phase 8: Export JSONL from a real run scores on the laptop; the R8 release build works offline.
-- The phone keeps the 20 s timeout until its p95 is measured (`generationTimeoutFor`).
-- The chat on a phone: the new Ask tab, the starter chips, photo confirm, the theme on each screen.
+- The chat on a phone: Ask tab, starter chips, photo confirm, the early card, each theme.
 - Not started: E5 (`flutter_edge_ai`), the F11 network-log check, E3's dead tables.
 
 ## Open questions
-- **C4 accuracy is one item below C0** (192 vs 193 of 207). The whole gap is one gold item counted
-  twice. "Diwali ke baad ye gift card raddi mein daalna sahi hoga kya?" is now hazardous (over-cautious,
-  "might be PVC"), and "thermos" was won back by asking. Macro-F1 rose from 0.867 to 0.909 and latency
-  is unchanged. Decoding is deterministic, so this is the prompt, not noise.
-  - Recommend accepting C4 as done.
-  - Tuning the prompt against one gold item would fit the test set.
-  - The fine-tune is the real fix.
-  - Waiting for the user's yes before ticking C4 or editing its Done-when.
-- The stock model's quick replies are sometimes questions ("Need help?"), and it seldom asks when gold
-  says ask (clarify recall 16.7%). Both are what the v3 training rows teach; they need the fine-tune
-  (GPU).
-- **The `HF_TOKEN` in `.env` is dead** (401). EmbeddingGemma cannot install, so retrieval is BM25 only.
-- A 3.7 GB orphaned copy of E4B sits in `%APPDATA%/com.ecobot/ecobot_app/models/`. The app moved to
-  `com.ecobot/EcoBot/` when the product name became "EcoBot". The user may delete it. Their original
-  E4B in `.litert-lm` is untouched.
+- **C4 accuracy was one item below C0** (192 vs 193 of 207, one gold item counted twice). Contract
+  v4 now scores 194/207 on the same set. Recommend ticking C4 as done, with the v4 numbers as the
+  evidence; waiting for the user's yes.
+- The stock model still asks too seldom (clarify recall 33%) and gets two chat items wrong in
+  content: the broken thermometer asks for a photo instead of about mercury, and "dead rat" gets the
+  green bin. That is for the fine-tune (GPU), not the prompt.
+- **The `HF_TOKEN` in `.env` is dead** (401). EmbeddingGemma cannot install, so "hybrid" runs as
+  BM25 only.
+- A 3.7 GB orphaned E4B copy sits in `%APPDATA%/com.ecobot/ecobot_app/models/`; the user may
+  delete it.
 
 ## Gotchas
-- **Desktop latency is easy to spoil.** Builds, tests or the user's own work during a benchmark tripled
-  answer times (60–80 s from item 160 of the v3 run). Run benchmarks with nothing else going, and read
-  latency by position before trusting p95.
-- **The keyword tier is held back behind the model** (it answers only if the model doesn't), so a
-  keyword answer in the app (template reply, medium confidence, steps from the pack) means the model
-  timed out or failed.
-- **Driving the Windows app with cua:** Flutter's text field takes no UIA value; typing needs the
-  window in front, and fails when the user is using the laptop. Chips and buttons work in the
-  background through accessibility. For a conversation, use the scripted integration test.
+- **A small model answers in the language it read last.** Stock E2B answered every Hindi question
+  in Hindi (often Devanagari) despite an English-only system rule, until the user turn ended with
+  `Answer in English.`. Any prompt change: rerun `language_check.py`.
+- **`check_generated.sh` compares against git**, so it exits 1 until the regenerated files are
+  committed. Prove it after the commit.
+- **`Generation cancelled` appears in the log on every call**; it is not an error. An unfinished
+  answer logs `[GemmaService] unfinished output`.
+- **Replay `raw` is the answer after `repair`** (it has `bin_color`), not the model's text.
+- **Desktop latency is easy to spoil.** Run benchmarks with nothing else going; a 207-item E2B run
+  takes about 70 min.
+- **The keyword tier is held back behind the model**, so a keyword answer in the app means the
+  model timed out or failed.
 - **Desktop integration tests:** `tester.enterText` works only for the first message; set
-  `TextField.controller.text` instead. `MessageView`s off screen are not built, so track printed
+  `TextField.controller.text` instead. Off-screen `MessageView`s are not built; track printed
   messages by identity.
-- **The replay JSONL `gold` field is the whole gold answer as JSON**, not a category; score with
+- **The replay JSONL `gold` field is the whole gold answer as JSON**; score with
   `run_eval.parse_prediction`.
-- **Pack version:** `build_pack.py` refuses changed content under the same version. If an uncommitted
-  bump already happened, `git checkout ecobot_app/assets/pack/pack.json` and rebuild.
+- **Pack version:** `build_pack.py` refuses changed content under the same version.
 - **Training split:** any new row in `data/processed/*.json` reshuffles `test.jsonl` (the gold set).
-  Pack-only fixes go in `data/pack/keyword_rules.json` or `data/waste_items.csv`; confirm
-  `git status data/finetuning ecobot_app/assets/eval` is clean.
 - **`rtk` is not on the Git Bash PATH**; use plain `git` there.
-- **Generated l10n files:** never run `flutter gen-l10n` by hand. If they vanish, run `flutter pub get`
-  again or `git checkout ecobot_app/lib/l10n`.
+- **`dart format lib test` reformats 8 unrelated files** (cloud_classifier, model_manager, lookup,
+  app_database and four tests). Format only the files you touched.
 - **Hook:** a Bash call containing `git commit` and any `-n` (even `grep -n`) is blocked. Commit in
   its own call with `git commit -F -`.
-- **CRLF:** many files are CRLF on disk. Backslashes through a bash heredoc into Python get eaten:
-  use the Edit tool.
+- **CRLF and backslashes:** a bash heredoc into Python eats backslashes, and sed inserts LF into
+  CRLF files. Use the Edit tool, or `chr(92)` in a script file.
+- **Generated l10n files:** never run `flutter gen-l10n` by hand.
 - **`flutter create` upgrades every package.** `git checkout pubspec.lock`, then `flutter pub get`.
-- **Windows C1083** ("cannot open … cpp_client_wrapper"): `rm -rf windows/flutter/ephemeral
-  build/windows/x64/flutter`, then `flutter build windows` before `flutter test -d windows`.
-- **Push:** `git push` can print "RPC failed" after the push landed; check `git status -sb` first.
+- **Windows C1083:** `rm -rf windows/flutter/ephemeral build/windows/x64/flutter`, then
+  `flutter build windows` before `flutter test -d windows`.
+- **Push:** `git push` can print "RPC failed" after the push landed; check `git status -sb`.
+- **Phone screen:** never send taps or swipes without asking; the user may be in another app.
 - Signing key for the Play/GitHub APKs: `ecobot_app/android/upload-keystore.jks` + `key.properties`,
   git-ignored, only on this laptop. **Back them up.**
 
 ## Prompt for the next session
 ```
-Continue EcoBot. Read CLAUDE.md, then docs/HANDOFF.md, the README "Progress" list,
-docs/specs/ui/feature-chat.md and docs/specs/release/feature-windows-desktop.md.
-First ask me the C4 question in HANDOFF "Open questions" (accept one item below C0?) and tick C4
-if I say yes. Then Windows D2 (see the source line in the running app) and D4 (the remaining
-edge cases in the spec), each bug fixed with a test. No emulator; phone checks wait for a phone.
-```
+Continue EcoBot. Read CLAUDE.md, then docs/HANDOFF.md, the README "Progress" list and
+docs/specs/ai/feature-fast-replies.md (R1–R4 done). Next is R5 on the phone (OnePlus, E4B):
+ask me before installing anything, check the app's signer first and never uninstall the app.
+Then run the phone benchmark, set the Android timeout from its p95 with a test, and write
+docs/eval/phone-benchmark.md, including the language_check count. Also ask me the C4 question in
+"Open questions".
