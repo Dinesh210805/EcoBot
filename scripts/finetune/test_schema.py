@@ -6,6 +6,7 @@ Run:  python -m pytest scripts/finetune/test_schema.py -q
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,11 +69,11 @@ def test_repair_keeps_the_chat_fields():
 
 def test_earlier_item_sits_above_the_item():
     assert build_user_turn("and the lid?", earlier_item="pizza box") == (
-        "Earlier item: pizza box\nItem: and the lid?"
+        "Earlier item: pizza box\nItem: and the lid?\nAnswer in English."
     )
-    assert build_user_turn("banana peel") == "Item: banana peel"
+    assert build_user_turn("banana peel") == "Item: banana peel\nAnswer in English."
     with_notes = build_user_turn("x", ["note"], "y")
-    assert with_notes.endswith("\n\nEarlier item: y\nItem: x")
+    assert with_notes.endswith("\n\nEarlier item: y\nItem: x\nAnswer in English.")
 
 
 def test_an_override_speaks_for_the_new_bin():
@@ -123,6 +124,17 @@ def test_corpus_has_no_bin_keys():
             for message in json.loads(line)["messages"]:
                 if message["role"] == "assistant":
                     assert '"bin_color"' not in message["content"], split
+
+
+def test_corpus_replies_are_english():
+    """Rule 10: no answer the model learns from is in an Indian script."""
+    indic = re.compile("[\u0900-\u0DFF]")
+    corpus = ROOT / "data" / "finetuning" / "v2"
+    for split in ("train", "val", "test"):
+        for line in (corpus / f"{split}.jsonl").read_text(encoding="utf-8").splitlines():
+            for message in json.loads(line)["messages"]:
+                if message["role"] == "assistant":
+                    assert not indic.search(message["content"]), (split, message["content"][:80])
 
 
 def test_notebook_validate_accepts_v4_answer():

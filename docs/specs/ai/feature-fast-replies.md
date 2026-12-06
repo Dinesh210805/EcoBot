@@ -203,9 +203,31 @@ category and its bin, and gives null before the category closes.
 - `flutter analyze` reports no issues.
 
 ### 4. Laptop check: accuracy held, replies in English, fewer tokens
-- [ ] done
+- [x] done (2026-12-06 12:25: `flutter test` 659 passed, `pytest scripts -q` 489 passed, analyze clean; E2B on the laptop CPU, n = 207: 194/207, 0 critical misses, p50 20.1 s, 0 of 207 replies not in English (21 before the English line); transcript all English, `docs/eval/windows-benchmark.md` "Contract v4")
 
 **What changes:** `docs/eval/windows-benchmark.md` gets a "Contract v4" section.
+
+**Found on the first run (2026-12-06), and fixed in this step:** the stock E2B scored
+194/207 (0 critical misses) at p50 20.4 s, but 21 of the 207 replies were not English: 19
+in Devanagari and 2 in Hinglish. Every one came from a Hindi or Hinglish question, and a few
+reasons and steps were in Devanagari too. Rule 10 alone does not hold a small model to English
+when the question is not in English. Four changes:
+- `scripts/finetune/schema.py`: rule 10 names every text field (reply, reason,
+  preparation_steps, safety_notes, clarification_question, quick_replies) and the languages
+  (Hindi, Hinglish, Tamil). `build_user_turn` ends with the line `Answer in English.`,
+  because a small model follows the last thing it read. The Dart mirror is
+  `PromptContract.buildUserTurn` in `emit_dart_contract.py`. Then regenerate the contract,
+  the corpus and the notebook.
+- `PromptContract.repair` (from `emit_dart_contract.py`) drops text in an Indian script
+  (U+0900–U+0DFF, Devanagari to Sinhala), using `PromptContract.hasIndicScript` (new):
+  - the reply becomes the template line for the bin;
+  - the reason becomes empty;
+  - such steps and safety notes are dropped.
+  Romanized Hinglish is left to the prompt; a word list would misfire on English.
+- `ClassificationService._earlyResult` shows no streamed reply that has Indian script, so
+  Hindi never flashes on the early card.
+- `scripts/finetune/test_schema.py::test_corpus_replies_are_english` (new): no corpus answer
+  has Indian script in any text field.
 
 **Logic:**
 - Run the E2B benchmark on Windows, n = 207, with nothing else running (HANDOFF gotcha):
@@ -219,13 +241,17 @@ category and its bin, and gives null before the category closes.
 - Then run `integration_test/chat_transcript_test.dart`.
 - E2B is the laptop's model; the contract change is what is under test.
 
-**Done when:** the doc records the command, n and the device, and shows:
+**Done when:** `flutter test` and `pytest scripts -q` pass, with tests for the script check
+in `repair` and on the early card. The doc records the command, n and the device, and shows:
+- the count of non-English replies the model wrote (from the predictions file), and that
+  the app showed none in Indian script;
 - accuracy ≥ 191/207 (C4 was 192) with 0 critical misses;
 - p50 total time below C4's 21.4 s (`latency_ms.p50` = 21401 in
   `docs/eval/runs/c4-v3-e2b-windows.metrics.json`);
 - the transcript, pasted into the doc and read by hand (the test only prints it), with an
-  English reply for every message, including "pizza box with cheese"
-  and "purana phone charger kahan daalun".
+  English reply for every message, including "pizza box with cheese",
+  "purana phone charger kahan daalun" and the Tamil-English "intha battery enga podanum"
+  (added to the transcript's messages).
 
 ### 5. Phone: measure on a cool phone, set the phone's wait from it
 - [ ] done

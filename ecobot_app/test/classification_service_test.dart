@@ -479,5 +479,19 @@ void main() {
         'wet_waste',
       });
     });
+
+    test('a reply in Hindi script never shows on the early card', () async {
+      const peel =
+          '{"item": "peel", "category": "wet_waste", '
+          '"recyclable": false, "confidence": "high"';
+      final gemma = FakeGemma(
+        modelAnswer('wet_waste'),
+        stream: ['$peel, "reply": "आप इसे हरे'],
+      );
+      final early = <ClassificationResult>[];
+      await service(gemma: gemma).classify('zzqx peel', onEarly: early.add);
+      expect(early, isNotEmpty, reason: 'the bin still shows early');
+      expect(early.map((e) => e.classification.reply), everyElement(''));
+    });
   });
 }

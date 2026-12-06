@@ -10,13 +10,16 @@ import 'package:ecobot_app/models/waste_classification.dart';
 void main() {
   group('buildUserTurn', () {
     test('bare item matches schema.build_user_turn', () {
-      expect(PromptContract.buildUserTurn('banana peel'), 'Item: banana peel');
+      expect(
+        PromptContract.buildUserTurn('banana peel'),
+        'Item: banana peel\nAnswer in English.',
+      );
     });
 
     test('empty context is treated as no context', () {
       expect(
         PromptContract.buildUserTurn('kulhad', context: const []),
-        'Item: kulhad',
+        'Item: kulhad\nAnswer in English.',
       );
     });
 
@@ -31,7 +34,8 @@ void main() {
         '1. expanded polystyrene has no resale value\n'
         '2. grey bin\n'
         '\n'
-        'Item: thermocol',
+        'Item: thermocol\n'
+        'Answer in English.',
       );
     });
   });
@@ -63,7 +67,8 @@ void main() {
           '${PromptContract.systemPrompt}'
           '<turn|>\n'
           '<|turn>user\n'
-          'Item: old newspaper'
+          'Item: old newspaper\n'
+          'Answer in English.'
           '<turn|>\n'
           '<|turn>model\n';
       expect(PromptContract.renderedPrompt('old newspaper'), golden);
@@ -100,7 +105,7 @@ void main() {
       expect(payload.contains('<turn|>'), isFalse);
       expect(payload.contains('start_of_turn'), isFalse);
       expect(payload.contains(PromptContract.systemPrompt), isFalse);
-      expect(payload, endsWith('Item: thermocol'));
+      expect(payload, endsWith('Item: thermocol\nAnswer in English.'));
     });
   });
 
@@ -282,8 +287,30 @@ void main() {
     test('Earlier item sits above the item, as in schema.build_user_turn', () {
       expect(
         PromptContract.buildUserTurn('and the lid?', earlierItem: 'pizza box'),
-        'Earlier item: pizza box\nItem: and the lid?',
+        'Earlier item: pizza box\nItem: and the lid?\nAnswer in English.',
       );
+    });
+
+    test('repair drops what is written in an Indian script (rule 10)', () {
+      final fixed = PromptContract.repair({
+        'item': 'egg shells',
+        'category': 'wet_waste',
+        'confidence': 'high',
+        'reply': 'आप अंडे के छिलके हरे डिब्बे में डाल सकते हैं।',
+        'reason': 'ये सड़ जाते हैं।',
+        'preparation_steps': ['Crush them', 'सूखा लें'],
+        'safety_notes': 'கவனம்',
+      })!;
+      expect(PromptContract.hasIndicScript(fixed['reply'] as String), isFalse);
+      expect(fixed['reply'], isNotEmpty, reason: 'the template line stands in');
+      expect(fixed['reason'], '');
+      expect(fixed['preparation_steps'], ['Crush them']);
+      expect(fixed['safety_notes'], isNull);
+    });
+
+    test('Hinglish in Latin letters and emoji are not an Indian script', () {
+      expect(PromptContract.hasIndicScript('Yeh wet waste hai 🙂'), isFalse);
+      expect(PromptContract.hasIndicScript('இது'), isTrue);
     });
 
     test('repair keeps item, reply and up to four quick replies', () {

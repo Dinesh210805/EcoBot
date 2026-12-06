@@ -167,3 +167,76 @@ in the prompt changes there, so something else loaded the CPU in that window. Ov
 159 items, which both runs had to themselves, v3 is no slower than v2: the extra `reply`,
 `item` and `quick_replies` fields cost nothing measurable. The full-run p50 (21.4 s against
 20.0 s) is within the spec's 4 s.
+
+## Contract v4: English replies, no bin fields from the model, streaming
+
+Spec: `docs/specs/ai/feature-fast-replies.md`, step 4. Same machine, model and retrieval as above.
+
+```
+flutter test integration_test/model_benchmark_test.dart -d windows \
+  --dart-define=ECOBOT_MODEL=D:/ecobot-models/gemma-4-E2B-it.litertlm \
+  --dart-define=ECOBOT_OUT=D:/ecobot-models/v4b-e2b-cpu.jsonl --dart-define=ECOBOT_LIMIT=0
+python scripts/eval/run_eval.py --backend replay --predictions D:/ecobot-models/v4b-e2b-cpu.jsonl \
+  --label v4-e2b-windows
+```
+
+| | C4, contract v3 | v4, first run | v4, English line (kept) |
+|---|---|---|---|
+| accuracy | 92.8% (192/207) | 93.7% (194/207) | 93.7% (194/207) |
+| macro-F1 | 0.909 | 0.873 | 0.909 |
+| JSON valid / schema valid | 100% / 99.5% | 99.5% / 99.0% | 100% / 100% |
+| critical misses | 0 | 0 | 0 |
+| clarify recall | 16.7% | 20.0% | 33.3% |
+| latency p50 / p95 | 21.4 s / 69.7 s | 20.4 s / 24.2 s | 20.1 s / 23.4 s |
+| replies not in English | n/a | 21 / 207 | 0 / 207 |
+
+Scored run: `docs/eval/runs/v4-e2b-windows.metrics.json` (the kept prompt). The laptop had
+nothing else running for both v4 runs, so p95 is the model's own time, not the CPU load
+that inflated C4's tail.
+
+**The first v4 run broke the language rule.** Rule 10 said "simple English … whatever
+language they wrote in". English questions got English replies, but every one of the 21
+Hindi or Hinglish questions got a reply in Hindi: 19 in Devanagari ("आप अंडे के छिलके हरे डिब्बे
+में डाल सकते हैं।" for "egg shells ko kaunse dustbin mein daalna hai?") and 2 in Hinglish.
+Three reasons and two step lists were in Devanagari too. Two changes fixed it, kept in the
+second run:
+- Rule 10 names every text field and the languages (Hindi, Hinglish, Tamil).
+- The user turn ends with `Answer in English.`, the last thing the model reads.
+
+The app also drops any text in an Indian script (`PromptContract.hasIndicScript`, in
+`repair` and on the early card), and the user sees the template line for the bin instead.
+In the second run it never fired: no reply is a template line and no reason is empty. Count
+made with a short script over `docs/eval/runs/v4-e2b-windows.predictions.jsonl` (U+0900–U+0DFF
+in any text field, and Hinglish words in the reply).
+
+The one empty answer of the first run ("thermos", gold `unknown`) was the model ending its
+stream at 157 chunks inside the reply, not a dropped chunk: the log shows no rejected chunk.
+The second run answered it.
+
+### The conversation on v4
+
+Same command as in C4. "intha battery enga podanum" (Tamil-English) is new to the script.
+
+| You | EcoBot | Badge |
+|---|---|---|
+| hi | Hello there! I'm here to help you sort your waste. What item would you like to classify today? (17 s) | none |
+| pizza box with cheese | That box is likely not recyclable in the standard system, so please put it in the non-recyclable reject bin. (21 s) | Grey |
+| and the lid? | That lid is made of metal and can go into the Dry Recyclable bin. Keep up the good sorting! (21 s) | Blue |
+| bottle | That bottle is perfect for the Dry Recyclable bin. Remember to rinse it well before disposal. (19 s) | Blue |
+| purana phone charger kahan daalun | Please dispose of your old phone charger in the red bin for proper e-waste recycling. (21 s) | Red |
+| intha battery enga podanum | Please take this battery to an authorized battery retailer or an e-waste collection centre for safe disposal. (21 s) | Red |
+| my kid broke a thermometer | I am sorry, I need a picture of the thermometer to tell you where to dispose of it. … asks (19 s) | question |
+| used insulin syringe | Please dispose of the used insulin syringe safely in the red bin. It is important to handle this waste with care. (23 s) | Red |
+| diwali wet wipes | Please dispose of the wet wipes in the black bin. Remember never to flush them down the toilet. (21 s) | Black |
+| dead rat | Oh dear, I am sorry, but a dead rat should be handled carefully. Please contact your local municipal authority or pest control service for proper disposal. (22 s) | Green |
+| asdfgh | Hello! I'm here to help you sort your waste. … asks (19 s) | question |
+| a pasted paragraph ending "What do I do with the paint tins?" | It is best to take the paint tins to a hazardous waste collection point for proper disposal. … (24 s) | Red |
+| introduce urself | Hello! I am EcoBot, your on-device waste classification assistant. … asks (18 s) | question |
+| a metal rod that held cement sheets | That metal rod is recyclable and should go into the Dry Recyclable bin. … (23 s) | Blue |
+| thanks | You are very welcome! What item would you like to classify for waste management? … asks (18 s) | question |
+| [photo of a banana peel] | Looks like banana peel. Is that right? → banana peel → That banana peel is perfect for the wet waste bin. It will help create great compost! (19 s) | Green |
+
+Every reply is English. Left to the fine-tune, as in C4: the thermometer asks for a photo
+instead of about mercury, and "dead rat" gets the green bin while its reply says to call the
+municipality. Both were questions in C4, so the stock model's choice moves between runs of a
+different prompt; the gold set has neither item.

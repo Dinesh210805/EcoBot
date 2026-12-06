@@ -118,9 +118,11 @@ class PromptContract {{
   }}) {{
     final trimmed = item.trim();
     final earlier = earlierItem?.trim() ?? '';
-    final turn = earlier.isEmpty
+    final asked = earlier.isEmpty
         ? 'Item: $trimmed'
         : 'Earlier item: $earlier\\nItem: $trimmed';
+    // Last, because a small model answers in the language it read last.
+    final turn = '$asked\\nAnswer in English.';
     if (context == null || context.isEmpty) {{
       return turn;
     }}
@@ -162,6 +164,18 @@ class PromptContract {{
     final lines = replyTemplates[key]!;
     return lines[stableHash(seed.trim().toLowerCase()) % lines.length];
   }}
+
+  /// Whether [text] has letters of an Indian script (Devanagari to Sinhala).
+  ///
+  /// - Why: rule 10 asks for English, yet a small model still answers a Hindi
+  ///   question in Hindi; [repair] drops such text so the user, who may not
+  ///   read it, never sees it. Romanized Hinglish is left to the prompt: a
+  ///   word list would misfire on English.
+  static bool hasIndicScript(String text) => _indicScript.hasMatch(text);
+
+  static final _indicScript = RegExp(r'[\\u0900-\\u0DFF]');
+
+  static String _english(String text) => hasIndicScript(text) ? '' : text;
 
   /// The turn markers the Gemma 4 template renders, for reference and tests
   /// only. **Never concatenate these into a prompt.**
@@ -288,9 +302,11 @@ class PromptContract {{
         : 'medium';
 
     final item = answer['item']?.toString().trim() ?? '';
-    final reply = answer['reply']?.toString().trim() ?? '';
+    // Text not in English becomes the template line, or nothing (rule 10).
+    final reply = _english(answer['reply']?.toString().trim() ?? '');
     final quick = answer['quick_replies'];
-    final reason = answer['reason']?.toString() ?? '';
+    final reason = _english(answer['reason']?.toString() ?? '');
+    final notes = answer['safety_notes']?.toString();
 
     return <String, dynamic>{{
       'item': item,
@@ -310,9 +326,12 @@ class PromptContract {{
             ),
       'reason': reason,
       'preparation_steps': steps is List
-          ? steps.map((s) => s.toString()).toList()
+          ? steps
+                .map((s) => s.toString())
+                .where((s) => !hasIndicScript(s))
+                .toList()
           : <String>[],
-      'safety_notes': answer['safety_notes']?.toString(),
+      'safety_notes': notes == null || hasIndicScript(notes) ? null : notes,
       'special_facility_required': answer['special_facility_required'] == true,
       'clarification_question': hasQuestion ? question : null,
       'quick_replies': hasQuestion && quick is List

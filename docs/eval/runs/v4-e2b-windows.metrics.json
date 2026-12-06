@@ -1,0 +1,86 @@
+{
+  "n": 207,
+  "json_validity": 1.0,
+  "schema_validity": 1.0,
+  "accuracy": 0.9372,
+  "macro_f1": 0.909,
+  "critical_misses": 0,
+  "critical_miss_items": [],
+  "conservative_errors": 0,
+  "guardrail_overrides": 2,
+  "clarify_recall": 0.3333333333333333,
+  "false_confidence_rate": 0.875,
+  "calibration_monotonic": false,
+  "reliability": {
+    "high": {
+      "n": 203,
+      "accuracy": 0.9458
+    },
+    "medium": {
+      "n": 3,
+      "accuracy": 0.3333
+    },
+    "low": {
+      "n": 1,
+      "accuracy": 1.0
+    }
+  },
+  "per_class": {
+    "e_waste": {
+      "precision": 0.8485,
+      "recall": 1.0,
+      "f1": 0.918,
+      "support": 28
+    },
+    "dry_waste": {
+      "precision": 0.9459,
+      "recall": 0.9459,
+      "f1": 0.9459,
+      "support": 37
+    },
+    "non_recyclable": {
+      "precision": 0.9608,
+      "recall": 0.8909,
+      "f1": 0.9245,
+      "support": 55
+    },
+    "wet_waste": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 33
+    },
+    "hazardous": {
+      "precision": 0.9412,
+      "recall": 0.9412,
+      "f1": 0.9412,
+      "support": 34
+    },
+    "construction": {
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "support": 10
+    },
+    "sanitary": {
+      "precision": 1.0,
+      "recall": 0.7143,
+      "f1": 0.8333,
+      "support": 7
+    },
+    "unknown": {
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "support": 3
+    }
+  },
+  "latency_ms": {
+    "p50": 20079,
+    "p95": 23409,
+    "p99": 30784
+  },
+  "label": "v4-e2b-windows",
+  "backend": "replay",
+  "model": ""
+}

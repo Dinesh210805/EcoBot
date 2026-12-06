@@ -380,9 +380,12 @@ class ClassificationService {
     final repaired = PromptContract.repair(partial.fields);
     if (repaired == null) return null;
     final named = partial.item?.trim() ?? '';
+    final soFar = partial.replySoFar ?? '';
+    // Same rule as repair: a reply in Indian script is not shown (rule 10).
+    final reply = PromptContract.hasIndicScript(soFar) ? '' : soFar;
     final early = ClassificationResult(
       classification: WasteClassification.fromContract(
-        {...repaired, 'reply': partial.replySoFar ?? ''},
+        {...repaired, 'reply': reply},
         itemName: named.isNotEmpty ? named : query,
         source: ClassificationSource.local,
       ),

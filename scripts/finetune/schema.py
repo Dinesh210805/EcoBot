@@ -154,7 +154,7 @@ Rules:
 7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.
 8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.
 9. item is the short name of the thing you are answering about, e.g. "pizza box lid".
-10. reply is what you say to the person: one or two warm, plain sentences in simple English, like a helpful neighbour, whatever language they wrote in. Never name a bin other than the one for your category.
+10. Write in simple English only: reply, reason, preparation_steps, safety_notes, clarification_question and quick_replies, even when the person writes in Hindi, Hinglish, Tamil or any other language. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Never name a bin other than the one for your category.
 11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.
 12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?"."""
 
@@ -172,6 +172,8 @@ def build_user_turn(item: str, context: list[str] | None = None,
     item = item.strip()
     earlier = (earlier_item or "").strip()
     turn = f"Earlier item: {earlier}\nItem: {item}" if earlier else f"Item: {item}"
+    # Last, because a small model answers in the language it read last (rule 10).
+    turn += "\nAnswer in English."
     if not context:
         return turn
     notes = "\n".join(f"{i}. {c.strip()}" for i, c in enumerate(context, 1))

@@ -44,7 +44,7 @@ class PromptContract {
       '7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.\n'
       '8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.\n'
       '9. item is the short name of the thing you are answering about, e.g. "pizza box lid".\n'
-      '10. reply is what you say to the person: one or two warm, plain sentences in simple English, like a helpful neighbour, whatever language they wrote in. Never name a bin other than the one for your category.\n'
+      '10. Write in simple English only: reply, reason, preparation_steps, safety_notes, clarification_question and quick_replies, even when the person writes in Hindi, Hinglish, Tamil or any other language. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Never name a bin other than the one for your category.\n'
       '11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.\n'
       '12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?".';
 
@@ -82,9 +82,11 @@ class PromptContract {
   }) {
     final trimmed = item.trim();
     final earlier = earlierItem?.trim() ?? '';
-    final turn = earlier.isEmpty
+    final asked = earlier.isEmpty
         ? 'Item: $trimmed'
         : 'Earlier item: $earlier\nItem: $trimmed';
+    // Last, because a small model answers in the language it read last.
+    final turn = '$asked\nAnswer in English.';
     if (context == null || context.isEmpty) {
       return turn;
     }
@@ -165,6 +167,18 @@ class PromptContract {
     final lines = replyTemplates[key]!;
     return lines[stableHash(seed.trim().toLowerCase()) % lines.length];
   }
+
+  /// Whether [text] has letters of an Indian script (Devanagari to Sinhala).
+  ///
+  /// - Why: rule 10 asks for English, yet a small model still answers a Hindi
+  ///   question in Hindi; [repair] drops such text so the user, who may not
+  ///   read it, never sees it. Romanized Hinglish is left to the prompt: a
+  ///   word list would misfire on English.
+  static bool hasIndicScript(String text) => _indicScript.hasMatch(text);
+
+  static final _indicScript = RegExp(r'[\u0900-\u0DFF]');
+
+  static String _english(String text) => hasIndicScript(text) ? '' : text;
 
   /// The turn markers the Gemma 4 template renders, for reference and tests
   /// only. **Never concatenate these into a prompt.**
@@ -291,9 +305,11 @@ class PromptContract {
         : 'medium';
 
     final item = answer['item']?.toString().trim() ?? '';
-    final reply = answer['reply']?.toString().trim() ?? '';
+    // Text not in English becomes the template line, or nothing (rule 10).
+    final reply = _english(answer['reply']?.toString().trim() ?? '');
     final quick = answer['quick_replies'];
-    final reason = answer['reason']?.toString() ?? '';
+    final reason = _english(answer['reason']?.toString() ?? '');
+    final notes = answer['safety_notes']?.toString();
 
     return <String, dynamic>{
       'item': item,
@@ -313,9 +329,12 @@ class PromptContract {
             ),
       'reason': reason,
       'preparation_steps': steps is List
-          ? steps.map((s) => s.toString()).toList()
+          ? steps
+                .map((s) => s.toString())
+                .where((s) => !hasIndicScript(s))
+                .toList()
           : <String>[],
-      'safety_notes': answer['safety_notes']?.toString(),
+      'safety_notes': notes == null || hasIndicScript(notes) ? null : notes,
       'special_facility_required': answer['special_facility_required'] == true,
       'clarification_question': hasQuestion ? question : null,
       'quick_replies': hasQuestion && quick is List

@@ -45,6 +45,7 @@ const _conversation = [
   'bottle',
   _tapChip,
   'purana phone charger kahan daalun',
+  'intha battery enga podanum',
   'my kid broke a thermometer',
   'used insulin syringe',
   'diwali wet wipes',
