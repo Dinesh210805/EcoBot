@@ -260,14 +260,15 @@ class GemmaService {
   ///   long before it finishes the steps; dropping it handed the person the
   ///   weaker keyword guess instead.
   static Map<String, dynamic>? answerFrom(String? finished, String soFar) {
-    if (finished == null) return PartialAnswer.parse(soFar).toAnswer();
-    final parsed = PromptContract.extractJson(finished);
+    // A cut-off that lands after the last brace still has a whole answer.
+    final text = finished ?? soFar;
+    final parsed = PromptContract.extractJson(text);
     if (parsed == null) {
       debugPrint(
         '[GemmaService] unfinished output: '
-        '${finished.substring(0, finished.length.clamp(0, 160))}',
+        '${text.substring(0, text.length.clamp(0, 160))}',
       );
-      return PartialAnswer.parse(finished).toAnswer();
+      return PartialAnswer.parse(text).toAnswer();
     }
     final repaired = PromptContract.repair(parsed);
     if (repaired == null) {
@@ -348,6 +349,8 @@ class GemmaService {
         // The timeout may have fired while the chat was being created.
         if (call.timedOut) return null;
         await chat.addQueryChunk(message);
+        // A cut-off during the chunk had nothing to stop; don't start now.
+        if (call.timedOut) return null;
         // Streamed, so the chat can show the bin before the steps are written.
         await for (final response in chat.generateChatResponseAsync()) {
           final token = _textOf(response);
@@ -429,7 +432,12 @@ class _Call {
       debugPrint('[GemmaService] early answer ${clock.elapsedMilliseconds} ms');
     }
     _lastPartial = partial;
-    listener(partial);
+    try {
+      listener(partial);
+    } on Exception catch (error) {
+      // A display problem must not cost the answer still being written.
+      debugPrint('[GemmaService] onPartial failed: $error');
+    }
   }
 
   static bool _sameFields(PartialAnswer a, PartialAnswer? b) =>

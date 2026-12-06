@@ -113,6 +113,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     BotAnswer? early;
+    var answered = false;
     BotAnswer answerFor(
       ClassificationResult result, {
       bool provisional = false,
@@ -130,6 +131,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         early = next;
       });
       _replace(early, answerFor(result));
+      answered = true;
       if (result.classification.category != PromptContract.unknownCategory) {
         await ref
             .read(historyServiceProvider)
@@ -138,7 +140,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     } on Exception catch (error) {
       debugPrint('[ChatScreen] classification failed: $error');
       _replace(early, BotNote(NoteKind.failed, l10n.classifyFailed));
+      answered = true;
     } finally {
+      // Whatever went wrong, an unfinished card must not stay as the answer.
+      if (!answered && early != null) {
+        _replace(early, BotNote(NoteKind.failed, l10n.classifyFailed));
+      }
       if (mounted) setState(() => _busy = false);
     }
   }

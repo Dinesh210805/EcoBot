@@ -54,6 +54,10 @@ class PartialAnswer {
     final question = _string('clarification_question')?.trim() ?? '';
     if (confidence != 'high' && question.isEmpty) return null;
     return PromptContract.repair({
+      // Written after the steps, so a cut-off answer often lacks it; a
+      // hazard still needs its drop-off point.
+      'special_facility_required':
+          category == 'hazardous' || category == 'e_waste',
       ...fields,
       'reply': replyClosed ? replySoFar : '',
     });
@@ -142,9 +146,10 @@ class PartialAnswer {
     final kind = text[i + 1];
     if (kind == 'u') {
       if (i + 6 > text.length) return null;
-      final code = int.tryParse(text.substring(i + 2, i + 6), radix: 16);
-      if (code == null) return null;
-      return (text: String.fromCharCode(code), end: i + 6);
+      final hex = text.substring(i + 2, i + 6);
+      // tryParse alone accepts a sign ("-001"), and fromCharCode throws on it.
+      if (!_hex4.hasMatch(hex)) return null;
+      return (text: String.fromCharCode(int.parse(hex, radix: 16)), end: i + 6);
     }
     final plain = switch (kind) {
       'n' => '\n',
@@ -156,6 +161,8 @@ class PartialAnswer {
     };
     return (text: plain, end: i + 2);
   }
+
+  static final _hex4 = RegExp(r'^[0-9a-fA-F]{4}$');
 
   /// [text] without a trailing lone high surrogate (half an emoji).
   static String _wholeCharacters(String text) {

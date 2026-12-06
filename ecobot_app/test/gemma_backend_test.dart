@@ -33,6 +33,14 @@ void main() {
       expect(answer?['reply'], 'Keep it out of the bin.');
     });
 
+    test('a cut-off after the last brace keeps the whole answer', () {
+      final answer = GemmaService.answerFrom(
+        null,
+        '${cutInReason}ak.", "preparation_steps": ["Tape the ends"]}',
+      );
+      expect(answer?['preparation_steps'], ['Tape the ends']);
+    });
+
     test('gives nothing when the cut-off fires before the category', () {
       expect(GemmaService.answerFrom(null, '{"item": "AA batt'), isNull);
     });

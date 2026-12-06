@@ -34,6 +34,10 @@ void main() {
       },
     );
 
+    test('a signed unicode escape is not a character and does not throw', () {
+      expect(PartialAnswer.parse(r'{"reply": "a\u-001b"}').replySoFar, 'a');
+    });
+
     test('drops an escape that is cut in half', () {
       final partial = PartialAnswer.parse(r'{"reply": "Wait \u00');
       expect(partial.replySoFar, 'Wait ');
@@ -75,6 +79,11 @@ void main() {
       expect(answer?['category'], 'hazardous');
       expect(answer?['bin_color'], 'red');
       expect(answer?['item'], 'AA battery');
+      expect(
+        answer?['special_facility_required'],
+        isTrue,
+        reason: 'cut off before the flag; a hazard still needs its drop-off',
+      );
       // An unfinished reply is not shown as if the model had said it;
       // repair's template line for the bin stands in.
       expect(answer?['reply'], isNot(contains('Please keep it out')));

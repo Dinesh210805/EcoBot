@@ -360,8 +360,9 @@ class ClassificationService {
   /// The bin to show while the model is still writing, or null to wait.
   ///
   /// - Contract: only for a sure answer (`confidence: high`, a category that
-  ///   is not `unknown`), so an answer that will ask a question never flashes
-  ///   a bin first. It passes the same [_applyGuardrail] as the final answer.
+  ///   is not `unknown`). The question comes last in the answer, so a model
+  ///   that says "high" and then asks anyway (against rule 5) flashes a bin
+  ///   until the finished answer, a question, replaces it. It passes the same [_applyGuardrail] as the final answer.
   ///   The reply is the model's words so far, or the guard's own line when
   ///   the guard changed the bin; no template stands in, so the words never
   ///   jump from a template to the model's.
