@@ -5,6 +5,7 @@ Run:  python -m pytest scripts/finetune/test_schema.py -q
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -13,7 +14,9 @@ sys.path.insert(0, str(ROOT / "scripts" / "finetune"))
 
 from safety import guard  # noqa: E402
 from schema import (  # noqa: E402
+    MODEL_FIELDS,
     REPLY_TEMPLATES,
+    dumps,
     build_user_turn,
     default_reply,
     make_answer,
@@ -89,3 +92,45 @@ def test_hash_is_pinned_for_the_dart_mirror():
     assert stable_hash("pizza box") == 529092480
     assert stable_hash("used AA battery") == 340131979
     assert default_reply("hazardous", "used AA battery") == REPLY_TEMPLATES["hazardous"][1]
+
+
+def _model_written(answer: dict) -> dict:
+    """[answer] as the v4 model writes it: no bin colour or label."""
+    return {k: answer[k] for k in MODEL_FIELDS}
+
+
+def test_validate_accepts_model_fields_only():
+    written = _model_written(make_answer("e_waste", "Has a circuit.", item="remote"))
+    assert "bin_color" not in written
+    assert validate(written) == []
+    assert "bin_color_mismatch" in validate({**written, "bin_color": "blue"})
+
+
+def test_repair_fills_the_bin_the_model_left_out():
+    fixed, issues = repair(_model_written(make_answer("hazardous", "Toxic.", item="paint")))
+    assert (fixed["bin_color"], fixed["bin_label"]) == ("red", "Hazardous Waste")
+    assert not any("mismatch" in issue for issue in issues)
+
+
+def test_dumps_writes_only_what_the_model_writes():
+    assert list(json.loads(dumps(make_answer("wet_waste", "Food.")))) == list(MODEL_FIELDS)
+
+
+def test_corpus_has_no_bin_keys():
+    corpus = ROOT / "data" / "finetuning" / "v2"
+    for split in ("train", "val", "test"):
+        for line in (corpus / f"{split}.jsonl").read_text(encoding="utf-8").splitlines():
+            for message in json.loads(line)["messages"]:
+                if message["role"] == "assistant":
+                    assert '"bin_color"' not in message["content"], split
+
+
+def test_notebook_validate_accepts_v4_answer():
+    notebook = json.loads(
+        (ROOT / "fine_tuning" / "ecobot_gemma4_unsloth.ipynb").read_text(encoding="utf-8"))
+    cell = next("".join(c["source"]) for c in notebook["cells"]
+                if c["cell_type"] == "code" and "def validate(answer)" in "".join(c["source"]))
+    scope: dict = {"re": __import__("re"), "json": json}  # imported by earlier cells
+    exec(cell, scope)  # noqa: S102 - our own generated notebook
+    written = _model_written(make_answer("sanitary", "Soiled.", item="diaper"))
+    assert scope["validate"](written) == []

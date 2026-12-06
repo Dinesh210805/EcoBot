@@ -234,8 +234,13 @@ class PromptContract {{
     final spec = binTable[category];
     if (spec == null) return ['category_not_in_enum'];
 
-    if (answer['bin_color'] != spec.color) errors.add('bin_color_mismatch');
-    if (answer['bin_label'] != spec.label) errors.add('bin_label_mismatch');
+    // The model no longer writes the bin; a stored answer does, and must be right.
+    if (answer.containsKey('bin_color') && answer['bin_color'] != spec.color) {{
+      errors.add('bin_color_mismatch');
+    }}
+    if (answer.containsKey('bin_label') && answer['bin_label'] != spec.label) {{
+      errors.add('bin_label_mismatch');
+    }}
     if (!confidences.contains(answer['confidence'])) {{
       errors.add('confidence_not_in_enum');
     }}

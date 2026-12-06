@@ -34,9 +34,8 @@ class PromptContract {
       '- non_recyclable -> grey, "Non-Recyclable Reject": multi-layer packets, soiled or mixed material\n'
       '- unknown -> unknown, "Needs Clarification": you genuinely cannot tell\n\n'
       'Output schema (all keys required, in this order):\n'
-      '{"item": str, "category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}\n'
-      '\nRules:\n'
-      '1. bin_color and bin_label MUST match the category exactly per the table above.\n'
+      '{"item": str, "category": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}\n'
+      '\nRules:\n1. Do not write the bin colour or label; the app adds them from your category.\n'
       '2. Contamination beats material. A clean paper cup is dry_waste; one with chai in it is non_recyclable.\n'
       '3. Anything with a battery or circuit is e_waste, never dry_waste, even if the shell is plastic.\n'
       '4. If the item name could plausibly be two different categories, do NOT guess with high confidence. Set confidence to "low", set category to your best guess or "unknown", and put a single specific question in clarification_question.\n'
@@ -45,7 +44,7 @@ class PromptContract {
       '7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.\n'
       '8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.\n'
       '9. item is the short name of the thing you are answering about, e.g. "pizza box lid".\n'
-      '10. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Use their language mix (Hinglish in, Hinglish out). Never name a bin other than the one for your category.\n'
+      '10. reply is what you say to the person: one or two warm, plain sentences in simple English, like a helpful neighbour, whatever language they wrote in. Never name a bin other than the one for your category.\n'
       '11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.\n'
       '12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?".';
 
@@ -238,8 +237,13 @@ class PromptContract {
     final spec = binTable[category];
     if (spec == null) return ['category_not_in_enum'];
 
-    if (answer['bin_color'] != spec.color) errors.add('bin_color_mismatch');
-    if (answer['bin_label'] != spec.label) errors.add('bin_label_mismatch');
+    // The model no longer writes the bin; a stored answer does, and must be right.
+    if (answer.containsKey('bin_color') && answer['bin_color'] != spec.color) {
+      errors.add('bin_color_mismatch');
+    }
+    if (answer.containsKey('bin_label') && answer['bin_label'] != spec.label) {
+      errors.add('bin_label_mismatch');
+    }
     if (!confidences.contains(answer['confidence'])) {
       errors.add('confidence_not_in_enum');
     }

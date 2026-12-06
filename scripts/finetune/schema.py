@@ -56,6 +56,11 @@ FIELDS = (
     "quick_replies",
 )
 
+# What the model writes: everything but the bin, which code derives from the
+# category (`make_answer`, Dart `PromptContract.repair`). The stored answer
+# keeps all of FIELDS.
+MODEL_FIELDS = tuple(k for k in FIELDS if k not in ("bin_color", "bin_label"))
+
 # --- Replies nobody's model wrote --------------------------------------------
 # The warm line for an answer that no model wrote: dataset rows, the safety
 # override, and in the app the lookup / correction / cloud / dead-end answers
@@ -137,10 +142,10 @@ Categories and their bins (Indian municipal colour code):
 - unknown -> unknown, "Needs Clarification": you genuinely cannot tell
 
 Output schema (all keys required, in this order):
-{"item": str, "category": str, "bin_color": str, "bin_label": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}
+{"item": str, "category": str, "recyclable": bool, "confidence": "high"|"medium"|"low", "reply": str, "reason": str, "preparation_steps": [str], "safety_notes": str|null, "special_facility_required": bool, "clarification_question": str|null, "quick_replies": [str]}
 
 Rules:
-1. bin_color and bin_label MUST match the category exactly per the table above.
+1. Do not write the bin colour or label; the app adds them from your category.
 2. Contamination beats material. A clean paper cup is dry_waste; one with chai in it is non_recyclable.
 3. Anything with a battery or circuit is e_waste, never dry_waste, even if the shell is plastic.
 4. If the item name could plausibly be two different categories, do NOT guess with high confidence. Set confidence to "low", set category to your best guess or "unknown", and put a single specific question in clarification_question.
@@ -149,7 +154,7 @@ Rules:
 7. If the input is not a waste item at all (a greeting, thanks, a joke), use category "unknown", reply warmly in one sentence, and ask what they want to throw away.
 8. Prefer Indian disposal practice: kabadiwala, CPCB-authorised e-waste collectors, ULB dry/wet segregation.
 9. item is the short name of the thing you are answering about, e.g. "pizza box lid".
-10. reply is what you say to the person: one or two warm, plain sentences, like a helpful neighbour. Use their language mix (Hinglish in, Hinglish out). Never name a bin other than the one for your category.
+10. reply is what you say to the person: one or two warm, plain sentences in simple English, like a helpful neighbour, whatever language they wrote in. Never name a bin other than the one for your category.
 11. quick_replies are 2 to 4 short answers the person could tap for your clarification_question; [] when there is no question.
 12. "Earlier item" is what the person asked about just before. Use it only if the new message refers to it, like "and the lid?"."""
 
@@ -200,7 +205,7 @@ def dumps(answer: dict[str, Any]) -> str:
     as the values; a stable order measurably improves JSON validity rate and
     lets the app start parsing before generation finishes.
     """
-    ordered = {k: answer.get(k) for k in FIELDS}
+    ordered = {k: answer.get(k) for k in MODEL_FIELDS}
     return json.dumps(ordered, ensure_ascii=False, separators=(", ", ": "))
 
 
@@ -256,9 +261,10 @@ def repair(answer: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         return {}, issues
 
     bin_color, bin_label = BIN_TABLE[category]
-    if str(answer.get("bin_color", "")).strip().lower() != bin_color:
+    # A missing bin is the v4 model output, not a fault; a wrong one is.
+    if "bin_color" in answer and str(answer["bin_color"]).strip().lower() != bin_color:
         issues.append("bin_color_mismatch")
-    if str(answer.get("bin_label", "")).strip() != bin_label:
+    if "bin_label" in answer and str(answer["bin_label"]).strip() != bin_label:
         issues.append("bin_label_mismatch")
 
     confidence = str(answer.get("confidence", "high")).strip().lower()
@@ -295,7 +301,7 @@ def validate(answer: dict[str, Any]) -> list[str]:
     model, so the before/after numbers measure the same thing.
     """
     errors: list[str] = []
-    for key in FIELDS:
+    for key in MODEL_FIELDS:
         if key not in answer:
             errors.append(f"missing:{key}")
     category = answer.get("category")
@@ -303,10 +309,11 @@ def validate(answer: dict[str, Any]) -> list[str]:
         errors.append("category_not_in_enum")
         return errors
 
+    # The model no longer writes the bin; a stored answer does, and must be right.
     bin_color, bin_label = BIN_TABLE[category]
-    if answer.get("bin_color") != bin_color:
+    if "bin_color" in answer and answer["bin_color"] != bin_color:
         errors.append("bin_color_mismatch")
-    if answer.get("bin_label") != bin_label:
+    if "bin_label" in answer and answer["bin_label"] != bin_label:
         errors.append("bin_label_mismatch")
     if answer.get("confidence") not in CONFIDENCES:
         errors.append("confidence_not_in_enum")

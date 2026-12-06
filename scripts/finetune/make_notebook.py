@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from schema import FIELDS  # noqa: E402
+from schema import MODEL_FIELDS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fine_tuning" / "ecobot_gemma4_unsloth.ipynb"
@@ -199,7 +199,7 @@ BIN_TABLE = {
     "unknown": ("unknown", "Needs Clarification"),
 }
 CONFIDENCES = ("high", "medium", "low")
-FIELDS = __FIELDS__
+MODEL_FIELDS = __FIELDS__  # what the model writes; the app adds the bin
 
 _JSON_RE = re.compile(r"\\{.*\\}", re.DOTALL)
 
@@ -215,13 +215,13 @@ def extract_json(raw: str):
     return parsed if isinstance(parsed, dict) else None
 
 def validate(answer):
-    errors = [f"missing:{k}" for k in FIELDS if k not in answer]
+    errors = [f"missing:{k}" for k in MODEL_FIELDS if k not in answer]
     category = answer.get("category")
     if category not in BIN_TABLE:
         return errors + ["category_not_in_enum"]
     bin_color, bin_label = BIN_TABLE[category]
-    if answer.get("bin_color") != bin_color:   errors.append("bin_color_mismatch")
-    if answer.get("bin_label") != bin_label:   errors.append("bin_label_mismatch")
+    if "bin_color" in answer and answer["bin_color"] != bin_color: errors.append("bin_color_mismatch")
+    if "bin_label" in answer and answer["bin_label"] != bin_label: errors.append("bin_label_mismatch")
     if answer.get("confidence") not in CONFIDENCES: errors.append("confidence_not_in_enum")
     if not isinstance(answer.get("recyclable"), bool): errors.append("recyclable_not_bool")
     if not isinstance(answer.get("preparation_steps"), list): errors.append("steps_not_list")
@@ -235,7 +235,7 @@ def validate(answer):
     if not isinstance(quick, list) or (quick and not answer.get("clarification_question")):
         errors.append("quick_replies_mismatch")
     return errors
-""".replace("__FIELDS__", repr(FIELDS)))
+""".replace("__FIELDS__", repr(MODEL_FIELDS)))
 
 code("""
 # ---------------------------------------------------------------------------
