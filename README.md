@@ -154,7 +154,7 @@ From the real model on the same laptop, with the app's own chat screen:
 
 | Suite | Command | Result |
 |---|---|---|
-| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 785 passed |
+| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 787 passed |
 | Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
 | Static analysis | `cd ecobot_app && flutter analyze` | no issues |
 | Generated files match their source | `bash scripts/check_generated.sh` | clean |

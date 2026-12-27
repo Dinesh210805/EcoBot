@@ -12,17 +12,18 @@ everything … I only need the end result. Don't ask me any kind of question." E
 **No Android emulator.** Ask before publishing or replacing an APK. **Never uninstall the app**: it deletes the model and History.
 
 ## Where things are
-- **Checks at this commit:** `flutter test` 785 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
+- **Checks at this commit:** `flutter test` 787 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
   `check_generated.sh` clean; `chat_transcript_test.dart` with the real model passed on the laptop.
 - **Accuracy** (laptop, n = 207): 195/207, 0 critical misses. The sorting prompt has not changed since, so this still holds.
 - **Speed on the phone:** `docs/eval/phone-engine.md`. 17.9 tok/s; ready about 10 s after opening; first word 0.9 to 1.3 s.
-- **On the phone** (OnePlus CPH2661, Android 16): 1.2.0 code 2004 **signed with the debug key**. It has the warm-up, but not the
-  `WARMING UP` label, the round map markers or the map that no longer turns; those are in 1.2.0+5. Update with a debug-signed copy and `adb install -r`.
+- **On the phone** (OnePlus CPH2661, Android 16): 1.2.0, **signed with the debug key**. Code 2006 is this commit; 2005 lacks only the fix for
+  a load that breaks. Check with `adb shell dumpsys package com.ecobot.ecobot_app | grep versionCode`. Update with a debug-signed copy and
+  `adb install -r`.
 - **The published v1.0.0-beta APK is broken**: no internet permission. The README warns about it.
 - The app's "Check for new content" reads `assets/pack/pack.json` from `main`, so a pack on `main` is live for users.
 
 ## Next action
-1. E8: install 1.2.0+5 on the phone when nobody is using it, and look at the three things.
+1. E8: open the app on the phone and look at the `WARMING UP` label, the round map markers, and "hi" sent during the warm-up.
 2. Still to check on the phone, by the user: a photo, a model download from zero, and flight mode.
 3. **Ask the user**, then publish release `v1.2.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning. The phone's copy has
    the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
@@ -64,5 +65,5 @@ everything … I only need the end result. Don't ask me any kind of question." E
 ## Prompt for the next session
 ```
 Continue EcoBot. Read CLAUDE.md, docs/HANDOFF.md and docs/PROGRESS.md. The engine screen and the black-and-white UI are done and merged.
-Install 1.2.0+5 on my phone (debug-signed, adb install -r, never uninstall) and do E8. Then ask me before publishing v1.2.0.
+1.2.0 is on my phone; do E8 (never uninstall the app). Then ask me before publishing v1.2.0.
 ```

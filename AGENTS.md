@@ -33,7 +33,7 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 785 tests
+cd ecobot_app && flutter test                        # 787 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 cd ecobot_app && flutter build windows               # desktop build (needs Windows Developer Mode)
 python -m pytest scripts/eval/test_safety.py -q      # safety property tests

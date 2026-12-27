@@ -42,7 +42,7 @@ One run each, after the warm-up unless noted.
 |---|---|---|---|---|---|
 | "old AA battery" (bin shown after 2.3 s) | 964 | 1.3 s | 135 | 14.4 tok/s | 10.6 s |
 | "How do I start composting?" | 441 | 0.9 s | 80 | 16.0 tok/s | 5.8 s |
-| "hi", sent while the model loaded, before the warm-up existed | 96 | 3.3 s | 23 | 11.7 tok/s | 4.7 s |
+| "hi", typed while the model loaded, before the warm-up existed | 96 | 3.3 s | 23 | 11.7 tok/s | 4.7 s |
 
 Writing takes most of the time, so shorter answers help more than shorter prompts.
 

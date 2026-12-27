@@ -89,11 +89,11 @@ Every step of the build. Step details are in [PLAN.md](PLAN.md) and [specs/](spe
 - [x] ~~G4 Content updates without an app release~~ — done 2026-12-27 14:48
 
 **Engine and black-and-white UI** (`docs/specs/ui/feature-engine-and-monochrome-ui.md`)
-- [x] ~~E1 The model loads first, and questions wait for it~~ — done 2026-12-27 19:01 (phone: "hi" typed while loading got a model answer)
+- [x] ~~E1 The model loads first, and questions wait for it~~ — done 2026-12-27 19:01 (the waiting is proven by `engine_status_test.dart`; on the phone "hi" was typed during the load and got a model answer)
 - [x] ~~E2 Real metrics for every run~~ — done 2026-12-27 19:01
 - [x] ~~E3 Small talk gets a small prompt~~ — done 2026-12-27 19:01 (96 tokens, was the full sorting prompt)
 - [x] ~~E4 Engine settings~~ — done 2026-12-27 19:01
 - [x] ~~E5 Two themes, one typeface, line icons, glass~~ — done 2026-12-27 19:01
-- [x] ~~E6 Strip, Engine screen, new answer card~~ — done 2026-12-27 19:01 (flutter test 785)
+- [x] ~~E6 Strip, Engine screen, new answer card~~ — done 2026-12-27 19:01 (flutter test 787)
 - [x] ~~E7 Measured on the phone; speculative decoding stays off; warm-up added~~ — done 2026-12-27 19:01 (`docs/eval/phone-engine.md`)
 - [ ] E8 Look at the last build on the phone: `WARMING UP`, map markers, "hi" during the warm-up

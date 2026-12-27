@@ -8,9 +8,13 @@ class FakeEngine extends InferenceModel {
     this.numbers,
     this.hang = false,
     this.backend = PreferredBackend.gpu,
+    this.broken = false,
   });
 
   final PreferredBackend backend;
+
+  /// Throws an `Error`, not an `Exception`, from every call, as the plugin can.
+  final bool broken;
 
   final List<String> pieces;
   final SessionMetrics? numbers;
@@ -46,6 +50,7 @@ class FakeEngine extends InferenceModel {
     List<Tool> tools = const [],
     int? maxOutputTokens,
   }) async {
+    if (broken) throw StateError('broken');
     sampling.add((
       temperature: temperature,
       topK: topK,
@@ -55,7 +60,10 @@ class FakeEngine extends InferenceModel {
   }
 
   @override
-  Future<void> close() async => closed = true;
+  Future<void> close() async {
+    if (broken) throw StateError('broken');
+    closed = true;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

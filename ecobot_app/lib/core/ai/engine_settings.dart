@@ -151,8 +151,14 @@ class EngineSettingsStore {
     Future<T> Function() load,
   ) async {
     if (!settings.reloadsFor(EngineSettings())) return load();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_loadingKey, true);
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_loadingKey, true);
+    } on Exception catch (error) {
+      debugPrint('[EngineSettings] no crash marker: $error');
+      return load();
+    }
     try {
       return await load();
     } finally {

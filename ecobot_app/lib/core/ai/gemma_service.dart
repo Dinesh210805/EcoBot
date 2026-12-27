@@ -228,17 +228,15 @@ class GemmaService {
   Future<bool> loadFromFile(String path, {required String modelId}) {
     final ticket = ++_ticket;
     expectLoad();
-    return _queued(() async {
-      await _close();
-      if (ticket != _ticket) return false;
-      return _load(path, modelId, ticket);
-    });
+    return _queued(() => _load(path, modelId, ticket));
   }
 
   Future<bool> _load(String path, String modelId, int ticket) async {
     debugPrint('[GemmaService] load start');
     final clock = Stopwatch()..start();
     try {
+      await _close();
+      if (ticket != _ticket) return false;
       await initialise();
       // gemma4, not gemmaIt: `gemmaIt` selects the Gemma 3 `<start_of_turn>`
       // marker family, which this fine-tune has never seen. The difference is
@@ -277,7 +275,8 @@ class GemmaService {
       );
       debugPrint('[GemmaService] loaded in ${clock.elapsedMilliseconds} ms');
       return true;
-    } on Exception catch (error) {
+    } on Object catch (error) {
+      // Errors too: questions wait for this load, so it must always end.
       debugPrint('[GemmaService] load failed: $error');
       if (ticket == _ticket) status.value = EngineFailed('$error');
       return false;
@@ -308,7 +307,7 @@ class GemmaService {
         await chat.close();
       }
       debugPrint('[GemmaService] warm in ${clock.elapsedMilliseconds} ms');
-    } on Exception catch (error) {
+    } on Object catch (error) {
       debugPrint('[GemmaService] warm-up failed: $error');
     }
   }

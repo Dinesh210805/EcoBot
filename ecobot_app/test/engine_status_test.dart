@@ -74,6 +74,22 @@ void main() {
     expect(cpu.sampling, isEmpty, reason: 'a CPU has nothing to prepare');
   });
 
+  test('a warm-up that breaks leaves the model usable', () async {
+    await GemmaService.warmUp(FakeEngine(broken: true));
+  });
+
+  test(
+    'a load that breaks with an Error does not leave questions waiting',
+    () async {
+      final gemma = GemmaService()..useModel(FakeEngine(broken: true));
+      final loaded = gemma.loadFromFile('/m', modelId: 'x');
+
+      expect(await gemma.classify('cup'), isNull);
+      expect(await loaded, isFalse);
+      expect(gemma.status.value, isA<EngineFailed>());
+    },
+  );
+
   test('unload stops the running answer before it frees the model', () async {
     final engine = FakeEngine(pieces: const ['{'], hang: true);
     final gemma = GemmaService()..useModel(engine);
