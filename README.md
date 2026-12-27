@@ -71,7 +71,8 @@ The battery answer in them is a fixed sample. Real model answers are under [Resu
 - **Shows places near you.** 8,813 places across India that handle dry waste, e-waste, building waste and special care
   waste, closest first. Many are run by the city, so check before you go.
 - **Works offline.** Known items, guides and the list of places need no internet. The AI needs one download.
-- **Asks when it isn't sure.** One clear question, never a guessed bin.
+- **Can ask back.** An unclear item gets one short question with answers to tap. The AI still asks too seldom
+  (see [Results](#results)).
 - **Learns your fixes.** Tap "Wrong?" to correct an answer. It refuses a fix that would be dangerous.
 - **Stays current.** "Check for new content" brings new guides, items and places without an app update.
 - **Is easy to read.** Large text, screen readers and strong contrast are tested in all six themes, and a bin is never shown by
@@ -89,8 +90,8 @@ The battery answer in them is a fixed sample. Real model answers are under [Resu
 3. **Check it.** Code sets the bin from the category, whatever colour the model wrote. Then a safety guard looks for dangerous
    items. It can only move an answer towards more care, never less.
 
-If a step fails, the next one covers for it: without the AI, known items, guides and places still work, and an unknown item gets a
-question instead of a guess.
+If a step fails, the next one covers for it: without the AI, known items, guides and places still work, and an item the list doesn't
+know gets a question.
 
 Three decisions shape the code:
 
@@ -138,7 +139,7 @@ From the real model on the same laptop, with the app's own chat screen:
 
 | Suite | Command | Result |
 |---|---|---|
-| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 738 passed |
+| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 740 passed |
 | Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
 | Static analysis | `cd ecobot_app && flutter analyze` | no issues |
 | Generated files match their source | `bash scripts/check_generated.sh` | clean |
@@ -148,6 +149,7 @@ From the real model on the same laptop, with the app's own chat screen:
 
 ### What is not proven yet
 
+- **Version 1.1.0 on a phone.** It is built and tested on a laptop, and nobody has run it on a phone yet.
 - **Speed and accuracy on a phone.** The numbers above are from a laptop. A phone has a different chip and can be faster or slower.
 - **The places.** The government list has no phone numbers or opening hours, and we have not visited any of them.
 - **The colours** for Bengaluru, Greater Hyderabad and Puducherry. We found no official ones.

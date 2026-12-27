@@ -1,4 +1,4 @@
-> **Status:** done. **Written:** 2026-12-27. **Branch:** feat/india-2026.
+> **Status:** done, except the phone check in step 5. **Written:** 2026-12-27. **Branch:** feat/india-2026.
 
 # India's 2026 bins, and public waste places across India
 
@@ -193,7 +193,7 @@ card. No row is added or removed, because new rows reshuffle the gold set.
 - `nearby_screen_test.dart` (new): location is not requested while `active` is false, is requested once when
   it turns true, a denied request still shows the list, and "Oulgaret" filters it.
 - `directions_url_test.dart` and `facility_ranking_test.dart` cover the new functions; `accessibility_test.dart` passes.
-- On the phone, with the user's OK: Nearby opens with the closest place first.
+- **Open:** on the phone, with the user's OK: Nearby opens with the closest place first (`docs/HANDOFF.md`, next action 2).
 
 ### - [x] 6. The model still answers well with the new prompt
 

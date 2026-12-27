@@ -52,6 +52,8 @@ void main() {
     'and the lid?',
     'broken thermometer',
     'which bin, I broke a CFL',
+    'my phone broke',
+    'laptop toot gaya',
     'hello',
     'how are you',
     '',

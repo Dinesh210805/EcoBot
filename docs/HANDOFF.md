@@ -14,7 +14,7 @@ Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone acti
 **Never uninstall the app**: it deletes the 3.6 GB E4B download.
 
 ## Where things are
-- **Checks at this commit:** `flutter test` 738 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
+- **Checks at this commit:** `flutter test` 740 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
   `check_generated.sh` clean.
 - **Model on the laptop** (E2B, i7-1360P CPU, n = 207): 195/207, macro-F1 0.912, 0 critical misses, all English.
   Report and chat transcript: `docs/eval/windows-benchmark.md`, last section.
