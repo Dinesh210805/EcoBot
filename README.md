@@ -43,6 +43,13 @@ says that yours may differ.
 
 ## Demo
 
+<div align="center">
+<img src="docs/screenshots/demo.gif" width="300" alt="Demo: a Hinglish question about a pesticide bottle is typed while the model warms up; the strip shows reading and writing with live tokens per second; the black bin card appears, then a composting question is answered in steps, and the Engine screen opens">
+</div>
+
+<sub>The app's real screens, played at real speed. The answers are the model's own, saved from real runs, and are written at the speeds measured on a
+phone. Recorded on a laptop with `flutter test tool/readme_demo_test.dart`, so the memory figure is the laptop's.</sub>
+
 | Ask about an item | Ask how to do something | Watch the AI work |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/chat-black.png" width="240" alt="Chat: a used AA battery goes in the black special care bin, with a safety note and steps"> | <img src="docs/screenshots/how-to.png" width="240" alt="Chat: how to start composting, answered from a guide as numbered steps"> | <img src="docs/screenshots/engine.png" width="240" alt="Engine screen: tokens per second, load time, first word, memory and the last runs"> |

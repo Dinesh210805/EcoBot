@@ -186,7 +186,7 @@ Future<void> _loadFont(String family, List<String> files) async {
   await loader.load();
 }
 
-Future<void> _loadFonts() async {
+Future<void> loadFonts() async {
   final material = '${_sdkCache()}/artifacts/material_fonts';
   await _loadFont('Roboto', [
     '$material/roboto-regular.ttf',
@@ -227,7 +227,7 @@ Future<void> _shoot(WidgetTester tester, String name) async {
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadFonts);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});

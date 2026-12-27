@@ -42,6 +42,8 @@ python scripts/build_pack.py                         # rebuild assets/pack/pack.
 python scraping/build_sbm_places.py                  # rebuild data/facilities_sbm.csv (needs duckdb)
 cd ecobot_app && flutter gen-l10n                    # after editing lib/l10n/app_en.arb
 python scripts/eval/audit_guardrail.py               # guardrail precision/recall vs gold
+cd ecobot_app && flutter test tool/readme_screenshots_test.dart --update-goldens  # README pictures
+cd ecobot_app && flutter test tool/readme_demo_test.dart   # README demo.gif (needs ffmpeg)
 python scripts/eval/retrieval_eval.py                # BM25 retrieval floor
 bash scripts/check_generated.sh                      # generated files match their generators
 ```
