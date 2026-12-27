@@ -1,4 +1,4 @@
-> **Status:** in progress. **Written:** 2026-12-27. **Branch:** feat/india-2026.
+> **Status:** done. **Written:** 2026-12-27. **Branch:** feat/india-2026.
 
 # India's 2026 bins, and public waste places across India
 
@@ -56,7 +56,7 @@ So one national table fits every place with evidence, and the app says that colo
 
 ## 4. Steps
 
-### - [ ] 1. The release build can reach the internet and ask for location
+### - [x] 1. The release build can reach the internet and ask for location
 
 **What changes**
 - `ecobot_app/android/app/src/main/AndroidManifest.xml`: `INTERNET`, `ACCESS_COARSE_LOCATION`,
@@ -195,7 +195,7 @@ card. No row is added or removed, because new rows reshuffle the gold set.
 - `directions_url_test.dart` and `facility_ranking_test.dart` cover the new functions; `accessibility_test.dart` passes.
 - On the phone, with the user's OK: Nearby opens with the closest place first.
 
-### - [ ] 6. The model still answers well with the new prompt
+### - [x] 6. The model still answers well with the new prompt
 
 **What changes:** nothing in code. `docs/eval/windows-benchmark.md` gets the run.
 

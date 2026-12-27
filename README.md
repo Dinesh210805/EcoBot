@@ -1,387 +1,231 @@
 <div align="center">
 
-<img src="ecobot_app/assets/images/ecobot_icon.png" alt="EcoBot logo: a green bin with a friendly face" width="120">
+<img src="ecobot_app/assets/images/ecobot_icon.png" alt="EcoBot logo: a green bin with a friendly face" width="110">
 
 # EcoBot
 
 ### Which bin does this go in?
 
-**An offline, on-device AI app that tells Indian households how to dispose of any waste item:
-the right bin, how to prepare it, and where to drop it off.**
+**An offline AI helper for waste at home in India. Ask about any item, learn how to handle it,
+and find a place that takes it. The AI runs on your phone, not on a server.**
 
 [![CI](https://github.com/Dinesh210805/EcoBot/actions/workflows/ci.yml/badge.svg)](https://github.com/Dinesh210805/EcoBot/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-Android%207.0%2B-3DDC84?logo=android&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)
 ![On-device AI](https://img.shields.io/badge/AI-Gemma%204%20on--device-4285F4?logo=google&logoColor=white)
-![Offline first](https://img.shields.io/badge/works-offline-2E7D32)
-![Privacy](https://img.shields.io/badge/privacy-no%20server-1B1B1B)
+![Works offline](https://img.shields.io/badge/works-offline-2E7D32)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[![Download APK](https://img.shields.io/github/v/release/Dinesh210805/EcoBot?include_prereleases&label=download%20APK&color=C62828)](https://github.com/Dinesh210805/EcoBot/releases)
-
-[Features](#features) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Get the app](#get-the-app) ·
-[Build from source](#build-from-source) · [Testing](#testing-and-ci) · [Docs](#documentation)
+[Demo](#demo) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Results](#results) ·
+[Get the app](#get-the-app) · [Build it](#build-it-yourself) · [Docs](#documentation)
 
 </div>
 
 ---
 
-## About
+## The problem
 
-India's waste rules (CPCB) ask every household to separate waste into colour-coded bins: green for
-wet, blue for dry, red for hazardous and e-waste, black for sanitary, grey for the rest. In practice
-nobody remembers whether a *Tetra Pak*, a *used AA battery* or *thermocol* goes in blue or red. A
-battery in the wrong bin can start a fire at a recycling plant.
+Since 1 April 2026, India's [Solid Waste Management Rules](https://goaprintingpress.gov.in/downloads/2627/2627-11-SI-SUG-1.pdf)
+ask every home to sort waste into four groups. Most people don't know where a used battery, an old medicine strip or a
+milk packet goes, and the wrong bin matters: a crushed battery can start a fire, and a loose needle can injure the person
+who sorts your waste.
 
-**EcoBot answers that question in seconds, on the phone, without the internet.** Type an item
-("purana charger", "thermocol box") or take a photo. EcoBot tells you:
-
-- the **category and bin**, with the bin colour, an icon and words, so colour-blind users can read it;
-- **how to prepare it**, such as "tape the battery terminals";
-- a **safety note** when it matters;
-- the **nearest authorised drop-off point** for e-waste and hazardous items.
-
-When it isn't sure, it **asks one clear question** instead of guessing.
-
-## Features
-
-| | Feature | What it means for you |
+| Group | Bin | Examples |
 |---|---|---|
-| ✍️ | **Ask by typing** | Any item, in English or Hinglish (*raddi*, *purana charger*). |
-| 📷 | **Ask by photo** | The phone names the item and you confirm it. A photo never picks a bin unseen. |
-| 📴 | **Works offline** | A built-in list of 187 items with 498 aliases answers at once. After a one-time model download, the on-device AI answers almost anything. |
-| 🛡️ | **Safety first** | One safety guard checks every answer and can only make it more careful. A battery never lands in the recycling bin. |
-| ❓ | **Asks, doesn't guess** | A low-confidence answer turns into one specific question. |
-| ✏️ | **Fix wrong answers** | Tap "Wrong?" to save the right bin. Unsafe corrections are refused. |
-| 📍 | **Nearby drop-off points** | 566 places, including 551 government-authorised e-waste recyclers in 22 states. Sorted by distance, offline, with directions and call buttons. |
-| 🕘 | **History** | Search, swipe to delete, clear all. |
-| 🎨 | **Retro themes** | Poster (default), Pixel, 70s, Typewriter, Modern and Night. Text stays readable and bin colours never change. |
-| ☁️ | **Optional cloud** | Bring your own Groq, Gemini or OpenAI key if you want. Off by default. |
-| 🔬 | **Diagnostics** | Run the 207-item test set on your own phone and export the results. |
-| ♿ | **Accessible** | Screen-reader labels, large tap targets, high contrast, no layout breaks at 200% text, in every theme. |
+| Wet | 🟢 Green | food scraps, peels, tea leaves |
+| Dry | 🔵 Blue | paper, plastic, metal, glass, chips packets |
+| Sanitary | 🔴 Red | pads, diapers, bandages, always wrapped |
+| Special care | ⚫ Black | batteries, bulbs, medicines, needles, paint tins, old chargers |
+| Building waste | Keep separate | bricks, tiles, cement |
 
-### Bin colours (CPCB)
+The rules name the groups, not the colours. These are the colours used by the cities we found that announced them, and the app
+says that yours may differ.
 
-| Category | Bin | Examples |
-|---|---|---|
-| Wet waste | 🟢 Green | vegetable peels, tea leaves, leftover food |
-| Dry waste | 🔵 Blue | newspaper, PET bottles, cardboard |
-| Hazardous | 🔴 Red | batteries, paint, CFL bulbs, medicines |
-| E-waste | 🔴 Red | chargers, phones, cables |
-| Sanitary | ⚫ Black | diapers, sanitary pads, bandages |
-| Construction, reject | ⚪ Grey | debris, ceramics, non-recyclables |
+## Demo
 
-## Screenshots
-
-The same answer ("used AA battery") in each of the six themes. The bin colour never changes.
-
-| Poster (default) | Pixel | 70s |
+| Ask about an item | Ask how to do something | Find a place near you |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/scan-poster.png" width="230" alt="Poster theme"> | <img src="docs/screenshots/scan-pixel.png" width="230" alt="Pixel theme"> | <img src="docs/screenshots/scan-seventies.png" width="230" alt="70s theme"> |
-| **Typewriter** | **Modern** | **Night** |
-| <img src="docs/screenshots/scan-typewriter.png" width="230" alt="Typewriter theme"> | <img src="docs/screenshots/scan-modern.png" width="230" alt="Modern theme"> | <img src="docs/screenshots/scan-night.png" width="230" alt="Night theme"> |
+| <img src="docs/screenshots/scan-poster.png" width="240" alt="Chat: a used AA battery goes in the black special care bin, with steps"> | <img src="docs/screenshots/how-to.png" width="240" alt="Chat: how to start composting, answered from a guide"> | <img src="docs/screenshots/nearby.png" width="240" alt="Nearby: dry waste centres in Chennai, closest first"> |
+| **Browse the guides** | **Read one, with sources** | **Look back** |
+| <img src="docs/screenshots/guides.png" width="240" alt="Guides tab with a search box"> | <img src="docs/screenshots/guide.png" width="240" alt="The batteries guide: what to do and what not to do"> | <img src="docs/screenshots/history.png" width="240" alt="History of past answers"> |
 
-| Nearby drop-off points | History | Theme picker |
+<details>
+<summary>Six themes, same bin colours</summary>
+
+| Pixel | 70s | Typewriter |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/nearby.png" width="230" alt="Nearby screen"> | <img src="docs/screenshots/history.png" width="230" alt="History screen"> | <img src="docs/screenshots/settings-themes.png" width="230" alt="Settings theme picker"> |
+| <img src="docs/screenshots/scan-pixel.png" width="200" alt="Pixel theme"> | <img src="docs/screenshots/scan-seventies.png" width="200" alt="70s theme"> | <img src="docs/screenshots/scan-typewriter.png" width="200" alt="Typewriter theme"> |
+| **Modern** | **Night** | **Theme picker** |
+| <img src="docs/screenshots/scan-modern.png" width="200" alt="Modern theme"> | <img src="docs/screenshots/scan-night.png" width="200" alt="Night theme"> | <img src="docs/screenshots/settings-themes.png" width="200" alt="Theme picker in Settings"> |
 
-<sub>Rendered from the real widgets with `flutter test tool/readme_screenshots_test.dart --update-goldens`.</sub>
+</details>
+
+<sub>The pictures are drawn from the app's real screens and data by `flutter test tool/readme_screenshots_test.dart --update-goldens`.
+The battery answer in them is a fixed sample. Real model answers are under [Results](#results).</sub>
+
+## What it does
+
+- **Tells you the bin.** Type an item, in English or Hinglish (*raddi*, *purana charger*), or take a photo and confirm
+  what it is. You get the bin, the steps and a safety note.
+- **Answers how-to questions.** "Why does my compost smell?" is answered from one of 16 guides, and you can open the guide.
+- **Shows places near you.** 8,813 places across India that handle dry waste, e-waste, building waste and special care
+  waste, closest first. Many are run by the city, so check before you go.
+- **Works offline.** Known items, guides and the list of places need no internet. The AI needs one download.
+- **Asks when it isn't sure.** One clear question, never a guessed bin.
+- **Learns your fixes.** Tap "Wrong?" to correct an answer. It refuses a fix that would be dangerous.
+- **Stays current.** "Check for new content" brings new guides, items and places without an app update.
+- **Is easy to read.** Large text, screen readers and strong contrast are tested in all six themes, and a bin is never shown by
+  colour alone.
 
 ## How it works
 
-Every question runs through a cascade, cheapest and most private first. Whichever step answers, the
-answer passes the same safety guard on the way out.
+![EcoBot architecture: you ask, EcoBot finds the facts in its data pack, Gemma 4 writes an answer from them on the phone, and a safety check has the last word](docs/design/architecture/architecture-light.png)
 
-```mermaid
-flowchart LR
-    Q["Item: typed, or a photo name you confirmed"] --> C{"Your own<br/>correction?"}
-    C -- no --> L{"Built-in list<br/>(exact match)?"}
-    L -- no --> G{"On-device Gemma 4<br/>+ retrieval (RAG)"}
-    G -- no answer --> K{"Cloud provider<br/>(only if you set a key)"}
-    K -- no answer --> A["Ask one question"]
-    C -- yes --> S
-    L -- yes --> S
-    G -- answer --> S
-    K -- answer --> S
-    S["Safety guard<br/>(can only add caution)"] --> R["Bin, steps, safety note,<br/>drop-off points"]
-```
+<sub>Interactive version: download [ecobot-architecture.html](docs/design/architecture/ecobot-architecture.html) and open it in a browser.</sub>
 
-- **On-device model:** Gemma 4 E2B (2.6 GB, downloaded once, checked by SHA-256) runs through
-  LiteRT-LM. Gemma 4 E4B is optional on phones with 8 GB of memory.
-- **Retrieval:** BM25 over 226 knowledge passages, fused with EmbeddingGemma vectors when they are
-  installed (reciprocal rank fusion).
-- **One source of truth:** the prompt, the answer schema and the safety lexicon live in Python
-  (`scripts/finetune/`) and are generated into Dart. CI fails if anyone hand-edits the output.
-- **Bin colour comes from code, not the model.** If the model says "dry waste, red bin", the code
-  wins.
-- **No EcoBot server exists.** Nothing leaves the phone unless you turn on a cloud provider.
+1. **Find the facts.** EcoBot checks your own corrections, then its list of 189 items. A known item is answered at once, without
+   the AI. For the rest it picks the three most relevant of 226 notes, or the matching guide for a how-to question.
+2. **Write the answer.** Gemma 4, running on the phone, writes the answer from those facts.
+3. **Check it.** Code sets the bin from the category, whatever colour the model wrote. Then a safety guard looks for dangerous
+   items. It can only move an answer towards more care, never less.
 
-More detail is in [docs/HLD.md](docs/HLD.md) (architecture and decisions) and
-[docs/LLD.md](docs/LLD.md) (modules, schema and sequences).
+If a step fails, the next one covers for it: without the AI, known items, guides and places still work, and an unknown item gets a
+question instead of a guess.
 
-## Tech stack
+Three decisions shape the code:
 
-| Layer | Technology |
+- **Content is data.** Items, guides and places are one versioned file, built and checked by `scripts/build_pack.py`. A guide without a
+  source fails the build.
+- **One source for the rules.** The prompt, the bins and the danger words live in Python and are generated into Dart. CI fails if the
+  two differ.
+- **No server.** There is no account, no tracking and nothing to keep running.
+
+The reasons and the evidence are in [docs/HLD.md](docs/HLD.md). Modules, schema and sequences are in [docs/LLD.md](docs/LLD.md).
+
+## Results
+
+### The AI
+
+Stock Gemma 4 E2B (not fine-tuned), a fixed set of 207 test items, on a laptop CPU (Intel i7-1360P), 27 December 2026:
+
+| | Result |
 |---|---|
-| App | Flutter 3.44, Dart 3.12, Material 3, Riverpod |
-| On-device AI | Gemma 4 E2B / E4B (`.litertlm`) via `flutter_gemma` and LiteRT-LM; EmbeddingGemma for vectors |
-| Retrieval | BM25 (ported from Python, results match) + vector search, fused with RRF |
-| Storage | SQLite (`sqflite`) with versioned migrations; keys in the Android Keystore (`flutter_secure_storage`) |
-| Maps | OpenStreetMap tiles (`flutter_map`), only when online; the list works offline |
-| Data pipeline | Python: scraping (Earth911, CPCB), PDF parsing (`pdfplumber`), offline geocoding by pincode |
-| Evaluation | Python harness (`scripts/eval/`) plus an on-device runner in the app |
-| CI | GitHub Actions: `flutter analyze`, `flutter test`, `pytest`, generated-file drift check |
+| Right category | **94.2%** (195 of 207) |
+| Right bin | **96.1%** (199 of 207; some categories share a bin) |
+| Dangerous misses (a hazardous item or e-waste sent to an everyday bin) | **0** |
+| Replies in English, also to Hindi and Hinglish questions | 207 of 207 |
+| Asks when it should | 2 of 6, its weakest point |
+| Time per answer | 24 s in the middle, 35 s at the slow end |
+
+The laptop was busy for part of the run; the run before it, with nothing else going, took 20 s and 23 s. Known items skip the AI and
+are answered at once. Commands and every run: [docs/eval/windows-benchmark.md](docs/eval/windows-benchmark.md).
+
+### Real answers
+
+From the real model on the same laptop, with the app's own chat screen:
+
+| You | EcoBot |
+|---|---|
+| purana phone charger kahan daalun | ⚫ Please dispose of your old phone charger in the black bin for proper e-waste recycling. |
+| diwali wet wipes | 🔴 Please dispose of the wet wipes in the red bin. Remember never to flush them down the toilet. |
+| my kid broke a thermometer | 📖 If your kid broke a thermometer, you should open the windows first and take the children and pets out of the room. Wear gloves and scoop the pieces up with stiff paper or cardboard. … |
+| why does my compost smell so bad | 📖 Your compost smells bad because there is not enough air inside the pile. You should turn the pile and mix in some dry leaves to fix this. |
+| dead rat | ❓ I am not sure what you are referring to; could you please tell me what item you would like to dispose of? |
+
+📖 means it answered from a guide. The last one is a miss: it should tell you to call your city.
+
+### Tests
+
+| Suite | Command | Result |
+|---|---|---|
+| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 738 passed |
+| Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
+| Static analysis | `cd ecobot_app && flutter analyze` | no issues |
+| Generated files match their source | `bash scripts/check_generated.sh` | clean |
+| Release APK can use the internet and location | `aapt dump permissions` | yes, checked on 1.1.0 |
+
+[CI](.github/workflows/ci.yml) runs the first four on every push.
+
+### What is not proven yet
+
+- **Speed and accuracy on a phone.** The numbers above are from a laptop. A phone has a different chip and can be faster or slower.
+- **The places.** The government list has no phone numbers or opening hours, and we have not visited any of them.
+- **The colours** for Bengaluru, Greater Hyderabad and Puducherry. We found no official ones.
 
 ## Get the app
 
-**[Download the APK from GitHub Releases](https://github.com/Dinesh210805/EcoBot/releases).**
-Pick the file for your phone:
-- `app-arm64-v8a-release.apk` for almost every phone from 2017 on;
-- `app-armeabi-v7a-release.apk` for older 32-bit phones. These get the built-in list and the
-  optional cloud provider, but not on-device AI: the LiteRT-LM runtime is 64-bit only.
+Download the APK from [GitHub Releases](https://github.com/Dinesh210805/EcoBot/releases) and open it on your phone. Almost every phone from
+2017 on needs `app-arm64-v8a-release.apk`.
 
-Open the file on the phone and allow "Install unknown apps" when Android asks. The current release
-is a **beta**: it passes the full automated test suite, and real-phone testing is under way.
+> [!WARNING]
+> **Version 1.0.0-beta can't download the AI model or use your location**, because its file lacks those permissions. This is fixed in
+> the code (version 1.1.0). Until 1.1.0 is on the Releases page, build the app yourself.
 
-**Requirements:**
-- Android 7.0 (API 24) or newer.
-- **6 GB of memory** for the on-device model. On phones with less, the built-in list and the
-  optional cloud provider still work.
-- About **3 GB of free space** for the model download (one time, over Wi-Fi recommended).
+- **Android 7.0 or newer.** The AI needs a 64-bit phone with about 6 GB of memory and 3 GB of free space. On smaller phones the
+  built-in items, guides and places still work.
+- **First run:** the app answers from its built-in list straight away. For the AI, open **Settings → Offline model** and download it
+  over Wi-Fi (2.6 GB, once).
 
-**Or install from source**, with the phone connected over USB:
-```bash
-cd ecobot_app
-flutter run --release
-```
+## Build it yourself
 
-**First run:** the app answers from its built-in list straight away. To unlock the AI, open
-**Settings → Offline model → Get it**.
-
-## Build from source
-
-**Prerequisites:**
-- Flutter ≥ 3.44 (Dart ≥ 3.12); the `flutter_gemma` packages will not resolve below that.
-- Android SDK and JDK 17.
-- Python 3.12, only for the data, eval and code-generation scripts.
+You need Flutter 3.44 or newer, the Android SDK and JDK 17. Python 3.12 is only for the data and evaluation scripts.
 
 ```bash
 git clone https://github.com/Dinesh210805/EcoBot.git
 cd EcoBot/ecobot_app
 flutter pub get
-flutter run                       # on a connected Android device
+flutter run --release                         # on a connected Android phone
+flutter build apk --release --split-per-abi   # APK files; signed when android/key.properties exists
 ```
 
-**Release build:**
+To change content, edit the files in `data/`, then:
+
 ```bash
-flutter build appbundle --release
-```
-The bundle is unsigned unless `ecobot_app/android/key.properties` exists, in Flutter's standard
-format (see `android/app/build.gradle.kts`). Key files are git-ignored.
-
-**Python tooling (optional):**
-```bash
-python -m venv venv
-venv/Scripts/pip install -r requirements.txt     # Windows; use venv/bin/pip on macOS/Linux
-python scripts/build_pack.py                     # rebuild the offline data pack
+pip install -r requirements.txt
+python scripts/build_pack.py
 ```
 
-There is no `.env` for the app. Cloud keys are entered in **Settings** at run time and stored in the
-Android Keystore.
-
-## Testing and CI
-
-| Suite | Command | Result |
-|---|---|---|
-| Flutter unit, widget and accessibility tests | `cd ecobot_app && flutter test` | 607 passed |
-| Python tests (safety, data pack, parsing, geocoding, eval) | `python -m pytest scripts -q` | 475 passed |
-| Safety property tests | `pytest scripts/eval/test_safety.py` + `flutter test test/safety_guard_test.dart` | 443 + 392 |
-| Generated files match their source | `bash scripts/check_generated.sh` | clean |
-| Static analysis | `cd ecobot_app && flutter analyze` | no issues |
-
-[GitHub Actions](.github/workflows/ci.yml) runs all of these on every push. A hand-edit of a
-generated file such as `safety_guard.dart` turns CI red.
-
-### Numbers
-
-Measured on the laptop on 2026-12-04.
-
-| What | Value | Command |
-|---|---|---|
-| Data pack | 442 KB: 187 items, 498 aliases, 226 documents, 566 facilities (pack v2) | `python scripts/build_pack.py` |
-| Release bundle | 109.2 MB unsigned AAB, of which 51.9 MB is debug symbols and the R8 mapping that phones never download. The arm64 code is 43.2 MB compressed. No model inside | `cd ecobot_app && flutter build appbundle --release` |
-| Recycler placement | 551 of 569 CPCB recyclers placed offline; 87% within 50 km of the true spot (n = 150) | `python scraping/geocode_facilities.py` |
-| Accuracy and latency on a phone | not measured yet (needs a phone run) | Settings → Diagnostics → run, then Export JSONL |
+There is no `.env` for the app. An optional cloud key is typed in Settings and kept in the Android Keystore.
 
 ## Project structure
 
 ```text
 EcoBot/
-├── ecobot_app/                 Flutter app (the product)
-│   ├── lib/
-│   │   ├── app/                themes (Poster, Pixel, 70s, Typewriter, Modern, Night)
-│   │   ├── core/ai/            classifier cascade, Gemma runtime, safety guard (generated)
-│   │   ├── core/rag/           on-device retrieval (BM25 + vectors)
-│   │   ├── core/data/          lookup table, corrections, data pack loader
-│   │   ├── core/geo/           facility ranking, directions
-│   │   └── features/           scan, history, nearby, settings, models, evaluation
-│   ├── assets/                 data pack, model allowlist, fonts, logo
-│   └── test/                   unit, widget and accessibility tests
-├── scripts/
-│   ├── finetune/               single source of truth: prompt, schema, safety lexicon
-│   ├── eval/                   offline evaluation harness and safety tests
-│   └── build_pack.py           builds the offline data pack
-├── scraping/                   knowledge-base and recycler-list builders
-├── data/                       knowledge base, training split, facility lists
-├── fine_tuning/                QLoRA notebook (Colab or Kaggle)
-└── docs/                       features, design (HLD/LLD), plan, specs
+├── ecobot_app/          the Flutter app
+│   ├── lib/core/        cascade, on-device model, safety guard, guides, search, data pack
+│   ├── lib/features/    screens: chat, guides, nearby, history, settings, models
+│   ├── assets/pack/     pack.json, everything the app knows (generated)
+│   ├── test/            unit, screen and accessibility tests
+│   └── integration_test/ benchmark and chat with the real model
+├── data/                items, guides, places and test sets (see data/README.md)
+├── scripts/             builds the pack; generates the prompt and safety rules; evaluation
+├── scraping/            builds the lists of places and the disposal notes
+├── fine_tuning/         notebook to fine-tune Gemma 4 (not used by the app yet)
+└── docs/                features, design, plan, specs, benchmark reports
 ```
 
-## Privacy and safety
+## Privacy
 
-- **No account, no server, no tracking.** History and corrections stay in SQLite on the phone.
-- **The network is used only for:**
-  - the one-time model download from Hugging Face;
-  - map tiles, when you open the map;
-  - your own cloud provider, if you turn one on.
-- **Location** is asked for only when you tap "Use my location". It is never sent anywhere.
-- **Photos** are named on the phone and are not stored. History keeps the name you confirmed.
-- **The safety guard** is a fixed word list built from CPCB hazard categories. It can raise an answer
-  to hazardous, e-waste or sanitary, but it can never lower one, mark something recyclable, or raise
-  confidence.
-
-## Roadmap
-
-- [ ] Measure accuracy and latency on real phones (Diagnostics → export → `run_eval.py`)
-- [ ] Decide on fine-tuning Gemma 4 for EcoBot, from those numbers
-- [ ] Move to `flutter_edge_ai`, the successor to `flutter_gemma`
-- [x] Signed APK on GitHub Releases (beta)
-- [x] Screenshots of every theme in this README
-- [ ] Play Store listing
+- History, corrections and photos stay on the phone.
+- The app goes online only for the model download, the map (OpenStreetMap sees the area you look at), a content check when you tap
+  it, and a cloud AI if you add your own key. With a cloud key, your question is sent to that provider when the phone's own answer is missing.
+- Your location is used on the phone to sort places. EcoBot never sends it.
 
 ## Documentation
 
-| Doc | What's in it |
+| Read this | For |
 |---|---|
-| [docs/FEATURES.md](docs/FEATURES.md) | scope, each feature's acceptance check and status, what was cut and why |
-| [docs/HLD.md](docs/HLD.md) | architecture, pipeline, failure modes, scaling, decisions with measured evidence |
-| [docs/LLD.md](docs/LLD.md) | modules, answer contract, sequences, model state machine, schema, testing |
-| [docs/PLAN.md](docs/PLAN.md) | phases, steps and their Done-when checks |
-| [docs/specs/](docs/specs/) | one design spec per piece of work |
-| [AGENTS.md](AGENTS.md) | repo rules, build and test commands, generated files, code style |
+| [docs/FEATURES.md](docs/FEATURES.md) | what is in scope, how each feature is checked, what was cut and why |
+| [docs/HLD.md](docs/HLD.md) | architecture, failure modes, decisions with evidence |
+| [docs/LLD.md](docs/LLD.md) | modules, sequences, data formats, database schema, tests |
+| [data/README.md](data/README.md) | where every fact comes from, and known limits |
+| [docs/eval/windows-benchmark.md](docs/eval/windows-benchmark.md) | every benchmark run, with commands |
+| [docs/specs/](docs/specs/) and [docs/PROGRESS.md](docs/PROGRESS.md) | the design of each piece of work, and when it was done |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | how to add a fact, fix a bin or change the code |
 
-## Contributing
+## Credits and licence
 
-Issues and pull requests are welcome.
-
-1. Read [AGENTS.md](AGENTS.md) first. It covers the code style, the generated files you must not
-   edit by hand, and the safety rules.
-2. Non-trivial changes start with a short spec in `docs/specs/<area>/` (see [CLAUDE.md](CLAUDE.md)
-   for the format).
-3. `flutter test`, `python -m pytest scripts -q` and `bash scripts/check_generated.sh` must pass, as
-   they do in CI.
-
-## License
-
-EcoBot is released under the [MIT License](LICENSE). The third-party code, models, data and fonts it
-uses keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Gemma
-models are under Google's Gemma terms and are downloaded by the user, not shipped with the app.
-
-## Acknowledgements
-
-- **Google:** Gemma 4, EmbeddingGemma, LiteRT-LM and the AI Edge Gallery model-allowlist pattern.
-- **`flutter_gemma`** by Sasha Denisov (MIT): the runtime bindings and the model download flow.
-- **CPCB** (Central Pollution Control Board): waste categories and the authorised e-waste recycler
-  list.
-- **India Post** pincode directory (GODL) and **IndiaPIN** (MIT): offline geocoding.
-- **Earth911:** the recycling knowledge base. **OpenStreetMap** contributors: the map tiles.
-- **Fonts** (SIL OFL): Archivo Black, VT323, Righteous and Courier Prime.
-
-## Keywords
-
-`android` · `flutter` · `dart` · `on-device-ai` · `edge-ai` · `gemma` · `litert` · `llm` ·
-`multimodal` · `rag` · `offline-first` · `privacy` · `waste-management` · `waste-segregation` ·
-`recycling` · `e-waste` · `sustainability` · `india` · `cpcb` · `swachh-bharat`
-
----
-
-<details>
-<summary><b>Development progress</b> (every step, with the time it was finished)</summary>
-
-## Progress
-
-Step details are in [docs/PLAN.md](docs/PLAN.md), and the current state is in [docs/HANDOFF.md](docs/HANDOFF.md).
-Finished items stay in this list, struck through, with the time they were finished. Never delete them.
-
-**Setup**
-- [x] ~~Remove the FastAPI server stack and stale docs~~ — done 2026-11-29 07:52
-- [x] ~~Write FEATURES, HLD, LLD, PLAN, handoff and session protocol~~ — done 2026-11-29 08:56
-
-**Phase 0 — Baseline**
-- [ ] P0.1 Switch to Gemma 4 E2B; export the 212-row golden set
-- [ ] P0.2 Run the on-device eval on a real phone
-- [ ] P0.3 Set the bar; record the fine-tune decision in HLD D4
-
-**Phase 1 — Foundation**
-- [ ] P1.1 Upgrade to `flutter_edge_ai` (E5)
-- [x] ~~P1.2 `build_pack.py` data pack builder (F9)~~ — done 2026-11-29 10:55
-- [x] ~~P1.3 Migration v2 → v3 (E3)~~ — done 2026-11-29 11:31
-- [x] ~~P1.4 `PackLoader` re-seeds on version change (F9)~~ — done 2026-11-29 11:31
-- [x] ~~P1.5 `Lookup` tier replaces the bundled classifier (F1)~~ — done 2026-11-29 12:02
-
-**Phase 2 — Models**
-- [x] ~~P2.1 Model allowlist + `ModelManager` (F10)~~ — done 2026-11-29 12:48
-- [x] ~~P2.2 Models screen + HF token, ported (F10)~~ — done 2026-11-29 13:00 (phone check pending, see the spec)
-- [x] ~~P2.3 Keys in secure storage (F11)~~ — done 2026-11-29 13:02
-
-**Phase 3 — Retrieval**
-- [x] ~~P3.1 BM25 `Retriever` matching Python (F13)~~ — done 2026-11-29 20:05
-- [x] ~~P3.2 Vectors + RRF hybrid, BM25 fallback (F13)~~ — done 2026-11-29 20:17 (real embedder pending the phone, see the spec)
-- [x] ~~P3.3 Retrieval ablation numbers in HLD D3~~ — done 2026-11-29 20:22 (laptop BM25 only; phone runs pending, see the spec)
-
-**Phase 4 — Pipeline**
-- [x] ~~P4.1 Cascade cleanup, single-flight + timeout (F1)~~ — done 2026-12-04 07:10
-- [x] ~~P4.2 Corrections, still guarded (F6)~~ — done 2026-12-04 07:21 (service; the button arrives with P5.2)
-- [x] ~~P4.3 Clarify round-trip (F3)~~ — done 2026-12-04 07:24 (service; the reply box arrives with P5.2)
-
-**Phase 5 — UI**
-- [x] ~~P5.1 Theme, strings, icon assets~~ — done 2026-12-04 07:36 (built-in Material icons, no icon assets; see the spec)
-- [x] ~~P5.2 Scan + result card + Why panel (F14, F5)~~ — done 2026-12-04 07:44 (≤ 3 taps phone check open)
-- [x] ~~P5.3 History: search, delete (F7)~~ — done 2026-12-04 07:48 (phone check open)
-- [x] ~~P5.4 Nearby: offline list + map (F8)~~ — done 2026-12-04 07:53 (phone check open)
-- [x] ~~P5.5 Settings shrink; licences screen~~ — done 2026-12-04 08:10 (TalkBack phone check open)
-
-**Phase 6 — Facility data**
-- [x] ~~P6.1 Parse the CPCB authorised recycler list~~ — done 2026-12-04 08:25 (569 rows)
-- [x] ~~P6.2 Geocode, then add to the pack~~ — done 2026-12-04 08:36 (551 of 569 placed; pack v2)
-
-**Phase 7 — Photo**
-- [x] ~~P7.1 Check vision support; `describe(image)`~~ — done 2026-12-04 08:45 (laptop; phone check open)
-- [x] ~~P7.2 Photo → confirm → classify (F2)~~ — done 2026-12-04 08:53 (laptop; phone check open)
-
-**Phase 8 — Ship**
-- [x] ~~P8.1 CI (E2)~~ — done 2026-12-04 09:33 (green on main; a hand-edited `safety_guard.dart` turns it red)
-- [x] ~~P8.2 Diagnostics export (F12)~~ — done 2026-12-04 09:35 (laptop; phone export open)
-- [x] ~~P8.3 Signed release, final numbers (E4, E6)~~ — done 2026-12-04 09:49 (unsigned by the user's choice; signs when `android/key.properties` exists)
-
-**Windows desktop** (`docs/specs/release/feature-windows-desktop.md`)
-- [x] ~~D1 Windows runner and platform gaps~~ — done 2026-12-04 16:10 (`flutter build windows` exits 0; 612 tests)
-- [ ] D2 The real model on the desktop
-- [x] ~~D3 Benchmark and tune~~ — done 2026-12-04 22:00 (n=207 on E2B CPU; timeout 72 s from p95 × 2)
-- [ ] D4 Real-user pass and fixes
-
-**Chat** (`docs/specs/ui/feature-chat.md`)
-- [x] ~~C0 Baseline on the current prompt~~ — done 2026-12-04 18:48
-- [x] ~~C1 Prompt contract v3: item, reply, quick_replies~~ — done 2026-12-04 17:58 (pytest 483, flutter test 617; golden set unchanged)
-- [x] ~~C2 The service speaks: replies on every path, follow-ups, the guard~~ — done 2026-12-04 18:08 (flutter test 623)
-- [x] ~~C3 The chat screen~~ — done 2026-12-04 18:26 (flutter test 628; accessibility on all 6 themes)
-- [ ] C4 Check it on the laptop, like a user
-
-**Fast replies** (`docs/specs/ai/feature-fast-replies.md`)
-- [x] ~~R1 Contract v4: English replies, no bin fields from the model~~ — done 2026-12-06 08:18 (pytest 488, flutter test 635; answers 7.7% shorter, 0 of 2074 categories changed)
-- [x] ~~R2 Stream the answer; keep a decided answer on timeout~~ — done 2026-12-06 08:27 (flutter test 650)
-- [x] ~~R3 The early card in the chat~~ — done 2026-12-06 08:36 (flutter test 654)
-- [x] ~~R4 Laptop check: accuracy held, replies in English~~ — done 2026-12-06 12:25
-- [ ] R5 Phone: measure on a cool phone, set the phone wait
-
-</details>
+EcoBot is released under the [MIT License](LICENSE). It builds on Google's Gemma 4 and LiteRT-LM,
+[flutter_gemma](https://github.com/DenisovAV/flutter_gemma) by Sasha Denisov, places from Swachh Bharat Mission Urban collected by
+[DataMeet](https://datameet.org), the CPCB recycler list, and guidance from NDMC and Chintan. The full list, with licences, is in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -245,3 +245,66 @@ Every reply is English. Left to the fine-tune, as in C4: the thermometer asks fo
 instead of about mercury, and "dead rat" gets the green bin while its reply says to call the
 municipality. Both were questions in C4, so the stock model's choice moves between runs of a
 different prompt; the gold set has neither item.
+
+## The 2026 bins: new colours in the prompt, 226 notes (pack 5)
+
+Spec: `docs/specs/data/feature-india-2026-rules-and-places.md`, step 6. Same machine, model, retrieval method and 207 items
+as above; the prompt now names the four groups of the Solid Waste Management Rules, 2026. Run on 2026-12-27.
+
+```
+flutter test integration_test/model_benchmark_test.dart -d windows \
+  --dart-define=ECOBOT_MODEL=D:/ecobot-models/gemma-4-E2B-it.litertlm \
+  --dart-define=ECOBOT_OUT=D:/ecobot-models/v5-e2b-cpu.jsonl --dart-define=ECOBOT_LIMIT=0
+python scripts/eval/run_eval.py --backend replay --label v5-e2b-windows \
+  --predictions docs/eval/runs/v5-e2b-windows.predictions.jsonl
+python scripts/eval/language_check.py docs/eval/runs/v5-e2b-windows.predictions.jsonl
+```
+
+| | v4 | 2026 bins |
+|---|---|---|
+| accuracy | 93.7% (194/207) | 94.2% (195/207) |
+| macro-F1 | 0.909 | 0.912 |
+| JSON valid / schema valid | 100% / 100% | 100% / 100% |
+| critical misses | 0 | 0 |
+| clarify recall | 33.3% | 33.3% (n = 6) |
+| latency p50 / p95 | 20.1 s / 23.4 s | 23.9 s / 35.1 s |
+| replies not in English | 0 / 207 | 0 / 207 |
+
+One item more than v4 is noise, not progress: the new prompt is as good as the old one, and that was the bar (192).
+**The latency is not clean.** The laptop was also running builds and tests for part of the run, so compare speed with v4's.
+
+The 12 misses are 7 different questions, 5 of them in the set twice. In 4 of the 12 the bin is still right, because the two
+categories share one (a fluorescent tube called e-waste is black either way; a coated carton called dry is blue either way).
+So 199 of 207 (96.1%) name the right bin. The rest: an old shoe → building waste (×2), wet wipes → blue instead of
+red (×2), "TV Dinner Boxes" → e-waste (×2), "wrapper" → wet, and "tube" → e-waste where it should ask.
+
+### The conversation with the 2026 bins and the guides
+
+```
+flutter test integration_test/chat_transcript_test.dart -d windows \
+  --dart-define=ECOBOT_MODEL=D:/ecobot-models/gemma-4-E2B-it.litertlm \
+  --dart-define=ECOBOT_PHOTO=D:/ecobot-models/photos/Banana_peel.jpg
+```
+
+| You | EcoBot | Answer |
+|---|---|---|
+| pizza box with cheese | Please put this pizza box in the bin for dry waste, as the cheese makes it non-recyclable. | Blue |
+| and the lid? | That lid is a dry recyclable item, so please place it in the blue bin. … | Blue |
+| purana phone charger kahan daalun | Please dispose of your old phone charger in the black bin for proper e-waste recycling. | Black |
+| intha battery enga podanum | Please take this battery to an authorized battery retailer or an e-waste collection centre for safe disposal. | Black |
+| my kid broke a thermometer | If your kid broke a thermometer, you should open the windows first and take the children and pets out of the room. Wear gloves and scoop the pieces up with stiff paper or cardboard. … | guide |
+| used insulin syringe | Please dispose of your used insulin syringe safely in the black bin. This is special care waste. | Black |
+| diwali wet wipes | Please dispose of the wet wipes in the red bin. Remember never to flush them down the toilet. | Red |
+| dead rat | I am not sure what you are referring to; … | asks |
+| How do I start composting? | You can start composting by using a pot or bucket with small holes for air. First, put a layer of dry leaves, cocopeat, or torn cardboard at the bottom. … | guide |
+| how long does it take? | It takes about two months to start composting at home. … It can take around sixty days for the compost to be ready. | guide |
+| why does my compost smell so bad | Your compost smells bad because there is not enough air inside the pile. You should turn the pile and mix in some dry leaves to fix this. | guide |
+| what do I do with a swollen battery? | If you have a swollen battery, stop using and charging it right away. Keep it outside on something that cannot burn … | guide |
+| what are the new waste rules | There are new rules that start on April 1, 2026. Every home in India must keep waste in four groups: … | guide |
+| are plastic straws banned? | Yes, plastic straws are banned. … | guide |
+| should I wash milk packets before giving them | Yes, you should rinse your dry waste for about five seconds. … | guide |
+| [photo of a banana peel] | Looks like banana peel. Is that right? → That banana peel belongs in the green bin for wet waste. … | Green |
+
+All the guide answers are the model's words; none fell back to the guide's text. On the first pass the thermometer was treated
+as an item and EcoBot asked what it was made of, so `guideForQuestion` now sends an accident ("broke", "spilled") to its
+guide. Still weak: "dead rat" gets a question instead of "call the city", and the next message is read as a reply to it.

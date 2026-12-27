@@ -1,4 +1,4 @@
-> **Status:** in progress. **Written:** 2026-12-27. **Branch:** feat/india-2026.
+> **Status:** done. **Written:** 2026-12-27. **Branch:** feat/india-2026.
 
 # Guides, how-to answers, and content that updates itself
 

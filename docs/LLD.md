@@ -132,7 +132,8 @@ The guard still runs on the way out, so a later lexicon change wins over an old 
 The chat asks `guideForQuestion(message, guides, current:)` first, unless EcoBot is waiting for the
 answer to its own question. It returns a guide only when all three hold, so nothing here depends on
 the model's mood:
-1. the message reads as a how-to question ("how", "why", "what is", "can I", "is … safe");
+1. the message reads as a how-to question ("how", "why", "what is", "can I", "is … safe"),
+   or tells of an accident ("my kid broke a thermometer"), which must name a topic itself;
 2. it does not ask for a bin ("which bin", "where", "dispose", "throw", "recycle");
 3. it contains a guide's topic. The longest topic wins; on a tie, the later guide. With no topic, a
    question right after a guide answer stays with that guide.

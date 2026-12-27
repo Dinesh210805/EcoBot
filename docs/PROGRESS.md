@@ -75,15 +75,15 @@ Every step of the build. Step details are in [PLAN.md](PLAN.md) and [specs/](spe
 - [ ] R5 Phone: measure on a cool phone, set the phone wait
 
 **India 2026** (`docs/specs/data/feature-india-2026-rules-and-places.md`)
-- [x] ~~I1 Internet and location permissions in the release build~~ — done 2026-12-27 14:22 (`android_manifest_test.dart`)
+- [x] ~~I1 Internet and location permissions in the release build~~ — done 2026-12-27 14:22 (`android_manifest_test.dart`; release APK 1.1.0 checked with `aapt` 2026-12-27 16:13)
 - [x] ~~I2 The four bins of the 2026 rules~~ — done 2026-12-27 14:22 (0 of 212 test categories changed)
 - [x] ~~I3 Knowledge text follows the new bins~~ — done 2026-12-27 14:22 (pack v4)
 - [x] ~~I4 8,247 public places across India~~ — done 2026-12-27 14:48 (pack v5)
 - [x] ~~I5 Nearby starts from where the phone is~~ — done 2026-12-27 14:48 (phone check open)
-- [ ] I6 The model still answers well with the new prompt
+- [x] ~~I6 The model still answers well with the new prompt~~ — done 2026-12-27 16:13 (195/207, 0 critical misses; `docs/eval/windows-benchmark.md`)
 
 **Guides and how-to chat** (`docs/specs/ui/feature-guides-and-how-to-chat.md`)
 - [x] ~~G1 16 sourced guides as data~~ — done 2026-12-27 14:48
 - [x] ~~G2 The Guides tab~~ — done 2026-12-27 14:48
-- [x] ~~G3 How-to questions in the chat~~ — done 2026-12-27 14:48 (laptop transcript with the real model pending)
+- [x] ~~G3 How-to questions in the chat~~ — done 2026-12-27 14:48 (real-model transcript on the laptop: 2026-12-27 16:13)
 - [x] ~~G4 Content updates without an app release~~ — done 2026-12-27 14:48
