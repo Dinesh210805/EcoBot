@@ -84,6 +84,39 @@ Future<String> _v3File(Directory dir) async {
   return path;
 }
 
+/// The v4 schema: v3 plus `corrections`. Frozen here on purpose.
+Future<String> _v4File(Directory dir) async {
+  final path = join(dir.path, 'v4.db');
+  final db = await openDatabase(
+    path,
+    version: 4,
+    onCreate: (db, _) async {
+      for (final sql in [
+        ..._v3Schema,
+        'CREATE TABLE corrections (item TEXT PRIMARY KEY, '
+            'category TEXT NOT NULL, created_at TEXT NOT NULL)',
+      ]) {
+        await db.execute(sql);
+      }
+    },
+  );
+  await db.insert('corrections', {
+    'item': 'tetrapak',
+    'category': 'dry_waste',
+    'created_at': '2026-12-04T10:00:00.000',
+  });
+  await db.insert('facilities', {
+    'name': 'E-Parisaraa',
+    'lat': 12.8,
+    'lng': 77.6,
+    'accepts_json': '["e_waste"]',
+    'source': 'CPCB',
+    'source_date': '2023-06-08',
+  });
+  await db.close();
+  return path;
+}
+
 Map<String, Object?> _historyRow(int n) => {
   'id': 'h$n',
   'item_name': 'item $n',
@@ -191,7 +224,7 @@ void main() {
   test('upgrade from v3 keeps history and adds corrections', () async {
     final db = await AppDatabase.openAt(await _v3File(dir));
 
-    expect(await db.getVersion(), 4);
+    expect(await db.getVersion(), AppDatabase.schemaVersion);
     final history = await db.query('history', orderBy: 'id');
     expect(history.map((row) => row['method']), ['lookup', 'lookup']);
     expect(await _tables(db), contains('corrections'));
@@ -199,7 +232,22 @@ void main() {
     await db.close();
   });
 
-  for (final (name, file) in [('v2', _v2File), ('v3', _v3File)]) {
+  test(
+    'upgrade from v4 keeps corrections and marks old places inexact',
+    () async {
+      final db = await AppDatabase.openAt(await _v4File(dir));
+
+      expect(await db.query('corrections'), hasLength(1));
+      expect((await db.query('facilities')).single['exact'], 0);
+      await db.close();
+    },
+  );
+
+  for (final (name, file) in [
+    ('v2', _v2File),
+    ('v3', _v3File),
+    ('v4', _v4File),
+  ]) {
     test('a fresh schema equals one migrated from $name', () async {
       final migrated = await AppDatabase.openAt(await file(dir));
       final fresh = await AppDatabase.openAt(join(dir.path, 'fresh.db'));

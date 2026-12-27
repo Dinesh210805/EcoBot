@@ -45,5 +45,17 @@ List<RankedFacility> rankFacilities(
   return byDistance;
 }
 
+/// Whether [row] matches every word of [query] in its name, address or city.
+/// A blank query matches every row.
+bool matchesPlace(Map<String, Object?> row, String query) {
+  final text = [for (final key in _searched) _text(row, key)].join(' ');
+  return query
+      .toLowerCase()
+      .split(RegExp(r'[\s,]+'))
+      .every((word) => text.contains(word));
+}
+
+const _searched = ['name', 'address', 'city', 'pincode'];
+
 String _text(Map<String, Object?> row, String key) =>
     (row[key] as String? ?? '').toLowerCase();

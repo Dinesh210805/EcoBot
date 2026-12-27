@@ -12,29 +12,60 @@ import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
 import 'package:ecobot_app/core/ui/retro_card.dart';
 
-/// Authorised drop-off points: a list that works offline, a map when online.
+/// Places that take waste: a list that works offline, a map when online.
 ///
-/// - Contract: opening the tab never asks for location; "Use my location"
-///   does. The category filter starts from `nearbyCategoryProvider`.
+/// - Contract: the first time the tab is opened it asks where the phone is and
+///   sorts by distance; "Update my location" asks again. Without a location the
+///   list is by city and the search box finds a town. The category filter
+///   starts from `nearbyCategoryProvider`.
+/// - Why [active]: `AppShell` builds every tab at launch, so asking in
+///   `initState` would show the permission dialog before Nearby is opened.
 /// - Reads: `facilities` (via `facilitiesProvider`), the saved location.
 ///   The map's tiles are the only network use, and only when online.
 class NearbyScreen extends ConsumerStatefulWidget {
-  const NearbyScreen({super.key});
+  const NearbyScreen({super.key, this.active = false});
+
+  /// True while this tab is the one on screen.
+  final bool active;
 
   @override
   ConsumerState<NearbyScreen> createState() => _NearbyScreenState();
 }
 
 class _NearbyScreenState extends ConsumerState<NearbyScreen> {
+  /// Thousands of pins would freeze the map; the nearest ones are enough.
+  static const _mapLimit = 100;
+
   List<Map<String, Object?>> _all = const [];
   LatLng? _location;
   bool _locating = false;
   bool _showMap = false;
+  bool _asked = false;
+  final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+    _askOnce();
+  }
+
+  @override
+  void didUpdateWidget(NearbyScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _askOnce();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _askOnce() {
+    if (!widget.active || _asked) return;
+    _asked = true;
+    _locate();
   }
 
   Future<void> _load() async {
@@ -43,7 +74,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     if (!mounted) return;
     setState(() {
       _all = rows;
-      _location = saved;
+      _location ??= saved;
     });
   }
 
@@ -63,7 +94,8 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
     final category = ref.watch(nearbyCategoryProvider);
     final rows = [
       for (final row in _all)
-        if (category == null || (row['accepts'] as List).contains(category))
+        if ((category == null || (row['accepts'] as List).contains(category)) &&
+            matchesPlace(row, _search.text))
           row,
     ];
     final ranked = rankFacilities(rows, from: _location);
@@ -83,6 +115,17 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               for (final value in categories)
                 _chip(l10n.binName(value), category == value, value),
             ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: l10n.searchPlaces,
+              prefixIcon: const Icon(Icons.search_rounded),
+            ),
           ),
         ),
         _LocationBar(
@@ -105,15 +148,17 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
           ),
         ),
         Expanded(
-          child: ranked.isEmpty
-              ? Center(child: Text(l10n.noFacilities))
-              : _showMap
-              ? _FacilityMap(facilities: ranked, here: _location)
+          child: _showMap && ranked.isNotEmpty
+              ? _FacilityMap(
+                  facilities: ranked.take(_mapLimit).toList(),
+                  here: _location,
+                )
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: ranked.length,
-                  itemBuilder: (context, index) =>
-                      _FacilityCard(facility: ranked[index]),
+                  itemCount: ranked.length + 1,
+                  itemBuilder: (context, index) => index == 0
+                      ? _ListNote(empty: ranked.isEmpty, category: category)
+                      : _FacilityCard(facility: ranked[index - 1]),
                 ),
         ),
       ],
@@ -167,6 +212,37 @@ class _LocationBar extends StatelessWidget {
             ),
           ),
           mapToggle,
+        ],
+      ),
+    );
+  }
+}
+
+/// Above the list: check before you go, and a maps search for what the list
+/// does not know, such as the scrap dealer in the next street.
+class _ListNote extends StatelessWidget {
+  const _ListNote({required this.empty, required this.category});
+
+  final bool empty;
+  final String? category;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(empty ? l10n.noFacilities : l10n.checkBeforeYouGo),
+          TextButton.icon(
+            onPressed: () => launchUrl(
+              nearbySearchUrl(category),
+              mode: LaunchMode.externalApplication,
+            ),
+            icon: const Icon(Icons.travel_explore_rounded),
+            label: Text(l10n.searchInMaps),
+          ),
         ],
       ),
     );

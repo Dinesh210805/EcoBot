@@ -9,6 +9,7 @@ import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/ai/provider_models.dart';
 import 'package:ecobot_app/features/evaluation/evaluation_screen.dart';
 import 'package:ecobot_app/features/models/models_screen.dart';
+import 'package:ecobot_app/core/data/content_updater.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
 
@@ -329,6 +330,7 @@ class _AboutSection extends ConsumerWidget {
               title: Text(l10n.dataVersion),
               subtitle: Text(packVersion?.toString() ?? l10n.none),
             ),
+            const _ContentRow(),
             ListTile(
               title: Text(l10n.modelId),
               subtitle: Text(modelId ?? l10n.none),
@@ -346,6 +348,44 @@ class _AboutSection extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// "Check for new content": the only thing in EcoBot that looks for updates,
+/// and only when tapped.
+class _ContentRow extends ConsumerStatefulWidget {
+  const _ContentRow();
+
+  @override
+  ConsumerState<_ContentRow> createState() => _ContentRowState();
+}
+
+class _ContentRowState extends ConsumerState<_ContentRow> {
+  bool _busy = false;
+
+  Future<void> _check() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final outcome = await ref.read(contentUpdateProvider)();
+    if (mounted) setState(() => _busy = false);
+    final message = switch (outcome) {
+      ContentUpdate.updated => l10n.contentUpdated,
+      ContentUpdate.upToDate => l10n.contentUpToDate,
+      ContentUpdate.failed => l10n.contentFailed,
+    };
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.sync_rounded),
+      title: Text(l10n.checkContent),
+      subtitle: Text(_busy ? l10n.contentChecking : l10n.checkContentExplain),
+      onTap: _busy ? null : _check,
     );
   }
 }

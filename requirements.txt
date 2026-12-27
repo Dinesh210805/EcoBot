@@ -6,6 +6,7 @@
 crawl4ai==0.4.247
 pdfplumber==0.11.4
 httpx>=0.28.1
+duckdb>=1.4  # reads parquet (scraping/build_sbm_places.py)
 
 # Groq distillation + augmentation (scraping/convert_to_json.py, augment_dataset.py)
 groq==0.11.0

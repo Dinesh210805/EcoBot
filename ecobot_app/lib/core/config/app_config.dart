@@ -1,7 +1,4 @@
 class AppConfig {
-  static const String appName = 'EcoBot';
-  static const String appVersion = '1.0.0';
-
   // On-device embedding model for RAG. ~180 MB — two orders of magnitude
   // smaller than the generative model, and it is what makes offline semantic
   // search over the bundled knowledge base possible at all.
@@ -10,17 +7,10 @@ class AppConfig {
   static const String embedderTokenizerUrl =
       'https://huggingface.co/litert-community/embeddinggemma-300m/resolve/main/sentencepiece.model';
 
-  static const int maxImageWidth = 512;
-  static const int maxImageHeight = 512;
-  static const int imageQuality = 85;
-
-  static const double facilitySearchRadiusKm = 10.0;
-  static const int maxFacilityResults = 10;
-
-  static const double ragSimilarityThreshold = 0.65;
-  static const int ragMaxResults = 3;
-
-  static const String dbName = 'ecobot.db';
+  /// The published data pack. Pushing a new `pack.json` to `main` publishes it;
+  /// `ContentUpdater` reads it when the user asks.
+  static const String contentUrl =
+      'https://raw.githubusercontent.com/Dinesh210805/EcoBot/main/ecobot_app/assets/pack/pack.json';
 
   static const String classificationPrompt =
       '''You are EcoBot, an expert waste classification assistant for India.

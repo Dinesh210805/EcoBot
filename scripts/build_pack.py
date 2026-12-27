@@ -5,10 +5,12 @@ Usage: python scripts/build_pack.py
 - Contract: writes the file only when every check passes; prints every error and exits 1
   otherwise. Output is deterministic, so an unchanged build gives an empty git diff.
 - Reads: data/processed/{india_specific,disposal_guides,env_facts,product_kb}.json,
-  data/waste_items.csv, data/facilities.csv, data/facilities_cpcb.csv, data/pack/{keyword_rules,resolutions}.json,
-  data/pack/pack_version.txt, and the current pack.json (for the version guard).
+  data/waste_items.csv, data/facilities{,_cpcb,_sbm}.csv, data/guides/guides.json,
+  data/pack/{keyword_rules,resolutions}.json, data/pack/pack_version.txt, and the current pack.json (for the version guard).
 - Writes: ecobot_app/assets/pack/pack.json.
-- Change together: bump data/pack/pack_version.txt whenever the content changes.
+- Change together: bump data/pack/pack_version.txt whenever the content changes. The app reads the shape in
+  `PackLoader`, `passagesFromPack`, `guidesFromPack` and `checkedPackVersion`; a shape an older app can't
+  read needs a new FORMAT here and in `checkedPackVersion`.
 """
 from __future__ import annotations
 
@@ -29,6 +31,9 @@ from schema import BIN_TABLE, CLASSIFIABLE  # noqa: E402
 DATA = ROOT / "data"
 PACK_SRC = DATA / "pack"
 OUT = ROOT / "ecobot_app" / "assets" / "pack" / "pack.json"
+
+# The pack's shape. The app ignores a downloaded pack with another number.
+FORMAT = 2
 
 ITEM_FIELDS = ("name", "category", "recyclable", "reason", "steps", "safety_notes",
                "special_facility_required")
@@ -105,8 +110,19 @@ def load_documents() -> list[dict]:
     return documents
 
 
-# Hand-entered rows, then the CPCB recyclers placed by scraping/geocode_facilities.py.
-FACILITY_FILES = ("facilities.csv", "facilities_cpcb.csv")
+def load_guides() -> list[dict]:
+    """The how-to guides, each with its source titles and links written out."""
+    raw = _read_json(DATA / "guides" / "guides.json")
+    return [
+        {**guide, "checked": raw["checked"],
+         "sources": [raw["sources"].get(key, {"title": key, "url": ""}) for key in guide["sources"]]}
+        for guide in raw["guides"]
+    ]
+
+
+# Hand-entered rows, the CPCB recyclers (scraping/geocode_facilities.py), then the public places
+# of the Swachh Bharat Mission (scraping/build_sbm_places.py).
+FACILITY_FILES = ("facilities.csv", "facilities_cpcb.csv", "facilities_sbm.csv")
 
 
 def load_facilities() -> list[dict]:
@@ -114,13 +130,16 @@ def load_facilities() -> list[dict]:
     for name in FACILITY_FILES:
         with open(DATA / name, encoding="utf-8", newline="") as f:
             facilities += [
-                {
+                # Empty fields are left out: 8,000 rows of them would double the file.
+                {key: value for key, value in {
                     "name": r["name"], "address": r["address"], "city": r["city"],
                     "pincode": r["pincode"], "lat": float(r["latitude"]),
                     "lng": float(r["longitude"]), "accepts": json.loads(r["accepted_categories"]),
                     "hours": r["operating_hours"], "phone": r["contact"],
                     "source": r["source"], "source_date": r["source_date"],
-                }
+                    # Only these rows carry the site's own GPS point; `directionsUrl` reads it.
+                    "exact": True if name == "facilities_sbm.csv" else "",
+                }.items() if value != ""}
                 for r in csv.DictReader(f)
             ]
     return facilities
@@ -260,12 +279,43 @@ def _validate_facility(f: dict) -> list[str]:
         errors.append(f"facility '{name}': ({f['lat']}, {f['lng']}) is outside India")
     if not f["accepts"] or any(c not in CLASSIFIABLE for c in f["accepts"]):
         errors.append(f"facility '{name}': accepts {f['accepts']} must be non-empty categories")
-    if not f["source"].strip():
+    if not f.get("source", "").strip():
         errors.append(f"facility '{name}': missing source")
     try:
-        date.fromisoformat(f["source_date"])
+        date.fromisoformat(f.get("source_date", ""))
     except ValueError:
-        errors.append(f"facility '{name}': source_date '{f['source_date']}' is not YYYY-MM-DD")
+        errors.append(f"facility '{name}': source_date '{f.get('source_date')}' is not YYYY-MM-DD")
+    return errors
+
+
+def _validate_guides(guides: list[dict]) -> list[str]:
+    """A guide must be sourced and dated, and each topic must lead to one guide only."""
+    errors = []
+    topic_owner: dict[str, str] = {}
+    category_owner: dict[str, str] = {}
+    for guide in guides:
+        gid = guide["id"]
+        for field in ("title", "summary", "steps", "topics"):
+            if not guide[field]:
+                errors.append(f"guide '{gid}': empty {field}")
+        if not guide["sources"] or any(not s["url"].startswith("https://") for s in guide["sources"]):
+            errors.append(f"guide '{gid}': every source needs a title and an https link")
+        try:
+            date.fromisoformat(guide["checked"])
+        except ValueError:
+            errors.append(f"guide '{gid}': checked '{guide['checked']}' is not YYYY-MM-DD")
+        for field in ("category", "dropoff"):
+            if guide[field] is not None and guide[field] not in CLASSIFIABLE:
+                errors.append(f"guide '{gid}': {field} '{guide[field]}' is not a category")
+        if guide["category"] is not None and category_owner.setdefault(guide["category"], gid) != gid:
+            errors.append(f"category '{guide['category']}' has two guides: {category_owner[guide['category']]}, {gid}")
+        for topic in guide["topics"]:
+            if topic != norm(topic):
+                errors.append(f"guide '{gid}': topic '{topic}' must be lower case")
+            if topic_owner.setdefault(topic, gid) != gid:
+                errors.append(f"topic '{topic}' is in two guides: {topic_owner[topic]}, {gid}")
+    if len({g["id"] for g in guides}) != len(guides):
+        errors.append("guide ids are not unique")
     return errors
 
 
@@ -276,6 +326,7 @@ def validate(pack: dict) -> list[str]:
     if len(ids) != len(set(ids)):
         errors.append("document ids are not unique")
     errors += [f"document '{d['id']}': empty text" for d in pack["documents"] if not d["text"].strip()]
+    errors += _validate_guides(pack["guides"])
     for facility in pack["facilities"]:
         errors += _validate_facility(facility)
     return errors
@@ -302,10 +353,12 @@ def main() -> int:
     items, aliases, errors = merge_items(load_items(), _read_json(PACK_SRC / "resolutions.json"))
     pack = {
         "version": int((PACK_SRC / "pack_version.txt").read_text(encoding="utf-8").strip()),
+        "format": FORMAT,
         "items": items,
         "aliases": aliases,
         "keywords": keyword_patterns(rules, items, aliases),
         "documents": load_documents(),
+        "guides": load_guides(),
         "facilities": load_facilities(),
     }
     errors += validate(pack)
@@ -323,7 +376,7 @@ def main() -> int:
     OUT.write_text(text, encoding="utf-8", newline="\n")
     print(f"pack v{pack['version']}: {len(items)} items, {len(aliases)} aliases, "
           f"{len(pack['keywords'])} keyword patterns, {len(pack['documents'])} documents, "
-          f"{len(pack['facilities'])} facilities")
+          f"{len(pack['guides'])} guides, {len(pack['facilities'])} facilities")
     print(f"wrote {OUT.relative_to(ROOT).as_posix()}")
     return 0
 

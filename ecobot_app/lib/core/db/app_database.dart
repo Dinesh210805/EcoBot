@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
-/// The app's single SQLite database (`ecobot.db`), schema version 4.
+/// The app's single SQLite database (`ecobot.db`), schema version 5.
 ///
 /// - Contract: `items`, `aliases`, `keywords` and `facilities` are owned by the
 ///   data pack and replaced wholesale by `PackLoader`; `history`,
@@ -11,11 +11,11 @@ import 'package:sqflite/sqflite.dart';
 ///   schema change.
 /// - Writes: `meta.pack_version` (by `PackLoader`), `history` (by
 ///   `HistoryService`), `corrections` (by `CorrectionStore`).
-/// - Change together: `test/migration_test.dart` holds frozen copies of the v2
-///   and v3 schemas; a new version adds a step to [migrate] and a case to
+/// - Change together: `test/migration_test.dart` holds frozen copies of older
+///   schemas; a new version adds a step to [migrate] and a case to
 ///   that test.
 class AppDatabase {
-  static const int schemaVersion = 4;
+  static const int schemaVersion = 5;
   static Database? _database;
 
   static Future<Database> get database async {
@@ -74,6 +74,11 @@ class AppDatabase {
       'CREATE TABLE corrections (item TEXT PRIMARY KEY, '
       'category TEXT NOT NULL, created_at TEXT NOT NULL)';
 
+  /// Added in v5: 1 when lat/lng is the site itself, 0 when it is only the
+  /// area (`directionsUrl` reads it).
+  static const String _exactV5 =
+      'ALTER TABLE facilities ADD COLUMN exact INTEGER NOT NULL DEFAULT 0';
+
   /// The schema a fresh install gets, equal to a fully migrated one.
   static Future<void> createSchema(Database db) async {
     for (final sql in _packTablesV3) {
@@ -82,6 +87,7 @@ class AppDatabase {
     await db.execute(_historyV2);
     await _addHistoryColumns(db);
     await db.execute(_correctionsV4);
+    await db.execute(_exactV5);
   }
 
   /// Upgrades an older database in place.
@@ -110,12 +116,15 @@ class AppDatabase {
     if (oldVersion < 4) {
       await db.execute(_correctionsV4);
     }
+    if (oldVersion < 5) {
+      await db.execute(_exactV5);
+    }
   }
 
   static Future<void> _addHistoryColumns(Database db) async {
-    final existing = (await db.rawQuery('PRAGMA table_info(history)'))
-        .map((column) => column['name'])
-        .toSet();
+    final existing = (await db.rawQuery(
+      'PRAGMA table_info(history)',
+    )).map((column) => column['name']).toSet();
     for (final entry in _historyAddedV3.entries) {
       if (existing.contains(entry.key)) continue;
       await db.execute(

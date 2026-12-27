@@ -7,8 +7,11 @@ import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
+import 'package:ecobot_app/core/guides/guide_match.dart';
 import 'package:ecobot_app/core/ui/retro_card.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
+import 'package:ecobot_app/features/guides/guide_screen.dart';
 import 'package:ecobot_app/features/models/models_screen.dart';
 import 'package:ecobot_app/features/scan/result_card.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
@@ -23,6 +26,7 @@ class MessageView extends StatelessWidget {
     required this.onChip,
     this.onCorrect,
     this.onFindDropOff,
+    this.guides = const [],
   });
 
   final ChatMessage message;
@@ -31,6 +35,9 @@ class MessageView extends StatelessWidget {
   final Future<CorrectionOutcome> Function(String category)? onCorrect;
   final void Function(String category)? onFindDropOff;
 
+  /// Offered under an answer when one fits its item.
+  final List<Guide> guides;
+
   @override
   Widget build(BuildContext context) {
     final body = switch (message) {
@@ -38,11 +45,16 @@ class MessageView extends StatelessWidget {
       UserPhoto(:final path) => _UserBubble(child: _Photo(path: path)),
       BotNote(:final text) => _BotBubble(child: Text(text)),
       BotAnswer() => _answer(context, message as BotAnswer),
+      BotGuide(:final guide, :final text) => _GuideAnswer(
+        guide: guide,
+        text: text,
+        onFindDropOff: onFindDropOff,
+      ),
     };
     final chips = switch (message) {
       BotNote(:final chips) => chips,
       BotAnswer(:final result) => result.classification.quickReplies,
-      UserText() || UserPhoto() => const <String>[],
+      UserText() || UserPhoto() || BotGuide() => const <String>[],
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -78,6 +90,9 @@ class MessageView extends StatelessWidget {
     final showCard =
         !asks && classification.category != PromptContract.unknownCategory;
     final drop = onFindDropOff;
+    final guide = showCard && !answer.provisional
+        ? guideForItem(classification.itemName, classification.category, guides)
+        : null;
     final reply = asks
         ? replyWithoutQuestion(classification.reply, question)
         : classification.reply;
@@ -115,7 +130,54 @@ class MessageView extends StatelessWidget {
                   : () => drop(classification.category),
             ),
           ),
+          if (guide != null)
+            GuideLink(guide: guide, onFindDropOff: onFindDropOff),
         ],
+      ],
+    );
+  }
+}
+
+/// A how-to answer: the model's words, or the guide's own summary and steps.
+class _GuideAnswer extends StatelessWidget {
+  const _GuideAnswer({
+    required this.guide,
+    required this.text,
+    required this.onFindDropOff,
+  });
+
+  final Guide guide;
+  final String? text;
+  final void Function(String category)? onFindDropOff;
+
+  @override
+  Widget build(BuildContext context) {
+    final answer = text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _BotBubble(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(answer ?? guide.summary),
+              if (answer == null)
+                for (final (index, step) in guide.steps.indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('${index + 1}. $step'),
+                  )
+              else ...[
+                const SizedBox(height: 6),
+                Text(
+                  AppLocalizations.of(context).guideFromModel,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ],
+          ),
+        ),
+        GuideLink(guide: guide, onFindDropOff: onFindDropOff),
       ],
     );
   }

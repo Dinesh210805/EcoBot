@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get tabAsk;
 
+  /// No description provided for @tabGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides'**
+  String get tabGuides;
+
   /// No description provided for @tabHistory.
   ///
   /// In en, this message translates to:
@@ -127,7 +133,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. old phone charger, raddi, banana peel'**
+  /// **'e.g. old charger, or how to compost'**
   String get scanHint;
 
   /// No description provided for @send.
@@ -151,7 +157,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatGreeting.
   ///
   /// In en, this message translates to:
-  /// **'Hi! I\'m EcoBot. Tell me what you\'re throwing away, and I\'ll tell you which bin it goes in.'**
+  /// **'Hi! I\'m EcoBot. Tell me what you\'re throwing away and I\'ll tell you which bin it goes in. You can also ask me things like \"how do I start composting?\"'**
   String get chatGreeting;
 
   /// No description provided for @chatThinking.
@@ -427,8 +433,116 @@ abstract class AppLocalizations {
   /// No description provided for @noFacilities.
   ///
   /// In en, this message translates to:
-  /// **'No drop-off points for this kind of waste yet.'**
+  /// **'No places found. Try another town, or search in Maps.'**
   String get noFacilities;
+
+  /// No description provided for @searchPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a town, area or pincode'**
+  String get searchPlaces;
+
+  /// No description provided for @checkBeforeYouGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not every place takes waste from the public. Check before you go.'**
+  String get checkBeforeYouGo;
+
+  /// No description provided for @searchInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in Maps'**
+  String get searchInMaps;
+
+  /// No description provided for @searchGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'Search guides'**
+  String get searchGuides;
+
+  /// No description provided for @noGuides.
+  ///
+  /// In en, this message translates to:
+  /// **'No guide found. Try asking in the chat.'**
+  String get noGuides;
+
+  /// No description provided for @guideSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get guideSteps;
+
+  /// No description provided for @guideAvoid.
+  ///
+  /// In en, this message translates to:
+  /// **'What not to do'**
+  String get guideAvoid;
+
+  /// No description provided for @guideQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to know'**
+  String get guideQuestions;
+
+  /// No description provided for @guideSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Where this comes from'**
+  String get guideSources;
+
+  /// No description provided for @guideChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked {date}'**
+  String guideChecked(String date);
+
+  /// No description provided for @guideReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide: {title}'**
+  String guideReadMore(String title);
+
+  /// No description provided for @guideFromModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by the offline model from this guide.'**
+  String get guideFromModel;
+
+  /// No description provided for @checkContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new content'**
+  String get checkContent;
+
+  /// No description provided for @checkContentExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides, items and places, without updating the app'**
+  String get checkContentExplain;
+
+  /// No description provided for @contentChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get contentChecking;
+
+  /// No description provided for @contentUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'New content is ready.'**
+  String get contentUpdated;
+
+  /// No description provided for @contentUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the newest content.'**
+  String get contentUpToDate;
+
+  /// No description provided for @contentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get new content. Check your internet and try again.'**
+  String get contentFailed;
 
   /// No description provided for @settingsModel.
   ///

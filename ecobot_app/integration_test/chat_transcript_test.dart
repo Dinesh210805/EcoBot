@@ -20,6 +20,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
+import 'package:ecobot_app/core/data/content_store.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/features/chat/chat_bubbles.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
@@ -85,16 +86,15 @@ void main() {
         generationTimeout: generationTimeoutFor(Platform.operatingSystem),
       );
       expect(await gemma.loadFromFile(_modelPath, modelId: 'chat'), isTrue);
-      final retriever = Retriever()
-        ..load(
-          passagesFromPack(
-            await rootBundle.loadString('assets/pack/pack.json'),
-          ),
-        );
+      final pack = await decodePack(
+        await rootBundle.loadString('assets/pack/pack.json'),
+      );
+      final retriever = Retriever()..load(passagesFromPack(pack));
 
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            contentPackProvider.overrideWith((ref) => pack),
             gemmaServiceProvider.overrideWithValue(gemma),
             retrieverProvider.overrideWithValue(retriever),
             historyServiceProvider.overrideWithValue(FakeHistoryService()),
@@ -182,6 +182,10 @@ String _line(ChatMessage message) {
       return 'YOU: [photo ${path.split(RegExp(r'[\\/]')).last}]';
     case BotNote(:final text, :final chips):
       return 'ECOBOT: $text ${chips.isEmpty ? '' : chips}';
+    case BotGuide(:final guide, :final text):
+      return 'ECOBOT [guide ${guide.id}, '
+          '${text == null ? 'guide words' : 'model'}]: '
+          '${text ?? guide.summary}';
     case BotAnswer(:final result):
       final c = result.classification;
       final question = c.clarificationQuestion ?? '';

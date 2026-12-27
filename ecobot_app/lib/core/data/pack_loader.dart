@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:sqflite/sqflite.dart';
+import 'package:ecobot_app/core/data/content_store.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 
-/// Copies the bundled data pack (`assets/pack/pack.json`) into SQLite when its
-/// version differs from the installed one.
+/// Copies the data pack `ContentStore` chose into SQLite when its version
+/// differs from the installed one.
 ///
 /// - Contract: [ensureSeeded] replaces `items`, `aliases`, `keywords` and
 ///   `facilities` and sets `meta.pack_version` in one transaction; it never
@@ -15,10 +16,9 @@ import 'package:ecobot_app/core/db/app_database.dart';
 ///   rows and version stay and the next launch tries again.
 /// - Change together: `scripts/build_pack.py` defines the pack's shape.
 class PackLoader {
-  /// Seeds [db] from [packJson]; returns the version seeded, or null when the
+  /// Seeds [db] from [pack]; returns the version seeded, or null when the
   /// installed pack is already this version.
-  static Future<int?> ensureSeeded(Database db, String packJson) async {
-    final pack = jsonDecode(packJson) as Map<String, dynamic>;
+  static Future<int?> ensureSeeded(Database db, Pack pack) async {
     final version = pack['version'] as int;
     if (await AppDatabase.packVersion(db) == version) return null;
 
@@ -92,6 +92,7 @@ class PackLoader {
       'phone': facility['phone'],
       'source': facility['source'],
       'source_date': facility['source_date'],
+      'exact': facility['exact'] == true ? 1 : 0,
     };
   }
 }

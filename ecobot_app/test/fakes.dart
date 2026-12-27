@@ -1,4 +1,5 @@
 // Test doubles shared by the widget tests and tool/readme_screenshots_test.dart.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -9,11 +10,18 @@ import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
+
+/// The guides of the real shipped pack.
+List<Guide> shippedGuides() => guidesFromPack(
+  jsonDecode(File('assets/pack/pack.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 /// Answers hazardous once the item or a reply names a battery; else asks.
 class FakeClassificationService extends ClassificationService {

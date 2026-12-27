@@ -12,6 +12,7 @@ import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
+import 'package:ecobot_app/core/data/content_store.dart';
 import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/providers.dart';
@@ -27,7 +28,7 @@ void main() async {
     databaseFactory = databaseFactoryFfi;
   }
   LicenseRegistry.addLicense(thirdPartyNotices);
-  await _loadDataPack();
+  final pack = await _loadDataPack();
 
   final prefs = await SharedPreferences.getInstance();
   await const HfTokenStore().migrateFromPrefs(prefs);
@@ -39,6 +40,7 @@ void main() async {
   runApp(
     ProviderScope(
       overrides: [
+        contentPackProvider.overrideWith((ref) => pack),
         apiConfigProvider.overrideWithValue(apiConfig),
         modelCatalogProvider.overrideWithValue(catalog),
         appThemeProvider.overrideWith(
@@ -79,20 +81,25 @@ Stream<LicenseEntry> thirdPartyNotices() async* {
   }
 }
 
-/// Re-seeds SQLite from the bundled pack when its version changed.
+/// Picks the newest data pack and re-seeds SQLite when its version changed.
 ///
-/// - Fails: logs and continues; the old rows stay (see `PackLoader`) and the
-///   cascade still has the model and the clarifying question.
-Future<void> _loadDataPack() async {
+/// - Fails: a database error is logged and the app continues; the old rows stay
+///   (see `PackLoader`), and the guides and the model still work.
+Future<Pack> _loadDataPack() async {
+  final store = await openContentStore();
+  final pack = await store.newest(
+    await rootBundle.loadString('assets/pack/pack.json'),
+  );
   try {
     final seeded = await PackLoader.ensureSeeded(
       await AppDatabase.database,
-      await rootBundle.loadString('assets/pack/pack.json'),
+      pack,
     );
     if (seeded != null) debugPrint('Data pack v$seeded loaded');
   } on Exception catch (error) {
     debugPrint('Data pack not loaded: $error');
   }
+  return pack;
 }
 
 class EcoBotApp extends ConsumerStatefulWidget {
@@ -121,6 +128,7 @@ class _EcoBotAppState extends ConsumerState<EcoBotApp> {
           bootstrapOnDeviceAi(
             gemma: ref.read(gemmaServiceProvider),
             retriever: ref.read(retrieverProvider),
+            pack: ref.read(contentPackProvider),
           ).catchError((Object error) {
             debugPrint('[EcoBot] on-device bootstrap failed: $error');
             return false;

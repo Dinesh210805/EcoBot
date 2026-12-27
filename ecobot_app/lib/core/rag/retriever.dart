@@ -1,25 +1,37 @@
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
 import 'package:ecobot_app/core/rag/bm25.dart';
 
-/// Reads the passage texts out of the bundled data pack.
+/// The passage texts of a decoded data pack.
 ///
 /// - Contract: returns the `text` of each entry in the pack's `documents`, in
 ///   pack order. The order is what `scripts/eval/retrieval_eval.py` scores.
-/// - Fails: throws a [TypeError] or [FormatException] on a malformed pack. The
-///   pack is validated by `scripts/build_pack.py` before it ships.
-/// - Reads: nothing; the caller passes the JSON string it loaded.
-List<String> passagesFromPack(String packJson) {
-  final pack = jsonDecode(packJson) as Map<String, dynamic>;
+/// - Fails: throws a [TypeError] on a malformed pack. `ContentStore` hands out
+///   only checked packs.
+List<String> passagesFromPack(Map<String, dynamic> pack) {
   final documents = pack['documents'] as List<dynamic>;
   return [
     for (final document in documents)
       (document as Map<String, dynamic>)['text'] as String,
   ];
 }
+
+/// What to search for: [query], with [earlierItem] in front when [query] only
+/// makes sense after it.
+///
+/// Example: "and the lid?" after "pizza box" searches "pizza box and the lid?";
+/// alone it finds notes about metal lids.
+String searchText(String query, String? earlierItem) =>
+    earlierItem != null && _followUp.hasMatch(query)
+    ? '$earlierItem $query'
+    : query;
+
+final _followUp = RegExp(
+  r'^\s*(and|what about|how about)\b|\b(it|its|that|this|those|these)\b',
+  caseSensitive: false,
+);
 
 /// Which retrieval path a caller wants. [hybrid] fuses BM25 with vectors when
 /// vectors are ready, and is BM25 alone otherwise.

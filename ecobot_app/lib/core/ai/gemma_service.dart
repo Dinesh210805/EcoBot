@@ -277,6 +277,29 @@ class GemmaService {
     return repaired;
   }
 
+  /// Writes a plain-text answer to [prompt], for `GuideChat`.
+  ///
+  /// - Contract: null when no model is loaded, or nothing was written before an
+  ///   error. `finished` is false when [generationTimeout] cut the text, which
+  ///   then holds what was written by that moment.
+  /// - [onText] hears the text so far after each piece, not after the cut-off.
+  Future<({String text, bool finished})?> explain({
+    required String systemPrompt,
+    required String prompt,
+    void Function(String soFar)? onText,
+  }) async {
+    if (!_modelReady) return null;
+    final call = _Call(null, onText: onText);
+    final finished = await _generate(
+      Message.text(text: prompt, isUser: true),
+      call,
+      systemInstruction: systemPrompt,
+    );
+    final text = finished ?? call.text.toString();
+    if (text.trim().isEmpty) return null;
+    return (text: text, finished: finished != null);
+  }
+
   /// The everyday name of the main item in [image] (JPEG or PNG bytes), for
   /// the user to confirm before it is classified.
   ///
@@ -409,9 +432,10 @@ class GemmaService {
 
 /// One generation's state, shared by the gate's action and its timeout.
 class _Call {
-  _Call(this.onPartial);
+  _Call(this.onPartial, {this.onText});
 
   final void Function(PartialAnswer partial)? onPartial;
+  final void Function(String soFar)? onText;
   final StringBuffer text = StringBuffer();
 
   /// From the call, queue time included: what the person waits.
@@ -423,6 +447,7 @@ class _Call {
   /// Appends [token] and tells [onPartial] when a field it reads changed.
   void add(String token) {
     text.write(token);
+    if (!timedOut) onText?.call(text.toString());
     final listener = onPartial;
     if (listener == null || timedOut) return;
     final partial = PartialAnswer.parse(text.toString());

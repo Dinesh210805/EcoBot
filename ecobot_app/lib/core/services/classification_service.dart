@@ -326,7 +326,7 @@ class ClassificationService {
     if (!gemma.isReady) return null;
 
     final stopwatch = Stopwatch()..start();
-    final notes = await retriever.retrieve(query);
+    final notes = await retriever.retrieve(searchText(query, earlierItem));
     final answer = await gemma.classify(
       query,
       context: notes,

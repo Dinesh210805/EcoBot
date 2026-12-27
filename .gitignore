@@ -29,6 +29,7 @@ embeddings/chroma_db/
 # Re-downloadable sources, pinned by URL and SHA-256 in the scripts that fetch them.
 data/raw/cpcb/*.pdf
 data/raw/pincode/
+data/raw/sbm/
 # data/processed/
 # data/finetuning/
 

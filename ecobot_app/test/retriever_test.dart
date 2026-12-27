@@ -34,7 +34,8 @@ void main() {
             )
             as Map<String, dynamic>;
     final passages = passagesFromPack(
-      File('assets/pack/pack.json').readAsStringSync(),
+      jsonDecode(File('assets/pack/pack.json').readAsStringSync())
+          as Map<String, dynamic>,
     );
     final index = Bm25Index(passages);
 

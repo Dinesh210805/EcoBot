@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabAsk => 'Ask';
 
   @override
+  String get tabGuides => 'Guides';
+
+  @override
   String get tabHistory => 'History';
 
   @override
@@ -24,7 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get scanHint => 'e.g. old phone charger, raddi, banana peel';
+  String get scanHint => 'e.g. old charger, or how to compost';
 
   @override
   String get send => 'Get answer';
@@ -38,7 +41,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatGreeting =>
-      'Hi! I\'m EcoBot. Tell me what you\'re throwing away, and I\'ll tell you which bin it goes in.';
+      'Hi! I\'m EcoBot. Tell me what you\'re throwing away and I\'ll tell you which bin it goes in. You can also ask me things like \"how do I start composting?\"';
 
   @override
   String get chatThinking => 'EcoBot is thinking…';
@@ -231,7 +234,69 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noFacilities => 'No drop-off points for this kind of waste yet.';
+  String get noFacilities =>
+      'No places found. Try another town, or search in Maps.';
+
+  @override
+  String get searchPlaces => 'Search a town, area or pincode';
+
+  @override
+  String get checkBeforeYouGo =>
+      'Not every place takes waste from the public. Check before you go.';
+
+  @override
+  String get searchInMaps => 'Search in Maps';
+
+  @override
+  String get searchGuides => 'Search guides';
+
+  @override
+  String get noGuides => 'No guide found. Try asking in the chat.';
+
+  @override
+  String get guideSteps => 'What to do';
+
+  @override
+  String get guideAvoid => 'What not to do';
+
+  @override
+  String get guideQuestions => 'Good to know';
+
+  @override
+  String get guideSources => 'Where this comes from';
+
+  @override
+  String guideChecked(String date) {
+    return 'Last checked $date';
+  }
+
+  @override
+  String guideReadMore(String title) {
+    return 'Guide: $title';
+  }
+
+  @override
+  String get guideFromModel => 'Written by the offline model from this guide.';
+
+  @override
+  String get checkContent => 'Check for new content';
+
+  @override
+  String get checkContentExplain =>
+      'Guides, items and places, without updating the app';
+
+  @override
+  String get contentChecking => 'Checking…';
+
+  @override
+  String get contentUpdated => 'New content is ready.';
+
+  @override
+  String get contentUpToDate => 'You already have the newest content.';
+
+  @override
+  String get contentFailed =>
+      'Couldn\'t get new content. Check your internet and try again.';
 
   @override
   String get settingsModel => 'Offline model';

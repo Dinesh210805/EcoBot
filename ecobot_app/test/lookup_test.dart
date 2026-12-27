@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +14,8 @@ Future<Database> seededDatabase(Directory dir) async {
   final db = await AppDatabase.openAt(join(dir.path, 'app.db'));
   await PackLoader.ensureSeeded(
     db,
-    File('assets/pack/pack.json').readAsStringSync(),
+    jsonDecode(File('assets/pack/pack.json').readAsStringSync())
+        as Map<String, dynamic>,
   );
   return db;
 }

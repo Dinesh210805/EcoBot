@@ -47,4 +47,17 @@ void main() {
     ]);
     expect(ranked.every((f) => f.distanceKm == null), isTrue);
   });
+
+  test('a search matches every word in name, address or city', () {
+    const row = {
+      'name': 'Dry waste centre',
+      'address': 'Ward 3, Oulgaret, Puducherry',
+      'city': 'Oulgaret',
+    };
+
+    expect(matchesPlace(row, 'oulgaret'), isTrue);
+    expect(matchesPlace(row, ' Dry, PUDUCHERRY '), isTrue);
+    expect(matchesPlace(row, 'dry chennai'), isFalse);
+    expect(matchesPlace(row, ''), isTrue);
+  });
 }

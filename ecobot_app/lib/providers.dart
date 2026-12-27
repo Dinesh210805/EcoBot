@@ -1,22 +1,29 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/app/theme.dart';
+import 'package:ecobot_app/core/config/app_config.dart';
+import 'package:ecobot_app/core/data/content_store.dart';
+import 'package:ecobot_app/core/data/content_updater.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
+import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
 import 'package:ecobot_app/core/geo/location_service.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
+import 'package:ecobot_app/core/guides/guide_chat.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The look the user picked in Settings → Theme.
@@ -61,6 +68,61 @@ final locationServiceProvider = Provider<LocationService>((ref) {
 /// Scan's "Find a drop-off point" sets it before switching tabs.
 final nearbyCategoryProvider = StateProvider<String?>((ref) => null);
 
+/// The data pack in use. `main` sets it at start; a content update replaces it.
+final contentPackProvider = StateProvider<Pack>((ref) => const {});
+
+/// The how-to guides, for the Guides tab and the chat.
+final guidesProvider = Provider<List<Guide>>((ref) {
+  return guidesFromPack(ref.watch(contentPackProvider));
+});
+
+final guideChatProvider = Provider<GuideChat>((ref) {
+  return GuideChat(ref.watch(gemmaServiceProvider));
+});
+
+/// Where a downloaded data pack is kept.
+Future<ContentStore> openContentStore() async =>
+    ContentStore(await getApplicationSupportDirectory());
+
+/// Settings → "Check for new content".
+///
+/// - Writes: SQLite (through `PackLoader`), then the downloaded pack file.
+final contentUpdateProvider = Provider<Future<ContentUpdate> Function()>((ref) {
+  return () async {
+    final updater = ContentUpdater(
+      store: await openContentStore(),
+      fetch: () async {
+        final response =
+            await Dio(
+              BaseOptions(
+                connectTimeout: const Duration(seconds: 15),
+                receiveTimeout: const Duration(seconds: 60),
+              ),
+            ).get<String>(
+              AppConfig.contentUrl,
+              options: Options(responseType: ResponseType.plain),
+            );
+        return response.data ?? '';
+      },
+      install: (pack) async {
+        await PackLoader.ensureSeeded(await AppDatabase.database, pack);
+        ref.read(contentPackProvider.notifier).state = pack;
+        loadPassages(
+          gemma: ref.read(gemmaServiceProvider),
+          retriever: ref.read(retrieverProvider),
+          pack: pack,
+        );
+        ref
+          ..invalidate(lookupIndexProvider)
+          ..invalidate(facilitiesProvider)
+          ..invalidate(packVersionProvider);
+      },
+    );
+    final installed = await AppDatabase.packVersion(await AppDatabase.database);
+    return updater.run(installed ?? 0);
+  };
+});
+
 /// The installed data pack version, for Settings → About.
 final packVersionProvider = FutureProvider<int?>((ref) async {
   return AppDatabase.packVersion(await AppDatabase.database);
@@ -96,27 +158,37 @@ final retrieverProvider = Provider<Retriever>((ref) {
 });
 
 /// Loads the passage index, then brings up the engine and the embedder.
-
+///
 /// - Contract: returns whether the embedder is installed. BM25 is loaded
 ///   first and needs no engine, so passages are available even when the
 ///   embedder download fails (vectors are added in P3.2b). The generative
 ///   model is not loaded here: `main.dart` loads it when `ModelManager`
 ///   reports `ModelReady`.
-/// - Reads: `assets/pack/pack.json`, the same file `PackLoader` seeds from.
+/// - Reads: [pack], the same one `PackLoader` seeded from.
 /// - Takes its collaborators explicitly rather than a `Ref`, because
 ///   Riverpod's `Ref` and `WidgetRef` are unrelated types.
 Future<bool> bootstrapOnDeviceAi({
   required GemmaService gemma,
   required Retriever retriever,
+  required Pack pack,
 }) async {
-  retriever.load(
-    passagesFromPack(await rootBundle.loadString('assets/pack/pack.json')),
-  );
+  loadPassages(gemma: gemma, retriever: retriever, pack: pack);
   await gemma.initialise();
   if (!await gemma.installEmbedder()) return false;
   // Vectors take a while on a phone. The model load must not wait for them.
   unawaited(retriever.addVectors(gemma.embedTexts));
   return true;
+}
+
+/// Indexes the passages of [pack], and embeds them again when the embedder is
+/// already up (after a content update).
+void loadPassages({
+  required GemmaService gemma,
+  required Retriever retriever,
+  required Pack pack,
+}) {
+  retriever.load(passagesFromPack(pack));
+  if (gemma.isEmbedderReady) unawaited(retriever.addVectors(gemma.embedTexts));
 }
 
 final cloudClassifierProvider = Provider<CloudClassifier>((ref) {

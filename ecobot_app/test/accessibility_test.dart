@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/features/history/history_screen.dart';
+import 'package:ecobot_app/features/guides/guides_screen.dart';
 import 'package:ecobot_app/features/nearby/nearby_screen.dart';
 import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
@@ -18,7 +19,11 @@ import 'package:ecobot_app/providers.dart';
 import 'classification_service_test.dart' show FakeConnectivity;
 import 'history_screen_test.dart' show MemoryHistory, row;
 import 'fakes.dart'
-    show FakeClassificationService, FakeHistoryService, NoModelManager;
+    show
+        FakeClassificationService,
+        FakeHistoryService,
+        NoModelManager,
+        shippedGuides;
 
 const _facility = <String, Object?>{
   'name': 'Koramangala E-waste Centre',
@@ -51,6 +56,7 @@ Widget app(
       connectivityServiceProvider.overrideWithValue(
         FakeConnectivity(online: false),
       ),
+      guidesProvider.overrideWithValue(shippedGuides()),
       facilitiesProvider.overrideWith((ref) async => [_facility]),
       packVersionProvider.overrideWith((ref) async => 1),
     ],
@@ -157,6 +163,21 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Koramangala E-waste Centre'), findsOneWidget);
+      await expectAccessible(tester);
+    });
+
+    testWidgets('${theme.name}: Guides', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Scaffold(body: GuidesScreen(onFindDropOff: (_) {})),
+          theme: theme,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await expectAccessible(tester);
+      await tester.tap(find.text('The four bins at home'));
+      await tester.pumpAndSettle();
+      expect(find.text('What to do'), findsOneWidget);
       await expectAccessible(tester);
     });
 

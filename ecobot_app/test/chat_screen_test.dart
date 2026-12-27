@@ -7,6 +7,9 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
+import 'package:ecobot_app/core/guides/guide_chat.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
 import 'package:ecobot_app/features/chat/chat_screen.dart';
@@ -17,12 +20,18 @@ import 'package:ecobot_app/providers.dart';
 import 'fakes.dart';
 
 /// The chat inside the app's providers and strings.
-Widget chatApp(FakeClassificationService service, FakeHistoryService history) {
+Widget chatApp(
+  FakeClassificationService service,
+  FakeHistoryService history, {
+  GuideChat? guideChat,
+}) {
   return ProviderScope(
     overrides: [
       classificationServiceProvider.overrideWithValue(service),
       historyServiceProvider.overrideWithValue(history),
       modelManagerProvider.overrideWith(NoModelManager.new),
+      guidesProvider.overrideWithValue(shippedGuides()),
+      if (guideChat != null) guideChatProvider.overrideWithValue(guideChat),
     ],
     child: const MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -60,6 +69,24 @@ class SlowService extends FakeClassificationService {
   }
 }
 
+/// A guide chat that writes [answer_] in two pieces, as the model does.
+class ScriptedGuideChat extends GuideChat {
+  ScriptedGuideChat(this.answer_) : super(GemmaService());
+
+  final String? answer_;
+
+  @override
+  Future<String?> answer(
+    String question,
+    Guide guide, {
+    void Function(String soFar)? onText,
+  }) async {
+    final text = answer_;
+    if (text != null) onText?.call(text.substring(0, 5));
+    return text;
+  }
+}
+
 ClassificationResult answerFor(String item, String category) {
   final spec = PromptContract.binTable[category]!;
   return ClassificationResult(
@@ -79,6 +106,77 @@ ClassificationResult answerFor(String item, String category) {
 }
 
 void main() {
+  group('how-to questions', () {
+    testWidgets('without a model the guide itself answers', (tester) async {
+      final service = FakeClassificationService();
+      final history = FakeHistoryService();
+      await tester.pumpWidget(chatApp(service, history));
+
+      await say(tester, 'How do I start composting?');
+
+      expect(service.calls, isEmpty, reason: 'not an item');
+      expect(history.saved, isEmpty);
+      expect(find.textContaining('turn kitchen scraps into'), findsOneWidget);
+      expect(find.textContaining('1. Take a pot'), findsOneWidget);
+      expect(find.text('Guide: Start composting at home'), findsOneWidget);
+    });
+
+    testWidgets("the model's words replace the guide's, once", (tester) async {
+      await tester.pumpWidget(
+        chatApp(
+          FakeClassificationService(),
+          FakeHistoryService(),
+          guideChat: ScriptedGuideChat('Cover each layer with dry leaves.'),
+        ),
+      );
+
+      await say(tester, 'How do I start composting?');
+
+      expect(find.text('Cover each layer with dry leaves.'), findsOneWidget);
+      expect(find.text('Cover'), findsNothing);
+      expect(find.textContaining('1. Take a pot'), findsNothing);
+    });
+
+    testWidgets('the guide opens from the chat', (tester) async {
+      await tester.pumpWidget(
+        chatApp(FakeClassificationService(), FakeHistoryService()),
+      );
+      await say(tester, 'why is compost smelling');
+      final link = find.text('Guide: Fix compost problems');
+      await tester.ensureVisible(link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Where this comes from'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Where this comes from'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Last checked 2026-12-27'), findsOneWidget);
+    });
+
+    testWidgets('an answer to a pending question is not a how-to', (
+      tester,
+    ) async {
+      final service = FakeClassificationService();
+      await tester.pumpWidget(chatApp(service, FakeHistoryService()));
+      await say(tester, 'cell');
+      await say(tester, 'is it safe, an old battery');
+
+      expect(service.calls.last, 'cell: is it safe, an old battery');
+    });
+
+    testWidgets('an item answer offers its guide', (tester) async {
+      await tester.pumpWidget(
+        chatApp(FakeClassificationService(), FakeHistoryService()),
+      );
+      await say(tester, 'AA battery');
+
+      expect(find.text('Guide: Batteries and power banks'), findsOneWidget);
+    });
+  });
+
   testWidgets('opens with a greeting and tap-able starters', (tester) async {
     await tester.pumpWidget(
       chatApp(FakeClassificationService(), FakeHistoryService()),

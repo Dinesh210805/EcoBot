@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
+import 'package:ecobot_app/core/guides/guide_match.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/features/chat/chat_bubbles.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
@@ -14,7 +16,8 @@ import 'package:ecobot_app/providers.dart';
 
 /// The home tab: a chat with EcoBot about what you are throwing away.
 ///
-/// - Contract: every answer comes from `ClassificationService.classify`,
+/// - Contract: a how-to question with a guide ([guideForQuestion]) is answered
+///   from that guide. Every other answer comes from `ClassificationService.classify`,
 ///   through [planTurn] (reply to a question, or a new item with the last
 ///   item as `earlierItem`). An answer with a real category is saved to
 ///   History; questions, notes and small talk are not. A fresh chat starts
@@ -27,8 +30,12 @@ class ChatScreen extends ConsumerStatefulWidget {
   /// Called with the category when the user asks for a drop-off point.
   final void Function(String category)? onFindDropOff;
 
-  /// Real items to tap after the greeting; each is answered at once.
-  static const starters = ['Old phone charger', 'Banana peel', 'Pizza box'];
+  /// Real messages to tap after the greeting; each is answered at once.
+  static const starters = [
+    'Old phone charger',
+    'Banana peel',
+    'How do I start composting?',
+  ];
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -79,9 +86,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _send(String text, {String inputKind = 'text'}) async {
     final message = text.trim();
     if (message.isEmpty || _busy) return;
+    final guide = awaitsReply(_thread)
+        ? null
+        : guideForQuestion(
+            message,
+            ref.read(guidesProvider),
+            current: currentGuide(_thread),
+          );
     final turn = planTurn(_thread, message);
     _input.clear();
     _add(UserText(message));
+    if (guide != null) return _explain(message, guide);
     await _answer(
       (onEarly) => ref
           .read(classificationServiceProvider)
@@ -96,6 +111,32 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       earlierItem: turn.earlierItem,
       inputKind: inputKind,
     );
+  }
+
+  /// Answers a how-to question from [guide], word by word as the model writes.
+  ///
+  /// - Fails: without a usable model answer the guide's own words are shown.
+  Future<void> _explain(String question, Guide guide) async {
+    setState(() => _busy = true);
+    BotGuide? shown;
+    void show(String? text) {
+      final next = BotGuide(guide, text: text);
+      _replace(shown, next);
+      shown = next;
+    }
+
+    try {
+      show(
+        await ref
+            .read(guideChatProvider)
+            .answer(question, guide, onText: mounted ? show : null),
+      );
+    } on Exception catch (error) {
+      debugPrint('[ChatScreen] guide answer failed: $error');
+      show(null);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   /// Adds EcoBot's answer: an early bin while the model writes, if it gives
@@ -225,6 +266,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final guides = ref.watch(guidesProvider);
     final newestFirst = _thread.reversed.toList();
     return Column(
       children: [
@@ -248,6 +290,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ? (category) => _correct(message, category)
                       : null,
                   onFindDropOff: widget.onFindDropOff,
+                  guides: guides,
                 ),
             ],
           ),

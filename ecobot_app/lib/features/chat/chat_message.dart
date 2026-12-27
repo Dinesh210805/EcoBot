@@ -1,4 +1,5 @@
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/guides/guide.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 
 /// One message in the chat thread.
@@ -46,6 +47,17 @@ final class BotAnswer extends ChatMessage {
   bool get asks =>
       (result.classification.clarificationQuestion?.isNotEmpty ?? false) &&
       replies.length < ClassificationService.maxReplies;
+}
+
+/// EcoBot's answer to a how-to question, from [guide].
+///
+/// - Contract: [text] is the model's checked answer; null shows the guide's
+///   own summary and steps instead (no model, or no usable answer).
+final class BotGuide extends ChatMessage {
+  const BotGuide(this.guide, {this.text});
+
+  final Guide guide;
+  final String? text;
 }
 
 /// What a [BotNote] is for; decides what its chips do.
@@ -107,7 +119,7 @@ BotAnswer? _lastAnswer(List<ChatMessage> thread) {
     switch (message) {
       case BotAnswer():
         return message;
-      case BotNote():
+      case BotNote() || BotGuide():
         return null;
       case UserText() || UserPhoto():
         continue;
@@ -115,3 +127,15 @@ BotAnswer? _lastAnswer(List<ChatMessage> thread) {
   }
   return null;
 }
+
+/// The guide EcoBot spoke about last, if nothing else came after it.
+Guide? currentGuide(List<ChatMessage> thread) {
+  final last = thread.reversed
+      .where((message) => message is! UserText && message is! UserPhoto)
+      .firstOrNull;
+  return last is BotGuide ? last.guide : null;
+}
+
+/// Whether the next message answers a question EcoBot asked.
+bool awaitsReply(List<ChatMessage> thread) =>
+    _lastAnswer(thread)?.asks ?? false;

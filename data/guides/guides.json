@@ -1,0 +1,419 @@
+{
+ "checked": "2026-12-27",
+ "sources": {
+  "swm": {"title": "Solid Waste Management Rules, 2026 (Goa Gazette reprint)", "url": "https://goaprintingpress.gov.in/downloads/2627/2627-11-SI-SUG-1.pdf"},
+  "ndmc": {"title": "Waste Wise Citizens, NDMC and Chintan, April 2026", "url": "https://www.chintan-india.org/wp-content/uploads/2026/07/Waste-Wise-Citizens-For-Web-R.pdf"},
+  "compost": {"title": "Biodegradable Waste Management at Home, Swachh Bharat Mission Urban", "url": "https://sbmurban.org/storage/app/media/pdf/sbm_knowledge_center/OWM_at_Home_A_Guidebook_English.pdf"},
+  "cdsco": {"title": "Guidance on Disposal of Expired and Unused Drugs, CDSCO, 2025", "url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2018/UploadPublic_NoticesFiles/Guidance%20document%20on%20disposal.pdf"},
+  "battery": {"title": "Battery Waste Management Rules, 2022, rule 5 (text on TaxGuru)", "url": "https://taxguru.in/corporate-law/battery-waste-management-rules-2022.html"},
+  "epa_battery": {"title": "Used Lithium-Ion Batteries, US EPA", "url": "https://www.epa.gov/recycle/used-lithium-ion-batteries"},
+  "epa_cfl": {"title": "Cleaning Up a Broken CFL, US EPA", "url": "https://www.epa.gov/mercury/cleaning-broken-cfl"},
+  "epa_mercury": {"title": "What to Do if a Mercury Thermometer Breaks, US EPA", "url": "https://www.epa.gov/mercury/what-do-if-mercury-thermometer-breaks"},
+  "epa_hhw": {"title": "Household Hazardous Waste, US EPA", "url": "https://www.epa.gov/hw/household-hazardous-waste-hhw"},
+  "epa_ewaste": {"title": "Electronics Donation and Recycling, US EPA", "url": "https://www.epa.gov/recycle/electronics-donation-and-recycling"},
+  "fda": {"title": "Disposing of Sharps at Home, US FDA", "url": "https://www.fda.gov/medical-devices/safely-using-sharps-needles-and-syringes-home-work-and-travel/disposal-sharps-outside-health-care-facilities"},
+  "sup": {"title": "Ban on Single-Use Plastic Items, Press Information Bureau, June 2022", "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1835009"}
+ },
+ "guides": [
+  {
+   "id": "four-bins",
+   "title": "The four bins at home",
+   "summary": "Since 1 April 2026, every home in India must keep waste in four groups: wet, dry, sanitary and special care. Mixed waste is hard to recycle and can hurt the people who sort it.",
+   "steps": [
+    "Wet waste, green bin: food scraps, peels, tea leaves, flowers.",
+    "Dry waste, blue bin: paper, plastic, metal, glass, clothes, and dry waste that can't be recycled.",
+    "Sanitary waste, red bin: pads, diapers, tampons, condoms, always wrapped.",
+    "Special care waste, black bin: batteries, bulbs, medicines, needles, paint tins, thermometers.",
+    "Give each group to the waste collector separately."
+   ],
+   "avoid": [
+    "Don't tie all four into one bag.",
+    "Don't put building waste in any of the four bins. Keep it separate."
+   ],
+   "questions": [
+    {"q": "Are the bin colours a law?", "a": "No. The rules name the four groups but not the colours. Most cities that have announced colours use green, blue, red and black. Follow your local body if it says otherwise."},
+    {"q": "Do I need four big bins?", "a": "No. The special care bin fills slowly, so a small lidded box is enough."}
+   ],
+   "topics": ["four bins", "4 bins", "waste rules", "new rules", "rules 2026", "segregation", "segregate", "separate waste", "separate my waste", "sort waste", "sort my waste", "wet and dry", "wet waste", "special care waste", "bin colours", "bin colors", "goes in the green bin", "goes in the blue bin", "goes in the red bin", "goes in the black bin", "types of waste"],
+   "category": null,
+   "dropoff": null,
+   "sources": ["swm", "ndmc"]
+  },
+  {
+   "id": "compost-start",
+   "title": "Start composting at home",
+   "summary": "You can turn kitchen scraps into compost in a pot or bucket with holes. It takes about two months. The secret is to cover every wet layer with something dry.",
+   "steps": [
+    "Take a pot or bucket with small holes for air, and a tray below it.",
+    "Put a layer of dry leaves, cocopeat or torn cardboard at the bottom.",
+    "Add your kitchen scraps in small pieces.",
+    "Cover the scraps with dry leaves or cocopeat every time. One part dry to two parts scraps is a good start.",
+    "Add a little old compost, curd or cow dung to speed it up.",
+    "Keep it covered, and turn it once every 4 to 5 days.",
+    "When the pot is full, set it aside and start a second one."
+   ],
+   "avoid": [
+    "Don't leave food scraps uncovered. That brings flies.",
+    "Don't press it down. It needs air.",
+    "In a worm bin, don't add meat, oily or spicy food, onion, garlic or citrus."
+   ],
+   "questions": [
+    {"q": "How do I know it is ready?", "a": "It is dark brown, crumbly and smells like wet soil. This usually takes around 60 days."},
+    {"q": "Can I add cooked food?", "a": "Yes, in a normal compost pot. Add more dry leaves with it, because cooked food is wet."},
+    {"q": "How wet should it be?", "a": "Squeeze a handful. One or two drops of water is right."},
+    {"q": "What do I do with the liquid that drips out?", "a": "Mix one part with at least three parts water and give it to your plants."}
+   ],
+   "topics": ["compost", "composting", "home compost", "make compost", "start composting", "kitchen waste at home", "manure", "vermicompost", "worm bin"],
+   "category": "wet_waste",
+   "dropoff": null,
+   "sources": ["compost"]
+  },
+  {
+   "id": "compost-problems",
+   "title": "Fix compost problems",
+   "summary": "Most compost problems have one cause: too wet and not enough air. Dry leaves and turning the pile fix nearly all of them.",
+   "steps": [
+    "Bad smell: turn the pile and mix in dry leaves, cocopeat or torn cardboard.",
+    "Too wet or slimy: add dry leaves and stop adding water.",
+    "Too dry: sprinkle a little water and turn it.",
+    "Too many maggots: cut scraps smaller, turn the pile well, and cover each layer with dry leaves.",
+    "Flies: keep the lid or a cotton cloth on, and empty the drip tray often.",
+    "Very slow: add old compost, curd or cow dung."
+   ],
+   "avoid": [
+    "Don't spray insect killer. It kills the tiny life that makes compost.",
+    "Don't press the pile down."
+   ],
+   "questions": [
+    {"q": "Are maggots harmful?", "a": "No. Every compost pile has some and they help. Too many means it is too wet."},
+    {"q": "Why does my compost smell?", "a": "There isn't enough air inside. Turn it and add dry leaves."}
+   ],
+   "topics": ["compost smell", "compost smells", "compost smelling", "compost stink", "compost stinks", "maggot", "maggots", "compost flies", "compost too wet", "compost is wet", "compost dry", "compost slow", "compost not working", "compost problem", "compost problems", "worms in compost", "insects in compost"],
+   "category": null,
+   "dropoff": null,
+   "sources": ["compost"]
+  },
+  {
+   "id": "dry-waste",
+   "title": "Get dry waste ready",
+   "summary": "Clean, dry waste gets recycled. One dirty food box can spoil a whole bag of paper. A 5-second rinse is enough.",
+   "steps": [
+    "Empty the food out of milk packets, bottles and takeaway boxes.",
+    "Rinse for about 5 seconds and let it dry.",
+    "Flatten cardboard boxes and pull off plastic tape.",
+    "Tie newspapers in a bundle.",
+    "Keep broken glass out of the bag. Wrap it, mark it and hand it over separately.",
+    "Give it to your waste collector, a kabadiwala or a dry waste centre."
+   ],
+   "avoid": [
+    "Don't mix paper with wet waste. Wet or oily paper can't be recycled.",
+    "Don't put batteries or bulbs in with dry waste."
+   ],
+   "questions": [
+    {"q": "Can oily paper be recycled?", "a": "No. Used tissues and oily food paper can't be recycled."},
+    {"q": "Are chips packets recyclable?", "a": "Usually not, because they are plastic and metal stuck together. They still go with dry waste."},
+    {"q": "Can I sell dry waste?", "a": "Yes. Kabadiwalas usually buy newspaper, cardboard, metal and bottles."}
+   ],
+   "topics": ["dry waste", "rinse", "wash plastic", "clean plastic", "wash milk packets", "milk packets", "flatten", "oily paper", "kabadiwala", "scrap dealer", "sell scrap", "sell plastic", "sell newspaper"],
+   "category": "dry_waste",
+   "dropoff": "dry_waste",
+   "sources": ["ndmc"]
+  },
+  {
+   "id": "sanitary",
+   "title": "Pads, diapers and other sanitary waste",
+   "summary": "Used pads, diapers, tampons and condoms carry germs. Wrap them, mark them and keep them in their own bin so that nobody touches them by accident.",
+   "steps": [
+    "Wrap it right after use, in the brand's pouch or in newspaper.",
+    "Write 'Sanitary Waste' or put a red mark on it.",
+    "Put it in the red sanitary bin, away from other waste.",
+    "Give it to the waste collector separately.",
+    "Wash your hands with soap."
+   ],
+   "avoid": [
+    "Don't flush pads, diapers or condoms. They block the toilet.",
+    "Don't burn or bury them.",
+    "Don't mix them with dry waste. They spoil the whole bag."
+   ],
+   "questions": [
+    {"q": "Why do I have to wrap it?", "a": "Waste workers often sort by hand. The 2026 rules say sanitary waste must be wrapped securely."},
+    {"q": "Do brands have to give a pouch?", "a": "The rules expect makers to give pouches for wrapping. If there isn't one, newspaper works."}
+   ],
+   "topics": ["sanitary waste", "sanitary pad", "sanitary pads", "sanitary napkin", "sanitary napkins", "pads", "diaper", "diapers", "tampon", "tampons", "period waste", "menstrual"],
+   "category": "sanitary",
+   "dropoff": "sanitary",
+   "sources": ["swm", "ndmc"]
+  },
+  {
+   "id": "batteries",
+   "title": "Batteries and power banks",
+   "summary": "Batteries can catch fire when crushed, and their chemicals harm soil and water. Even a tiny watch battery must stay out of the normal bins.",
+   "steps": [
+    "Take the battery out only if it comes out easily.",
+    "Put tape over the metal ends.",
+    "Keep each battery in its own small plastic bag or in a dry box, away from heat and children.",
+    "Give them to a battery or e-waste collector, or a shop that takes them back.",
+    "Return a car, scooter or inverter battery to the shop where you buy the new one."
+   ],
+   "avoid": [
+    "Don't cut, crush, heat or burn a battery.",
+    "Don't pull out a battery that is sealed inside a phone or laptop.",
+    "Don't charge or use a swollen battery."
+   ],
+   "questions": [
+    {"q": "What do I do with a swollen battery?", "a": "Stop using and charging it. Keep it outside on something that can't burn, away from anything that can. Ask the maker or a service centre how to hand it over."},
+    {"q": "Is an empty battery safe?", "a": "No. A used battery can still hold enough power to start a fire."}
+   ],
+   "topics": ["battery", "batteries", "power bank", "power banks", "powerbank", "swollen battery", "button cell", "button cells", "inverter battery", "car battery"],
+   "category": null,
+   "dropoff": "e_waste",
+   "sources": ["battery", "epa_battery", "ndmc"]
+  },
+  {
+   "id": "medicines",
+   "title": "Old and expired medicines",
+   "summary": "Medicines in the drain or the normal bin end up in water and soil, and a child could find them. Give them back at a chemist or a take-back point if your area has one.",
+   "steps": [
+    "Check the dates and collect everything that is expired or not needed.",
+    "Ask your chemist if there is a drug take-back point near you.",
+    "Keep them in the strip or bottle, in a closed box, away from children.",
+    "If there is no take-back point, put the closed box in the black special care bin.",
+    "Black out your name on the label."
+   ],
+   "avoid": [
+    "Don't pour medicines down the sink. A few very strong ones are the only exception.",
+    "Don't give your leftover medicine to other people.",
+    "Don't burn them."
+   ],
+   "questions": [
+    {"q": "Which medicines should be flushed?", "a": "India's drug regulator, CDSCO, lists 17 strong medicines that can kill with one wrong dose. Fentanyl, morphine, oxycodone and tramadol are some of them. Ask your chemist before you flush anything."},
+    {"q": "Why not throw antibiotics in the bin?", "a": "They seep into soil and water, and that harms people in the end."}
+   ],
+   "topics": ["medicine", "medicines", "expired medicine", "expired medicines", "expired tablets", "old tablets", "tablets", "antibiotic", "antibiotics", "syrup"],
+   "category": null,
+   "dropoff": "hazardous",
+   "sources": ["cdsco", "swm"]
+  },
+  {
+   "id": "needles",
+   "title": "Needles, syringes and lancets",
+   "summary": "A used needle can pass on serious infections to the person who handles your waste. Drop it into a hard plastic container the moment you finish.",
+   "steps": [
+    "Take a strong plastic container with a tight lid, such as an empty detergent bottle.",
+    "Drop the needle or lancet in right after use, with the sharp end first.",
+    "Stop when it is about three-quarters full.",
+    "Close the lid, tape it and write 'Used needles' on it.",
+    "Ask your clinic, chemist or local body where to hand it over. It is special care waste, black bin."
+   ],
+   "avoid": [
+    "Don't put a loose needle in any bin or bag.",
+    "Don't use a thin plastic bag or a water bottle. Needles go through.",
+    "Don't flush needles."
+   ],
+   "questions": [
+    {"q": "What if a used needle pricks someone?", "a": "Wash the place with soap and water, and see a doctor right away, the same day."},
+    {"q": "What about cotton and gauze with blood?", "a": "Wrap it in a sealed bag. The 2026 rules list used gauze with needles, as special care waste."}
+   ],
+   "topics": ["needle", "needles", "syringe", "syringes", "lancet", "lancets", "insulin pen", "sharps", "injection"],
+   "category": null,
+   "dropoff": "hazardous",
+   "sources": ["fda", "swm", "ndmc"]
+  },
+  {
+   "id": "bulbs-thermometers",
+   "title": "Broken bulbs and thermometers",
+   "summary": "CFL bulbs, tube lights and old silver thermometers have mercury inside. When one breaks, open the windows first and never use a vacuum cleaner or a broom.",
+   "steps": [
+    "Take children and pets out of the room.",
+    "Open the windows, switch off the AC, and wait 5 to 10 minutes.",
+    "Wear gloves. Scoop the pieces up with stiff paper or cardboard.",
+    "Pick up the tiny bits with sticky tape. Roll silver drops together with two pieces of card.",
+    "Wipe the floor with damp tissue.",
+    "Seal everything in a glass jar or a zip bag and keep it outside the house.",
+    "Mark it 'Mercury' and hand it over as special care waste, black bin."
+   ],
+   "avoid": [
+    "Don't use a vacuum cleaner or a broom. They spread the mercury.",
+    "Don't pour mercury down the drain.",
+    "Don't touch the silver drops with bare hands."
+   ],
+   "questions": [
+    {"q": "Do LED bulbs have mercury?", "a": "No. LED bulbs are e-waste, but they need no special cleaning when they break. Just take care with the pieces."},
+    {"q": "What about a bulb that isn't broken?", "a": "Put it back in its box so it can't break, and hand it over as special care waste."}
+   ],
+   "topics": ["cfl", "cfl bulb", "tube light", "tubelight", "tube lights", "bulb", "bulbs", "broken bulb", "thermometer", "broken thermometer", "mercury"],
+   "category": null,
+   "dropoff": "hazardous",
+   "sources": ["epa_cfl", "epa_mercury", "swm"]
+  },
+  {
+   "id": "paint-chemicals",
+   "title": "Paint, pesticides and strong cleaners",
+   "summary": "Leftover paint, insect killer and strong cleaners can burn, explode or poison. Even an empty can still has some left inside.",
+   "steps": [
+    "Use up what you can, or give it to someone who needs it.",
+    "Keep the rest in its own container with the label on.",
+    "Close it tightly and stand it upright in a box.",
+    "Read the label for what the maker says about throwing it away.",
+    "Hand it over as special care waste, black bin. Empty cans go there too."
+   ],
+   "avoid": [
+    "Don't pour it into the sink, toilet or street drain.",
+    "Don't mix two products. They can catch fire or give off poison gas.",
+    "Don't put it in a food or water bottle.",
+    "Don't burn or pierce spray cans."
+   ],
+   "questions": [
+    {"q": "Can I reuse an empty pesticide can?", "a": "No, never. Some poison always stays inside."},
+    {"q": "Is a mosquito refill special care waste?", "a": "Yes. It has insect killer in it. Keep it apart from dry waste."}
+   ],
+   "topics": ["paint", "pesticide", "pesticides", "insecticide", "insect killer", "thinner", "acid", "drain cleaner", "toilet cleaner", "chemicals", "chemical", "engine oil", "hazardous waste"],
+   "category": "hazardous",
+   "dropoff": "hazardous",
+   "sources": ["epa_hhw", "ndmc", "swm"]
+  },
+  {
+   "id": "e-waste",
+   "title": "Old phones, wires and gadgets",
+   "summary": "Electronics have gold and copper that can be used again, and also lead and mercury that must not leak. Give them only to an authorised collector.",
+   "steps": [
+    "Ask first: can it be repaired, sold or given away?",
+    "Save your photos, sign out of your accounts, and reset the phone or laptop to factory settings.",
+    "Take out the SIM and memory card.",
+    "Take out the battery only if it comes out easily.",
+    "Give it to an e-waste collector, a brand take-back service or a city e-waste drive.",
+    "Use the Nearby tab to find an authorised recycler."
+   ],
+   "avoid": [
+    "Don't put it in any normal bin.",
+    "Don't burn wires to get the copper. The smoke is poisonous.",
+    "Don't break open a TV, monitor or battery."
+   ],
+   "questions": [
+    {"q": "Why not sell it to any scrap dealer?", "a": "Some burn wires or use acid to get the metal out, which poisons workers and the air. Ask if they pass it on to an authorised recycler."},
+    {"q": "What counts as e-waste?", "a": "Anything with a plug, a battery or a circuit: phones, chargers, earphones, remotes, mixers, printers, solar panels."}
+   ],
+   "topics": ["e-waste", "e waste", "ewaste", "electronic waste", "electronics", "old phone", "old phones", "old laptop", "old computer", "gadget", "gadgets", "factory reset", "wipe my phone", "erase my phone"],
+   "category": "e_waste",
+   "dropoff": "e_waste",
+   "sources": ["ndmc", "epa_ewaste"]
+  },
+  {
+   "id": "building-waste",
+   "title": "Bricks, tiles and building waste",
+   "summary": "Rubble is not normal waste. The rules say you must store it on your own property and send it to a building waste collection point.",
+   "steps": [
+    "Keep the rubble inside your own compound, not on the road.",
+    "Pull out wood, metal, wires and plastic. These can be sold or recycled.",
+    "Put small amounts in strong sacks.",
+    "Ask your contractor or local body to take it to a building waste collection point.",
+    "Use the Nearby tab and choose 'Building waste'."
+   ],
+   "avoid": [
+    "Don't dump it on the street, on empty land or in a drain.",
+    "Don't mix it with your four home bins.",
+    "Don't break old asbestos sheets. The dust harms the lungs."
+   ],
+   "questions": [
+    {"q": "My contractor will take it. Is that enough?", "a": "Ask where it is going. The rules make you, the person who creates the waste, responsible for it."}
+   ],
+   "topics": ["building waste", "construction waste", "demolition waste", "rubble", "debris", "renovation", "renovating", "broken tiles", "malba"],
+   "category": "construction",
+   "dropoff": "construction",
+   "sources": ["swm", "ndmc"]
+  },
+  {
+   "id": "burning-dumping",
+   "title": "Why not to burn or dump waste",
+   "summary": "Burning waste, even dry leaves on the street, puts poison into the air you breathe. The 2026 rules ban burning, burying and dumping waste in public places, drains and water.",
+   "steps": [
+    "Keep dry waste for the collector instead of burning it.",
+    "Compost dry leaves, or use them as the dry layer in a compost pot.",
+    "Store garden waste on your own property and ask your local body when they collect it.",
+    "If you see a waste fire or a dump, tell your local body."
+   ],
+   "avoid": [
+    "Don't burn plastic, wires, tyres or pads.",
+    "Don't throw waste into a drain. It blocks the water and brings floods and mosquitoes."
+   ],
+   "questions": [
+    {"q": "What is in the smoke?", "a": "Soot, dioxins and heavy metals. They are linked to lung disease, heart disease and cancer."},
+    {"q": "Can I be fined?", "a": "Yes. Local bodies can fine people who break the rules. The amount depends on your city."}
+   ],
+   "topics": ["burn", "burning", "burn waste", "burn plastic", "burn leaves", "dry leaves", "garden waste", "littering", "dumping", "bury waste", "burying waste", "drain blocked", "landfill"],
+   "category": null,
+   "dropoff": null,
+   "sources": ["swm", "ndmc"]
+  },
+  {
+   "id": "banned-plastic",
+   "title": "Plastic that is banned",
+   "summary": "India banned a list of throwaway plastic items on 1 July 2022, because they are used once and then litter for years. Thin carry bags are banned too.",
+   "steps": [
+    "Say no to plastic plates, cups, glasses, forks, spoons, knives, straws, trays and stirrers.",
+    "Say no to earbuds, balloons, candy and ice-cream with plastic sticks.",
+    "Say no to thermocol for decoration, and plastic flags.",
+    "Say no to carry bags thinner than 120 microns.",
+    "Carry a cloth bag, a steel bottle and your own spoon."
+   ],
+   "avoid": [
+    "Don't burn banned plastic to get rid of it. Put it with dry waste."
+   ],
+   "questions": [
+    {"q": "What are the other banned items?", "a": "Plastic film around sweet boxes, invitation cards and cigarette packets, and plastic or PVC banners thinner than 100 microns."},
+    {"q": "What can I use instead?", "a": "Steel, paper, areca leaf, banana leaf, wood or cloth."}
+   ],
+   "topics": ["banned", "ban", "plastic ban", "banned plastic", "single use plastic", "single-use plastic", "carry bag", "carry bags", "plastic bags allowed", "microns", "thermocol allowed"],
+   "category": null,
+   "dropoff": null,
+   "sources": ["sup", "ndmc"]
+  },
+  {
+   "id": "apartments-events",
+   "title": "Flats, societies and events",
+   "summary": "Big societies must make sure every home sorts its waste, and should compost wet waste on site. If you plan an event for more than 100 people, tell your local body first.",
+   "steps": [
+    "Put four marked bins on every floor or at one collection point.",
+    "Show every home and the housekeeping staff what goes where.",
+    "Set up composting or biogas for wet waste inside the campus where possible.",
+    "Give dry waste to authorised waste pickers or recyclers.",
+    "Hold an e-waste and battery collection day every month.",
+    "For an event of more than 100 people in a place without a licence for events, tell the local body at least three working days before."
+   ],
+   "avoid": [
+    "Don't let the collection staff mix the bags again.",
+    "Don't leave event waste for the city to find. The organiser must sort it and hand it over."
+   ],
+   "questions": [
+    {"q": "Which societies must do this?", "a": "All resident welfare associations, and gated communities bigger than 5,000 square metres, within one year of the rules being notified."},
+    {"q": "What is a bulk waste generator?", "a": "A place that is 20,000 square metres or bigger, or uses 40,000 litres of water a day, or makes 100 kg of waste a day. It must register online and process its own wet waste."}
+   ],
+   "topics": ["apartment", "apartments", "society", "housing society", "rwa", "gated community", "bulk waste", "bulk waste generator", "event waste", "wedding", "party waste", "function hall"],
+   "category": null,
+   "dropoff": null,
+   "sources": ["swm", "ndmc"]
+  },
+  {
+   "id": "clothes-shoes",
+   "title": "Old clothes and shoes",
+   "summary": "Most old clothes and shoes still have a life left. Repair or give them away first. Only worn-out ones are waste.",
+   "steps": [
+    "Repair it: a tailor for clothes, a mochi for shoes.",
+    "Give away what is clean and usable, to an NGO, a shelter or someone you know.",
+    "Turn torn cotton into cleaning cloths, and old sarees into covers or curtains.",
+    "Put worn-out clothes and shoes with dry waste, clean and dry, or take them to a reuse centre."
+   ],
+   "avoid": [
+    "Don't donate wet, dirty or torn clothes.",
+    "Don't burn shoes or synthetic clothes. They are plastic."
+   ],
+   "questions": [
+    {"q": "Where can I give clothes?", "a": "Many cities run RRR centres (Reduce, Reuse, Recycle) that take clothes, shoes, books and toys. Ask your local body."}
+   ],
+   "topics": ["old clothes", "clothes", "donate clothes", "saree", "sarees", "old shoes", "shoes", "footwear", "textile", "textiles"],
+   "category": null,
+   "dropoff": "dry_waste",
+   "sources": ["ndmc"]
+  }
+ ]
+}

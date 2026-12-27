@@ -17,6 +17,7 @@ import 'package:integration_test/integration_test.dart';
 
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
+import 'package:ecobot_app/core/data/content_store.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 
 const _modelPath = String.fromEnvironment('ECOBOT_MODEL');
@@ -42,7 +43,9 @@ void main() {
       final retriever = Retriever()
         ..load(
           passagesFromPack(
-            await rootBundle.loadString('assets/pack/pack.json'),
+            await decodePack(
+              await rootBundle.loadString('assets/pack/pack.json'),
+            ),
           ),
         );
       final all = await OnDeviceEvaluator.loadGolden();

@@ -32,7 +32,14 @@ def facility(**over):
     return {**base, **over}
 
 
-def pack(items=(), aliases=(), keywords=(), facilities=(), version=1):
+def guide(**over):
+    base = {"id": "g", "title": "t", "summary": "s", "steps": ["a"], "avoid": [], "questions": [],
+            "topics": ["compost"], "category": None, "dropoff": None, "checked": "2026-12-27",
+            "sources": [{"title": "t", "url": "https://example.org"}]}
+    return {**base, **over}
+
+
+def pack(items=(), aliases=(), keywords=(), facilities=(), guides=(), version=1):
     return {
         "version": version,
         "items": list(items),
@@ -40,6 +47,7 @@ def pack(items=(), aliases=(), keywords=(), facilities=(), version=1):
         "keywords": list(keywords),
         "documents": [{"id": "d1", "text": "t"}],
         "facilities": list(facilities),
+        "guides": list(guides),
     }
 
 
@@ -170,3 +178,20 @@ def test_merge_fills_missing_fields():
     items, _, errors = merge_items([csv_row, rule_row], [])
     assert errors == []
     assert (items[0]["name"], items[0]["reason"], items[0]["safety_notes"]) == ("Bandage", "why", "careful")
+
+
+def test_guide_without_a_source_or_date_fails():
+    assert any("https link" in e for e in validate(pack(guides=[guide(sources=[])])))
+    assert any("https link" in e for e in validate(pack(guides=[guide(sources=[{"title": "swm", "url": ""}])])))
+    assert any("YYYY-MM-DD" in e for e in validate(pack(guides=[guide(checked="soon")])))
+    assert validate(pack(guides=[guide()])) == []
+
+
+def test_a_topic_in_two_guides_fails():
+    errors = validate(pack(guides=[guide(id="a"), guide(id="b")]))
+    assert errors == ["topic 'compost' is in two guides: a, b"]
+
+
+def test_a_category_with_two_guides_fails():
+    guides = [guide(id="a", category="wet_waste"), guide(id="b", category="wet_waste", topics=["x"])]
+    assert any("has two guides" in e for e in validate(pack(guides=guides)))
