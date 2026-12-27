@@ -174,6 +174,12 @@ Spec: `docs/specs/release/feature-release-v1.md`.
 | P8.2 | **F12** Diagnostics export (JSONL) read by `run_eval.py` | Exported file scores on the laptop |
 | P8.3 | **E4/E6** Signed AAB, R8, licences screen, final numbers into HLD and README | `flutter build appbundle --release`; size recorded |
 
+## India 2026 and guides (2026-12-27)
+
+Specs: `docs/specs/data/feature-india-2026-rules-and-places.md`, `docs/specs/ui/feature-guides-and-how-to-chat.md`.
+Added because the bins changed by law on 1 April 2026, Nearby had almost nothing outside e-waste, the published APK
+could not use the internet, and how-to questions were treated as items.
+
 ## Phase 9 — Fine-tune (only if P0.3 says so)
 
 Spec written then. Notebook: `fine_tuning/ecobot_gemma4_unsloth.ipynb`. The fine-tuned model must

@@ -8,11 +8,15 @@ import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
 
-WasteClassification row(String id, String item) {
+WasteClassification row(
+  String id,
+  String item, {
+  String category = 'dry_waste',
+}) {
   return WasteClassification(
     id: id,
     itemName: item,
-    category: 'dry_waste',
+    category: category,
     binColor: 'blue',
     binLabel: 'Dry Recyclable',
     recyclable: true,

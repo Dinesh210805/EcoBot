@@ -7,25 +7,28 @@
 // Writes PNGs to docs/screenshots/. It lives outside test/ on purpose: font
 // rasterising differs between operating systems, so these images are
 // pictures for the README, not goldens that CI compares.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecobot_app/app/theme.dart';
+import 'package:ecobot_app/app_shell.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
-import 'package:ecobot_app/features/history/history_screen.dart';
-import 'package:ecobot_app/features/nearby/nearby_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 
+import 'package:ecobot_app/core/geo/location_service.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
-import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
+import 'package:ecobot_app/providers.dart';
 
 import '../test/accessibility_test.dart' show app;
 import '../test/fakes.dart' show FakeClassificationService;
@@ -56,8 +59,8 @@ class ShowcaseService extends FakeClassificationService {
       classification: WasteClassification.fromContract(
         const {
           'category': 'hazardous',
-          'bin_color': 'red',
-          'bin_label': 'Hazardous Waste',
+          'bin_color': 'black',
+          'bin_label': 'Special Care Waste',
           'recyclable': false,
           'confidence': 'high',
           'reply':
@@ -68,7 +71,7 @@ class ShowcaseService extends FakeClassificationService {
           'preparation_steps': [
             'Tape both ends of the battery.',
             'Keep it dry, in a small box or bag.',
-            'Hand it to an e-waste or hazardous-waste collection point.',
+            'Give it to a battery or e-waste collector.',
           ],
           'safety_notes':
               'Never put batteries in the dry-waste bin: they can start fires.',
@@ -82,6 +85,50 @@ class ShowcaseService extends FakeClassificationService {
       responseTimeMs: 1,
     );
   }
+}
+
+/// A phone in the middle of Chennai.
+class _InChennai extends LocationService {
+  @override
+  Future<LatLng?> saved() async => const LatLng(13.06, 80.24);
+
+  @override
+  Future<LatLng?> current() => saved();
+}
+
+/// The places of the shipped pack, as `AppDatabase.facilities` returns them.
+List<Map<String, Object?>> _shippedPlaces() {
+  final pack = jsonDecode(File('assets/pack/pack.json').readAsStringSync());
+  return [
+    for (final place in pack['facilities'] as List)
+      {
+        ...place as Map<String, dynamic>,
+        'accepts': List<String>.from(place['accepts'] as List),
+      },
+  ];
+}
+
+/// The whole app, with its tabs, on the screenshot providers.
+Widget _shell({AppTheme theme = AppTheme.poster, MemoryHistory? history}) =>
+    app(
+      ProviderScope(
+        overrides: [
+          locationServiceProvider.overrideWithValue(_InChennai()),
+          facilitiesProvider.overrideWith((ref) async => _shippedPlaces()),
+        ],
+        child: const AppShell(),
+      ),
+      theme: theme,
+      modelManager: ReadyModelManager.new,
+      service: ShowcaseService(),
+      history: history,
+    );
+
+Future<void> _openTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label)),
+  );
+  await tester.pumpAndSettle();
 }
 
 /// The Flutter SDK's cache folder, found from the running test binary.
@@ -158,14 +205,7 @@ void main() {
   for (final theme in AppTheme.values) {
     testWidgets('scan answer in ${theme.name}', (tester) async {
       _phone(tester);
-      await tester.pumpWidget(
-        app(
-          const Scaffold(body: SafeArea(child: ChatScreen())),
-          theme: theme,
-          modelManager: ReadyModelManager.new,
-          service: ShowcaseService(),
-        ),
-      );
+      await tester.pumpWidget(_shell(theme: theme));
       await _decodeImages(tester);
       await tester.enterText(find.byType(TextField), 'used AA battery');
       await tester.tap(find.byTooltip('Get answer'));
@@ -190,32 +230,47 @@ void main() {
     await _shoot(tester, 'settings-themes');
   });
 
+  testWidgets('a how-to answer', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(_shell());
+    await _decodeImages(tester);
+    await tester.tap(find.text('How do I start composting?'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, 'how-to');
+  });
+
+  testWidgets('guides', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(_shell());
+    await tester.pumpAndSettle();
+    await _openTab(tester, 'Guides');
+    await _shoot(tester, 'guides');
+    await tester.tap(find.text('Batteries and power banks'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, 'guide');
+  });
+
   testWidgets('nearby', (tester) async {
     _phone(tester);
-    await tester.pumpWidget(
-      app(
-        const Scaffold(body: SafeArea(child: NearbyScreen())),
-        modelManager: ReadyModelManager.new,
-      ),
-    );
+    await tester.pumpWidget(_shell());
     await tester.pumpAndSettle();
+    await _openTab(tester, 'Nearby');
     await _shoot(tester, 'nearby');
   });
 
   testWidgets('history', (tester) async {
     _phone(tester);
     await tester.pumpWidget(
-      app(
-        const Scaffold(body: SafeArea(child: HistoryScreen())),
-        modelManager: ReadyModelManager.new,
+      _shell(
         history: MemoryHistory([
-          row('1', 'used AA battery'),
+          row('1', 'used AA battery', category: 'hazardous'),
           row('2', 'plastic water bottle'),
-          row('3', 'banana peel'),
+          row('3', 'banana peel', category: 'wet_waste'),
         ]),
       ),
     );
     await tester.pumpAndSettle();
+    await _openTab(tester, 'History');
     await _shoot(tester, 'history');
   });
 }

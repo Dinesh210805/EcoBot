@@ -1,49 +1,46 @@
 # EcoBot — Low-Level Design
 
-> **Last reviewed:** 2026-11-29. Implements [HLD.md](HLD.md). Names marked `(new)` don't exist
-> yet; everything else is a real identifier in `ecobot_app/lib/` or `scripts/`.
+> **Last reviewed:** 2026-12-27. Implements [HLD.md](HLD.md). Every name is a real identifier in
+> `ecobot_app/lib/` or `scripts/`.
 
 ## 1. Module map
 
 ```
 ecobot_app/lib/
-├── main.dart, app_shell.dart        app start, bottom navigation
+├── main.dart, app_shell.dart        app start, four tabs (Ask, Guides, Nearby, History)
 ├── providers.dart                   Riverpod wiring: the only place objects are constructed
+├── app/theme.dart                   six themes
 ├── features/                        screens; no business logic
-│   ├── scan/ (new, from eco_ai/)    input box, camera button, result card
-│   ├── history/  nearby/ (from map/)  settings/ (incl. models, diagnostics)
+│   ├── chat/                        the Ask tab: thread, bubbles, input bar
+│   ├── scan/result_card.dart        the bin card, Why panel, "Wrong?"
+│   ├── guides/                      guide list and guide page
+│   ├── nearby/  history/  settings/  models/  evaluation/ (Diagnostics)
 ├── core/
 │   ├── services/classification_service.dart   the cascade; single guard exit
 │   ├── services/history_service.dart
 │   ├── ai/prompt_contract.dart      GENERATED: schema, bin table, validate, repair
 │   ├── ai/safety_guard.dart         GENERATED: caution-only lexicon
-│   ├── ai/gemma_service.dart        on-device inference
-│   ├── ai/model_manager.dart        ModelState machine: restore, download, verify, import, delete
-│   ├── ai/model_catalog.dart        parses assets/models.json (the allowlist)
-│   ├── ai/model_installer.dart      flutter_gemma installer, SHA-256, RAM / free storage
-│   ├── ai/model_state.dart          sealed ModelState
-│   ├── ai/hf_token_store.dart       HF token in the keystore (ported from the flutter_gemma example)
+│   ├── ai/gemma_service.dart        on-device model: classify, explain, describe (photo)
+│   ├── ai/partial_answer.dart       reads the JSON answer while it is written
+│   ├── ai/model_manager.dart, model_catalog.dart, model_installer.dart, model_state.dart
 │   ├── ai/cloud_classifier.dart, providers/   optional cloud adapters
-│   ├── data/pack_loader.dart        loads assets/pack/pack.json, re-seeds SQLite on a new version
+│   ├── guides/guide.dart            a guide from the pack
+│   ├── guides/guide_match.dart      which guide answers a question (pure)
+│   ├── guides/guide_chat.dart       the model's answer from one guide, checked
+│   ├── data/content_store.dart      bundled or downloaded pack, and its checks
+│   ├── data/content_updater.dart    "Check for new content"
+│   ├── data/pack_loader.dart        re-seeds SQLite on a new pack version
 │   ├── data/lookup.dart             exact / alias / keyword tier (in-memory LookupIndex)
-│   ├── rag/retriever.dart (new)     hybrid BM25 + vectors, RRF; replaces knowledge_base.dart
+│   ├── data/correction_store.dart   the user's corrections
+│   ├── rag/retriever.dart, bm25.dart   BM25 + vectors, RRF
 │   ├── db/app_database.dart         schema + migrations
-│   ├── geo/                         location, haversine
+│   ├── geo/                         location, distance, ranking, maps links
 │   └── eval/on_device_eval.dart     golden-set runner (Diagnostics)
 └── models/                          WasteClassification
 ```
 
 **Rule:** `features/` read state through providers and call services. Services never import
 `features/`. Generated files are never edited by hand (see [AGENTS.md](../AGENTS.md)).
-
-**Deleted in v1:** `bundled_classifier.dart` (its 1322 lines of data move into the pack),
-`knowledge_base.dart`, `edge_model_service.dart` and `model_source.dart` (gone in P2.2), `search/exa_search.dart` (gone in P4.1a),
-`eco/eco_impact.dart`, `services/chat_service.dart`, `features/onboarding/` (setup moves into
-one first-run model card on Scan). Dependencies removed: `speech_to_text`,
-`flutter_local_notifications`, `csv`. (`file_picker` stays: Models → "use a model file already
-on this phone".) Replaced: `flutter_gemma*` → `flutter_edge_ai`,
-`flutter_edge_ai_litertlm`, `flutter_edge_ai_embeddings`, and its SQLite RAG store (same author,
-renamed upstream). Added: `flutter_secure_storage`, `material_symbols_icons`, `flutter_svg`.
 
 ## 2. The answer contract
 
@@ -107,10 +104,10 @@ sequenceDiagram
     CS-->>UI: ClassificationResult with method and notes
 ```
 
-**Lookup (F1):** `LookupIndex.find` tries the exact name, then the exact alias, then the first
+**Lookup (F1):** `LookupIndex.find` tries the exact name, then the exact alias, then the longest
 keyword pattern the normalised query contains. A name or alias hit answers at once at `high`
 (method `lookup`). A keyword hit is a substring guess: it is held back and returned at `medium`
-(method `lookup_keyword`) only if the model, cloud and web tiers give nothing.
+(method `lookup_keyword`) only if the model and cloud tiers give nothing.
 
 `classify()` is the only public entry. `_applyGuardrail` runs on every return path. That is
 the invariant the safety tests protect.
@@ -129,6 +126,25 @@ hazardous because …"). Otherwise `CorrectionStore.save` writes it to `correcti
 checks corrections before lookup (method `correction`, source `correction`) and builds the
 answer from the category alone: bin from `PromptContract.binTable`, confidence high, no steps.
 The guard still runs on the way out, so a later lexicon change wins over an old correction.
+
+### How-to questions (F16)
+
+The chat asks `guideForQuestion(message, guides, current:)` first, unless EcoBot is waiting for the
+answer to its own question. It returns a guide only when all three hold, so nothing here depends on
+the model's mood:
+1. the message reads as a how-to question ("how", "why", "what is", "can I", "is … safe");
+2. it does not ask for a bin ("which bin", "where", "dispose", "throw", "recycle");
+3. it contains a guide's topic. The longest topic wins; on a tie, the later guide. With no topic, a
+   question right after a guide answer stays with that guide.
+
+`GuideChat.answer` then sends one guide (`Guide.asNotes`) and the question to `GemmaService.explain`,
+which streams plain text. `checkedAnswer` runs on every partial and on the final text. It refuses a bin
+colour the guide never names, a green or blue bin when `SafetyGuard.detect(question)` finds a hazard, and
+Indian script. A cut-off keeps whole sentences only (`wholeSentences`). A null answer shows the guide's
+summary and steps, so the feature works without the model. These answers are not saved to History.
+
+Under a bin card, `guideForItem(itemName, category)` offers the matching guide.
+`guide_match_test.dart` checks that none of the 207 test items is routed to a guide.
 
 ## 4. Photo sequence (F2)
 
@@ -191,7 +207,7 @@ a typed `DownloadException` (401/403/404/429/5xx). Hugging Face's CDN doesn't su
 so an interrupted transfer restarts; we don't fight that. One model is installed at a time.
 Spec: `docs/specs/ai/feature-model-manager.md`.
 
-- **Allowlist** `assets/models.json` (new), schema ported from Edge Gallery's
+- **Allowlist** `assets/models.json`, schema ported from Edge Gallery's
   `model_allowlists/*.json`:
 
   ```json
@@ -211,7 +227,7 @@ Spec: `docs/specs/ai/feature-model-manager.md`.
   channel) below 1.2 × `sizeInBytes` refuses it.
 - **File check:** size, then SHA-256 in a background isolate, before the first load. A
   mismatch deletes the file.
-- **Token:** `HfTokenStore` (new, ported from the `flutter_gemma` example's
+- **Token:** `HfTokenStore` (ported from the `flutter_gemma` example's
   `auth_token_service.dart`) keeps an optional token in `flutter_secure_storage`. It is passed
   only to `huggingface.co` URLs. The Models screen always has the token field (the current
   embedder is gated); `NeedsToken` adds: accept the licence on the model page (link), then retry.
@@ -257,6 +273,8 @@ flowchart LR
 - **Query:** BM25 top 10 and vector top 10 (when ready), fused with RRF (k = 60), top 3 returned.
   RRF uses only ranks, so BM25 scores and cosine distances never need calibrating against each
   other.
+- **Follow-ups:** `searchText(query, earlierItem)` puts the earlier item in front of a message such as
+  "and the lid?", which alone would find notes about metal lids.
 - **Prompt budget:** 3 passages, each cut at 600 characters, so input stays well inside
   `maxTokens`.
 - **Port:** BM25 follows `scripts/eval/retrieval_eval.py` (k1 = 1.5, b = 0.75, the same tokenizer),
@@ -292,10 +310,13 @@ answers one question.
 ```mermaid
 flowchart LR
     subgraph NAV["Bottom navigation"]
-        S["Scan"]
-        H["History"]
+        S["Ask"]
+        D["Guides"]
         N["Nearby"]
+        H["History"]
     end
+    S -- "how-to answer" --> D
+    D -- "find a place" --> N
     S --> R["Result card"]
     R -- "Wrong?" --> C["Pick the right category"]
     R -- "needs facility" --> N
@@ -305,16 +326,17 @@ flowchart LR
 
 | Screen | What is on it, top to bottom |
 |---|---|
-| **Scan** | Prompt and one text field "What are you throwing away?" with send and camera buttons; the model status banner below the field, only when the model is not ready (below, so 200% text never pushes the input off screen); recent 3 items as chips; then the result card, or the question with a reply box |
-| **Result card** | Big bin block: bin colour + category label + icon (e.g. 🔋 "Hazardous, red bin"); safety note in an error-coloured box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; footer: confidence, "Why?" (source + passages), "Wrong?" |
+| **Ask** | The chat. A greeting with three examples to tap; the person's messages on the right, EcoBot's on the left; the bin card or a guide answer; one input bar with camera and send. A banner on top while the model is not ready |
+| **Result card** | Big bin block: bin colour + category label + icon (e.g. "Special care (hazardous), Black bin"); safety note in an error-coloured box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; footer: confidence, "Why?" (source, passages, a note that colours differ by city), "Wrong?" |
+| **Guides** | Search box, then the 16 guides. A guide: what to do, what not to do, good to know, find a place, sources with links, last checked |
 | **Clarify** | The question in plain words, a text field, two or three suggested answers as chips when the model gives them |
 | **History** | Search field; list rows with icon, item, bin colour dot + label, date; swipe to delete |
-| **Nearby** | List first (works offline): name, distance, accepts, "Directions" button; a map toggle when online |
-| **Settings** | Models (status, size, delete, HF token), Cloud provider (off by default), Diagnostics, About + licences |
+| **Nearby** | Category chips, search box, "Check before you go" and "Search in Maps"; then the list (works offline): name, distance, accepts, source, "Directions". Map toggle when online, nearest 100 places |
+| **Settings** | Models (status, size, delete, HF token), Cloud provider (off by default), Theme, Diagnostics, About: versions, "Check for new content", licences |
 
 Rules:
 - **Never colour alone.** Every bin shows colour + text label + icon. Category colours are the
-  CPCB bin colours, darkened where needed to reach 4.5:1 contrast for text.
+  colours cities announced for the 2026 rules, darkened where needed to reach 4.5:1 contrast for text.
 - **Words a layperson uses.** "Wet waste (kitchen)", not `wet_waste`; "Not sure? Tell me more",
   not "low confidence".
 - **Touch targets ≥ 48 dp**, semantic labels on every icon button, layouts that reflow at 200%
@@ -322,8 +344,9 @@ Rules:
 - **All strings in ARB** from day one, so the v1.1 Hindi UI is a translation, not a refactor.
 - **Icons:** Flutter's built-in rounded Material icons, one per category (`BinStyle` in
   `lib/core/ui/bin_style.dart`; no icon package or SVG assets; see `docs/specs/ui/feature-simple-ui.md`).
-- **Location:** Nearby never asks for location when it opens; "Use my location" does. The app
-  never sends location anywhere (no IP geolocation, no reverse geocoding).
+- **Location:** asked for once, when Nearby is first opened (`NearbyScreen.active`), and again when
+  the user taps "Update my location". The app never sends it anywhere (no IP geolocation, no reverse
+  geocoding). The map loads OpenStreetMap tiles for the area on screen.
 - **Built (P5.1–P5.5, chat C3):** `ChatScreen` (`lib/features/chat/`: `chat_message.dart` holds the
   thread types and `planTurn`), `ResultCard` (with `compact` for the chat), `HistoryScreen`, `NearbyScreen`,
   `SettingsScreen`, `AppShell`; strings in `lib/l10n/app_en.arb`.
@@ -333,48 +356,59 @@ Rules:
 
 ## 9. Data pack (F9)
 
-Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.json` (442 KB, v2:
-187 items, 498 aliases, 459 keyword patterns, 226 documents, 566 facilities: 15 hand-entered and
-551 CPCB-authorised e-waste recyclers from `data/facilities_cpcb.csv`, see
-`docs/specs/data/feature-cpcb-facilities.md`). Spec:
-`docs/specs/data/feature-data-pack.md`.
+Built by `scripts/build_pack.py` and written to `ecobot_app/assets/pack/pack.json` (3.1 MB, version 5:
+189 items, 498 aliases, 463 keyword patterns, 226 documents, 16 guides, 8,813 places). The places are
+8,247 public sites from Swachh Bharat Mission Urban (`data/facilities_sbm.csv`), 551 CPCB-authorised
+e-waste recyclers (`data/facilities_cpcb.csv`) and 15 entered by hand. Specs: `docs/specs/data/`.
 
 ```json
 {
-  "version": 1,
+  "format": 2,
+  "version": 5,
   "items":      [{"name": "newspaper", "category": "dry_waste", "recyclable": true, "reason": "...",
                   "steps": ["..."], "safety_notes": null, "special_facility_required": false}],
   "aliases":    [{"alias": "raddi papers", "item": "newspaper bundle"}],
   "keywords":   [{"pattern": "news paper", "item": "newspaper"}],
   "documents":  [{"id": "india_specific-agarbatti ash", "text": "..."}],
-  "facilities": [{"name": "...", "lat": 12.97, "lng": 77.59, "accepts": ["e_waste"],
-                  "address": "...", "city": "...", "pincode": "...", "hours": "...", "phone": "...",
-                  "source": "hand-entered, not yet checked against CPCB", "source_date": "2026-05-05"}]
+  "guides":     [{"id": "batteries", "title": "...", "summary": "...", "steps": ["..."], "avoid": ["..."],
+                  "questions": [{"q": "...", "a": "..."}], "topics": ["battery", "power bank"],
+                  "category": null, "dropoff": "e_waste", "checked": "2026-12-27",
+                  "sources": [{"title": "...", "url": "https://..."}]}],
+  "facilities": [{"name": "...", "lat": 12.97, "lng": 77.59, "accepts": ["dry_waste"], "exact": true,
+                  "address": "...", "city": "...",
+                  "source": "Swachh Bharat Mission Urban, via DataMeet", "source_date": "2026-11-19"}]
 }
 ```
 
 - **Sources, in priority order for items:** `data/processed/india_specific.json`,
-  `data/waste_items.csv`, `data/pack/keyword_rules.json` (the rules that were hard-coded in
-  `bundled_classifier.dart`; order matters, first substring hit wins),
+  `data/waste_items.csv`, `data/pack/keyword_rules.json` (the longest pattern a query contains wins),
   `data/processed/disposal_guides.json`. Documents come from `retrieval_eval.build_corpus()`, so
-  their text is what the Python BM25 baseline scores. Facilities from `data/facilities.csv`.
+  their text is what the Python BM25 baseline scores. Guides come from `data/guides/guides.json`, places from the three
+  `data/facilities*.csv` files.
 - **Merge:** names and aliases are keys (trimmed, lower case). The first row to claim a key owns
   it; same-category duplicates merge their aliases. Two categories on one key fail the build
   unless `data/pack/resolutions.json` picks one (or `null` to drop an ambiguous key) with a
   one-line `why`. A resolution that no longer matches a conflict also fails.
 - **Validation:** every category is in the contract enum, every alias and keyword points to an
-  item, every facility is inside India with a source and an ISO date. A bad row fails the
+  item, every facility is inside India with a source and an ISO date, an item's text names no bin but its own,
+  and every guide has https sources, a checked date and topics no other guide has. A bad row fails the
   build, not the phone. Every error is printed at once.
 - **Version:** `data/pack/pack_version.txt`, bumped by hand. The build fails if the content
   changed but the number did not, or if it went down. No timestamp, so builds are byte-identical.
 - **Bin colour, label and confidence are not in the pack:** colour and label come from the
   category in `prompt_contract.dart`; the lookup tier sets confidence by match kind (P1.5).
+- **Which pack:** `ContentStore.newest` takes the bundled pack, or a downloaded one with a higher
+  version that `checkedPackVersion` accepts (same `format`, no empty part, known categories, guides that
+  parse, https links).
+- **Updating:** "Check for new content" runs `ContentUpdater`: fetch `AppConfig.contentUrl` (the pack on
+  the `main` branch), check it, install it in one transaction, then save the file. Any failure leaves the
+  last good pack in place. A pack an older app can't read gets a new `format`, and old apps ignore it.
 - **On the phone:** `PackLoader.ensureSeeded()` compares `pack.version` to `meta.pack_version`.
   If they differ, it replaces `items`, `aliases`, `keywords` and `facilities` in one
-  transaction. `history` is never touched. Then `Retriever.index(documents)`
-  runs (§7).
+  transaction. `history` and `corrections` are never touched. `Retriever.load` indexes the documents (§7), and
+  `guidesProvider` reads the guides from the pack in memory.
 
-## 10. SQLite schema (schema version 4)
+## 10. SQLite schema (schema version 5)
 
 ```mermaid
 erDiagram
@@ -414,6 +448,7 @@ erDiagram
         text phone
         text source
         text source_date
+        integer exact
     }
     HISTORY {
         text id PK
@@ -460,8 +495,11 @@ phone fails.
 Migration 3 → 4: create `corrections` (P4.2). `test/migration_test.dart` keeps a frozen v3
 schema and checks a v3 file upgrades with history intact and equals a fresh v4 schema.
 
+Migration 4 → 5: add `facilities.exact`, 1 when the coordinates are the site itself. `directionsUrl` uses
+them then, and searches the address otherwise.
+
 Test: `test/migration_test.dart` builds a v2 file from the frozen v2 DDL with history rows,
-upgrades it, checks the rows survive and the dropped tables are gone, and checks a fresh v3
+upgrades it, checks the rows survive and the dropped tables are gone, and checks a fresh
 schema equals a migrated one column for column.
 
 `history.model_id` and `pack_version` record *what* produced each answer. That makes a
@@ -469,11 +507,11 @@ reported bad answer reproducible.
 
 ## 11. Keys and privacy (F11)
 
-- Provider keys move from `shared_preferences` (plain text today, `providers.dart`) to
-  `flutter_secure_storage` (Android Keystore). There is a one-time migration on first launch,
-  then the old prefs entries are deleted.
+- Provider keys live in `flutter_secure_storage` (Android Keystore). `ApiConfig.migrateSecrets` moves keys
+  that older builds wrote to plain prefs.
 - `cloudClassifierProvider` builds no client when no key is set. Test: with empty keys,
   `CloudClassifier.isAvailable` is false and no `dio` instance targets a provider host.
+- The content update is one plain GET of a public file, only when tapped.
 - Nothing is logged off the phone. There's no analytics SDK and no crash reporter in v1.
 
 ## 12. Diagnostics (F12)
@@ -495,14 +533,20 @@ reported bad answer reproducible.
 |---|---|---|
 | Property | Guard can only raise caution, over lexicon × categories | `scripts/eval/test_safety.py`, `test/safety_guard_test.dart` |
 | Contract | extract, validate and repair on malformed model output | `test/prompt_contract_test.dart` |
-| Unit | Cascade order and fall-through with fake tiers; corrections still guarded | `test/classification_service_test.dart` (new) |
-| Unit | BM25 matches the Python ranking; RRF fusion; BM25-only when no embedder | `test/retriever_test.dart` (new) |
-| Widget | Result card: label + icon present for every category; 200% text, no overflow | `test/result_card_test.dart` (new) |
-| Unit | Model state machine: restart, size/SHA mismatch, 401 → NeedsToken, unsupported device | `test/model_manager_test.dart` (new) |
-| Migration | v2 → v3 keeps history | `test/migration_test.dart` (new) |
+| Unit | Cascade order and fall-through with fake tiers; corrections still guarded | `test/classification_service_test.dart` |
+| Unit | BM25 matches the Python ranking; RRF fusion; BM25-only when no embedder | `test/retriever_test.dart` |
+| Widget | Result card: label + icon present for every category; 200% text, no overflow | `test/result_card_test.dart` |
+| Unit | Model state machine: restart, size/SHA mismatch, 401 → NeedsToken, unsupported device | `test/model_manager_test.dart` |
+| Unit | Which questions reach which guide; none of the 207 test items do | `test/guide_match_test.dart` |
+| Unit | Guide answers: streaming, cut-off, refused bins | `test/guide_chat_test.dart` |
+| Unit | Content updates: newer, older, broken, foreign, offline | `test/content_update_test.dart` |
+| Widget | Nearby asks for location once, and works without it | `test/nearby_screen_test.dart` |
+| Data | Places: kinds, names, duplicates, minimum counts for five cities | `scripts/test_sbm_places.py` |
+| Release | The manifest a release build uses has internet and location | `test/android_manifest_test.dart` |
+| Migration | v2, v3 and v4 → v5 keep history and corrections | `test/migration_test.dart` |
 | Build | Pack schema validation; generated Dart matches Python | `scripts/build_pack.py`, `emit_dart_*.py` in CI |
 | Accuracy | Golden set offline and on a real phone | `scripts/eval/run_eval.py`, Diagnostics |
 
-CI (`.github/workflows/ci.yml`, new): `flutter analyze`, `flutter test`,
-`pytest scripts/eval/test_safety.py`, and a regenerate-then-`git diff --exit-code` step for the
+CI (`.github/workflows/ci.yml`): `flutter analyze`, `flutter test`,
+`pytest scripts -q`, and a regenerate-then-`git diff --exit-code` step for the
 generated files and the pack.

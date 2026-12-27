@@ -71,7 +71,7 @@
   "sourceLine": "Source: {source}, {date}",
   "@sourceLine": {"placeholders": {"source": {"type": "String"}, "date": {"type": "String"}}},
   "noFacilities": "No places found. Try another town, or search in Maps.",
-  "searchPlaces": "Search a town, area or pincode",
+  "searchPlaces": "Search a town or area",
   "checkBeforeYouGo": "Not every place takes waste from the public. Check before you go.",
   "searchInMaps": "Search in Maps",
 

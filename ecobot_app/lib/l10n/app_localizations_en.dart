@@ -238,7 +238,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No places found. Try another town, or search in Maps.';
 
   @override
-  String get searchPlaces => 'Search a town, area or pincode';
+  String get searchPlaces => 'Search a town or area';
 
   @override
   String get checkBeforeYouGo =>

@@ -439,7 +439,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlaces.
   ///
   /// In en, this message translates to:
-  /// **'Search a town, area or pincode'**
+  /// **'Search a town or area'**
   String get searchPlaces;
 
   /// No description provided for @checkBeforeYouGo.

@@ -1,0 +1,416 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "EcoBot architecture",
+  "locale": "en",
+  "output": "docs/design/architecture/ecobot-architecture.html",
+  "quality_profile": "showcase",
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Screen"
+    },
+    "cloud": {
+     "label": "On-device AI"
+    },
+    "database": {
+     "label": "Content"
+    },
+    "security": {
+     "label": "Safety"
+    },
+    "external": {
+     "label": "Outside EcoBot"
+    }
+   }
+  }
+ },
+ "components": [
+  {
+   "id": "you",
+   "type": "external",
+   "label": "You",
+   "sublabel": "ask, read, find",
+   "pos": [
+    40,
+    240
+   ],
+   "size": [
+    116,
+    400
+   ],
+   "icon": "person"
+  },
+  {
+   "id": "chat",
+   "type": "frontend",
+   "label": "Ask",
+   "sublabel": "text or photo, follow-ups",
+   "pos": [
+    240,
+    240
+   ],
+   "size": [
+    230,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "guides",
+   "type": "frontend",
+   "label": "Guides",
+   "sublabel": "16 how-to guides, with sources",
+   "pos": [
+    240,
+    410
+   ],
+   "size": [
+    230,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "near",
+   "type": "frontend",
+   "label": "Nearby",
+   "sublabel": "sorted from where you are",
+   "pos": [
+    240,
+    564
+   ],
+   "size": [
+    230,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "find",
+   "type": "database",
+   "label": "1. Find the facts",
+   "sublabel": "your fix, item list, notes",
+   "pos": [
+    570,
+    240
+   ],
+   "size": [
+    200,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "gemma",
+   "type": "cloud",
+   "label": "2. Gemma 4 on the phone",
+   "sublabel": "writes from those facts",
+   "pos": [
+    810,
+    70
+   ],
+   "size": [
+    210,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "check",
+   "type": "security",
+   "label": "3. Safety check",
+   "sublabel": "bin set in code, only safer",
+   "pos": [
+    1070,
+    240
+   ],
+   "size": [
+    210,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "answer",
+   "type": "frontend",
+   "label": "Answer",
+   "sublabel": "bin card, guide or question",
+   "pos": [
+    1370,
+    240
+   ],
+   "size": [
+    190,
+    76
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "pack",
+   "type": "database",
+   "label": "Data pack on the phone",
+   "sublabel": "189 items, 226 notes, 16 guides, 8,813 places.  A bad update never replaces a good pack",
+   "pos": [
+    570,
+    410
+   ],
+   "size": [
+    710,
+    150
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "gps",
+   "type": "external",
+   "label": "Phone location",
+   "sublabel": "used on the phone",
+   "pos": [
+    204,
+    760
+   ],
+   "size": [
+    170,
+    72
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "maps",
+   "type": "external",
+   "label": "Maps app",
+   "sublabel": "directions, more places",
+   "pos": [
+    392,
+    760
+   ],
+   "size": [
+    166,
+    72
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "file",
+   "type": "database",
+   "label": "pack.json on GitHub",
+   "sublabel": "new content, no app update",
+   "pos": [
+    620,
+    760
+   ],
+   "size": [
+    190,
+    72
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "tests",
+   "type": "security",
+   "label": "Checks",
+   "sublabel": "a bad row fails the build",
+   "pos": [
+    880,
+    760
+   ],
+   "size": [
+    170,
+    72
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "build",
+   "type": "database",
+   "label": "Python builders",
+   "sublabel": "clean, merge, date, source",
+   "pos": [
+    1120,
+    760
+   ],
+   "size": [
+    180,
+    72
+   ],
+   "icon": "none"
+  },
+  {
+   "id": "src",
+   "type": "external",
+   "label": "Public sources",
+   "sublabel": "SWM Rules 2026, CPCB, SBM",
+   "pos": [
+    1370,
+    760
+   ],
+   "size": [
+    190,
+    72
+   ],
+   "icon": "none"
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "EcoBot app: works offline, no EcoBot server",
+   "wraps": [
+    "chat",
+    "guides",
+    "near",
+    "find",
+    "gemma",
+    "check",
+    "answer",
+    "pack"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "you-chat",
+   "from": "you",
+   "to": "chat",
+   "label": "ask",
+   "variant": "emphasis"
+  },
+  {
+   "id": "you-guides",
+   "from": "you",
+   "to": "guides",
+   "label": "read"
+  },
+  {
+   "id": "you-near",
+   "from": "you",
+   "to": "near",
+   "label": "find"
+  },
+  {
+   "id": "chat-find",
+   "from": "chat",
+   "to": "find",
+   "label": "question",
+   "variant": "emphasis"
+  },
+  {
+   "id": "find-gemma",
+   "from": "find",
+   "to": "gemma",
+   "label": "facts",
+   "variant": "emphasis",
+   "fromSide": "top",
+   "toSide": "left"
+  },
+  {
+   "id": "gemma-check",
+   "from": "gemma",
+   "to": "check",
+   "label": "draft",
+   "variant": "emphasis",
+   "fromSide": "right",
+   "toSide": "top"
+  },
+  {
+   "id": "find-check",
+   "from": "find",
+   "to": "check",
+   "label": "known item: no AI wait"
+  },
+  {
+   "id": "check-answer",
+   "from": "check",
+   "to": "answer",
+   "label": "safe",
+   "variant": "emphasis"
+  },
+  {
+   "id": "pack-find",
+   "from": "pack",
+   "to": "find",
+   "label": "items, notes, guides"
+  },
+  {
+   "id": "pack-guides",
+   "from": "pack",
+   "to": "guides",
+   "label": "guides"
+  },
+  {
+   "id": "pack-near",
+   "from": "pack",
+   "to": "near",
+   "label": "places"
+  },
+  {
+   "id": "gps-near",
+   "from": "gps",
+   "to": "near",
+   "label": "you are here"
+  },
+  {
+   "id": "near-maps",
+   "from": "near",
+   "to": "maps",
+   "label": "open",
+   "variant": "dashed"
+  },
+  {
+   "id": "file-pack",
+   "from": "file",
+   "to": "pack",
+   "label": "when you tap update",
+   "variant": "dashed"
+  },
+  {
+   "id": "tests-file",
+   "from": "tests",
+   "to": "file",
+   "label": "publish"
+  },
+  {
+   "id": "build-tests",
+   "from": "build",
+   "to": "tests",
+   "label": "pack"
+  },
+  {
+   "id": "src-build",
+   "from": "src",
+   "to": "build",
+   "label": "read"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Content is data, not code",
+   "items": [
+    "Items, notes, guides and places live in one versioned file",
+    "A new version reaches phones without an app update",
+    "Every guide lists its sources and the day it was checked"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "When something fails",
+   "items": [
+    "No AI model: known items and guides still answer",
+    "Nothing matches: it asks one question, never guesses a bin",
+    "No location: search by town. No internet: everything still works"
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Left out of the picture",
+   "items": [
+    "Optional cloud provider: off unless you add your own key",
+    "History and corrections: SQLite, on the phone only",
+    "Model download: once, checked by SHA-256"
+   ]
+  }
+ ]
+}

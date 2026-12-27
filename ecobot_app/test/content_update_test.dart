@@ -98,6 +98,14 @@ void main() {
     );
   });
 
+  test('a guide link that is not https is refused', () {
+    for (final url in ['intent://x', 'tel:112', 'http://a.in', 'https:', '']) {
+      final pack = jsonDecode(newer) as Pack;
+      pack['guides'][0]['sources'][0]['url'] = url;
+      expect(checkedPackVersion(pack), isNull, reason: url);
+    }
+  });
+
   test('an item in an unknown category is refused', () {
     final pack = jsonDecode(newer) as Pack;
     (pack['items'] as List).first['category'] = 'plastic';

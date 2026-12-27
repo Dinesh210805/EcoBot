@@ -19,7 +19,8 @@ class Guide {
     this.dropoff,
   });
 
-  /// - Fails: throws a [TypeError] on a malformed guide.
+  /// - Fails: throws a [TypeError] or [FormatException] on a malformed guide.
+  ///   `checkedPackVersion` then refuses the whole pack.
   factory Guide.fromJson(Map<String, dynamic> json) => Guide(
     id: json['id'] as String,
     title: json['title'] as String,
@@ -35,7 +36,7 @@ class Guide {
       for (final source in json['sources'] as List)
         (
           title: source['title'] as String,
-          url: Uri.parse(source['url'] as String),
+          url: _webLink(source['url'] as String),
         ),
     ],
     checked: json['checked'] as String,
@@ -70,6 +71,16 @@ class Guide {
     if (avoid.isNotEmpty) avoid.join(' '),
     for (final entry in questions) '${entry.question} ${entry.answer}',
   ].join('\n');
+}
+
+/// A source link. Only https: a downloaded pack must not be able to open
+/// another app through a different scheme.
+Uri _webLink(String text) {
+  final url = Uri.parse(text);
+  if (url.scheme != 'https' || url.host.isEmpty) {
+    throw FormatException('a guide source must be an https link', text);
+  }
+  return url;
 }
 
 /// The guides of a decoded data pack, in pack order; [] when it has none.

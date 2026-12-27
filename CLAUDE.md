@@ -7,19 +7,19 @@ Context is lost between sessions, so it is kept in four files, and they are kept
 | File | Holds | Rule |
 |---|---|---|
 | `docs/HANDOFF.md` | where we are, the next action, open questions, gotchas, the prompt for the next session | Overwritten at every session end |
-| `README.md` → Progress | status of every step | Tick and strike through with a timestamp; never delete a line |
+| `docs/PROGRESS.md` | status of every step | Tick and strike through with a timestamp; never delete a line |
 | `docs/PLAN.md` | what each step is, and where sessions break (`⟂ new session`) | Edit only when the plan changes, and say why |
 | `docs/specs/...` | the detailed design and the step checkboxes for the current phase | As in section 4 below |
 
 **At session start**, before anything else:
-1. Read `docs/HANDOFF.md`, the README Progress list, the current phase in `docs/PLAN.md`, and
+1. Read `docs/HANDOFF.md`, `docs/PROGRESS.md`, the current phase in `docs/PLAN.md`, and
    the open spec.
 2. State in one line where we are and what you will do. If HANDOFF and the code disagree (for
    example a step marked done but tests red), say so and stop for direction.
 
 **When a step finishes** (its Done-when check passed and was shown):
 1. Tick it in the spec.
-2. In the README, change `- [ ] P1.2 Text` to `- [x] ~~P1.2 Text~~ — done YYYY-MM-DD HH:MM`.
+2. In `docs/PROGRESS.md`, change `- [ ] P1.2 Text` to `- [x] ~~P1.2 Text~~ — done YYYY-MM-DD HH:MM`.
    Get the time from `date "+%Y-%m-%d %H:%M"`; never guess it.
 
 **At session end.** End at the first `⟂ new session` mark in PLAN, or when the context is

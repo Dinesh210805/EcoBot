@@ -2,38 +2,44 @@
 
 > **Keep this file current.** Update it in the same commit as any change it describes.
 >
-> **Last reviewed:** 2026-12-04.
+> **Last reviewed:** 2026-12-27.
 
 Instructions for AI coding agents (and humans) working in this repo.
 
 ## What this is
-EcoBot is an Android app that tells you which bin a waste item goes in, for Indian cities. It
-takes text or a photo. Classification runs on the phone; cloud providers are opt-in.
+EcoBot is an Android app that tells you which bin a waste item goes in, answers how-to questions from
+sourced guides, and lists places that take waste, for all of India. It takes text or a photo. Classification runs on the phone; cloud providers are opt-in.
 
 - `ecobot_app/`: the Flutter app. It is the product.
   - `lib/core/ai/`: classifier cascade (`classification_service.dart` drives it): pack
-    `Lookup` (`lib/core/data/lookup.dart`) → on-device Gemma 4 (`gemma_service.dart`, LiteRT-LM) → cloud provider (opt-in) →
-    Exa search (opt-in). `safety_guard.dart` and `prompt_contract.dart` are **generated**.
+    `Lookup` (`lib/core/data/lookup.dart`) → on-device Gemma 4 (`gemma_service.dart`, LiteRT-LM) → cloud provider (opt-in). `safety_guard.dart` and `prompt_contract.dart` are **generated**.
   - `lib/core/rag/`: on-device retrieval; BM25 over the pack documents (`retriever.dart`), EmbeddingGemma vectors when installed.
-  - `lib/features/`: screens (eco_ai, map, history, settings, onboarding, evaluation).
+  - `lib/core/guides/`: which guide answers a how-to question (`guide_match.dart`) and the model's checked
+    answer from it (`guide_chat.dart`).
+  - `lib/core/data/`: the data pack: `content_store.dart` picks it, `pack_loader.dart` seeds SQLite,
+    `content_updater.dart` fetches a newer one when the user asks.
+  - `lib/features/`: screens (chat, scan, guides, nearby, history, settings, models, evaluation).
 - `scripts/finetune/`: the single source of truth for the prompt, schema and safety lexicon.
   It generates both the Dart files above and the training data.
 - `scripts/eval/`: offline eval (safety audit, retrieval baseline, classification run).
-- `scraping/`: builds `data/processed/*.json` (the knowledge base) from Earth911 and CPCB.
+- `scraping/`: builds the knowledge base and the lists of places. `data/README.md` says where each file comes from.
+- `data/guides/guides.json`: the how-to guides, with sources. Written by hand.
 - `data/finetuning/v2/`: train/val/test split. `test.jsonl` is the gold set.
 - `fine_tuning/ecobot_gemma4_unsloth.ipynb`: QLoRA notebook for Colab/Kaggle (generated).
 
 Design docs: `docs/FEATURES.md` (scope), `docs/HLD.md` (architecture, evidence), `docs/LLD.md` (modules, schema).
-Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOFF.md`.
+Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOFF.md`. Steps done: `docs/PROGRESS.md`.
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 659 tests
+cd ecobot_app && flutter test                        # 733 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 cd ecobot_app && flutter build windows               # desktop build (needs Windows Developer Mode)
-python -m pytest scripts/eval/test_safety.py -q      # 443 safety property tests
+python -m pytest scripts/eval/test_safety.py -q      # safety property tests
 python -m pytest scripts/test_build_pack.py -q       # data pack merge + validation
 python scripts/build_pack.py                         # rebuild assets/pack/pack.json
+python scraping/build_sbm_places.py                  # rebuild data/facilities_sbm.csv (needs duckdb)
+cd ecobot_app && flutter gen-l10n                    # after editing lib/l10n/app_en.arb
 python scripts/eval/audit_guardrail.py               # guardrail precision/recall vs gold
 python scripts/eval/retrieval_eval.py                # BM25 retrieval floor
 bash scripts/check_generated.sh                      # generated files match their generators
@@ -59,7 +65,7 @@ read only by `scraping/convert_to_json.py` and `scraping/augment_dataset.py` (`G
 | `scripts/finetune/schema.py` | `python scripts/finetune/emit_dart_contract.py` | `ecobot_app/lib/core/ai/prompt_contract.dart` |
 | `scripts/finetune/schema.py` | `python scripts/finetune/build_dataset.py` | `data/finetuning/v2/*.jsonl` |
 | `scripts/finetune/*` | `python scripts/finetune/make_notebook.py` | `fine_tuning/ecobot_gemma4_unsloth.ipynb` |
-| `data/pack/*`, `data/processed/*`, `data/waste_items.csv`, `data/facilities.csv` | `python scripts/build_pack.py` (bump `data/pack/pack_version.txt` first) | `ecobot_app/assets/pack/pack.json` |
+| `data/pack/*`, `data/processed/*`, `data/guides/guides.json`, `data/waste_items.csv`, `data/facilities*.csv` | `python scripts/build_pack.py` (bump `data/pack/pack_version.txt` first) | `ecobot_app/assets/pack/pack.json` |
 
 A prompt change invalidates the training corpus and any trained model. Regenerate all of them
 in the same commit. `safety_guard_test.dart` pins the lexicon term count so a hand-edit fails.
@@ -69,19 +75,29 @@ in the same commit. `safety_guard_test.dart` pins the lexicon term count so a ha
   / `e_waste` / `sanitary`; never demote, never set `recyclable: true`, never raise confidence.
 - **Bin colour and label come from the category in code** (`prompt_contract.dart`), not from
   the model. A model that disagrees is overruled.
-- Cloud providers and web search stay **off by default**; nothing leaves the phone unless the
-  user turns it on and supplies a key.
+- Cloud providers stay **off by default**; nothing leaves the phone unless the user turns one on and
+  supplies a key. The app looks for new content only when the user taps the button.
+- **A guide needs a source.** `build_pack.py` refuses a guide without https sources and a checked date. Write
+  only what a source says, in your own words.
+- **Two special-care facts are easy to undo:** needles, syringes and gauze are `hazardous`, not `sanitary`
+  (rule 3(1)(zx)), and `non_recyclable` shares the blue bin, so it is never a safe place for a dangerous item.
+- A pack shape an older app can't read needs a new `FORMAT` in `build_pack.py` and `packFormat` in
+  `content_store.dart`: old apps fetch the same file.
 - No accuracy number goes into a doc without the command that produced it, `n`, and the device.
 - Low confidence means asking one specific question (`clarification_question`), not guessing.
 
-## Waste categories (CPCB)
-| Category | Bin |
-|---|---|
-| `wet_waste` | Green |
-| `dry_waste` | Blue |
-| `hazardous`, `e_waste` | Red |
-| `sanitary` | Black |
-| `construction`, `non_recyclable` | Grey |
+## Waste categories
+The Solid Waste Management Rules, 2026 ask homes for four groups. The colours are not in the rules; they are what
+every city that announced colours uses (evidence: `docs/specs/data/feature-india-2026-rules-and-places.md`). The one
+source is `BIN_TABLE` in `scripts/finetune/schema.py`.
+
+| Category | Group in the rules | Bin |
+|---|---|---|
+| `wet_waste` | Wet | Green |
+| `dry_waste`, `non_recyclable` | Dry | Blue |
+| `sanitary` | Sanitary | Red |
+| `hazardous`, `e_waste` | Special care | Black |
+| `construction` | Separate rules | None: keep it separate (shown grey) |
 
 ## Code style: scalable, plain, easy to read
 Write code that a new teammate (or a fresh AI session) understands in one read.

@@ -132,7 +132,7 @@ card. No row is added or removed, because new rows reshuffle the gold set.
 - `grep -c "Rules 2016" data/processed/env_facts.json` counts only E-Waste Rules lines still in force, or 0.
 - `flutter test test/retriever_test.dart` passes.
 
-### - [ ] 4. Public waste places for all of India
+### - [x] 4. Public waste places for all of India
 
 **What changes**
 - `scraping/build_sbm_places.py` (new): downloads the parquet file of
@@ -155,23 +155,25 @@ card. No row is added or removed, because new rows reshuffle the gold set.
 
 - Drop rows whose remark says rejected or duplicate, and rows outside India. Rows of one kind within four
   decimal places (about 11 m) are one place.
-- A row's own name is kept only if it contains a facility word (mrf, dwcc, rrc, centre, collection…). Others
-  are the names of people or streets and get the kind's name.
+- A row's own name is kept only if it contains a facility word (mrf, dwcc, rrc, centre, collection…) and says
+  more than that. "Material Recovery Facility-1", and the names of people or streets, become the kind's name.
+- These rows carry the site's own GPS point (`exact` in the pack and in `facilities`, schema version 5), so Directions goes to
+  the point. CPCB rows are placed by district, so Directions still searches their address.
 - `address` = ward, town, district, state. `city` = town. `source_date` = 2026-11-19, the dataset's build date.
 - Reuse: the CSV shape and the hash-checked download follow `scraping/geocode_facilities.py`.
 
 **Done when**
 - `python -m pytest scripts/test_sbm_places.py -q` passes: kinds, dropped remarks, duplicates, name rule,
   and at least this many places within 25 km: Chennai 200, Bengaluru 100, Hyderabad 120, Coimbatore 35, Puducherry 15.
-- `python scripts/build_pack.py` prints `pack v5` with more than 8,000 facilities; the size of `pack.json` is recorded here.
+- `python scripts/build_pack.py` prints `pack v5` with more than 8,000 facilities. Measured: 8,813, and `pack.json` is 3.1 MB.
 
-### - [ ] 5. Nearby starts from where the phone is
+### - [x] 5. Nearby starts from where the phone is
 
 **What changes**
 - `ecobot_app/lib/features/nearby/nearby_screen.dart`:
   - `active` (new) parameter, set by `app_shell.dart` when the tab is selected. The first time it is true,
     the screen calls `LocationService.current()`; the button stays for a refresh.
-  - A search box filtering by name, address or city.
+  - A search box (it finds a town, an area or a name) filtering by name, address or city.
   - `_FacilityMap` gets the first 100 ranked places.
   - A line above the list: "Not every site takes waste from the public. Check before you go."
   - "Search in Maps".

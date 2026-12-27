@@ -1,28 +1,34 @@
 # EcoBot — High-Level Design
 
-> **Last reviewed:** 2026-11-29. Describes the v1 target from [FEATURES.md](FEATURES.md).
-> Components are tagged **[built]**, **[partial]** or **[to build]** so the plan and the code
-> can't be confused. Low-level detail is in [LLD.md](LLD.md).
+> **Last reviewed:** 2026-12-27. Describes the app as built; what is still open says so.
+> Low-level detail is in [LLD.md](LLD.md).
+
+![EcoBot architecture](design/architecture/architecture-light.png)
+
+An interactive version is in [design/architecture/ecobot-architecture.html](design/architecture/ecobot-architecture.html)
+(download it and open it in a browser).
 
 ## 1. Context
 
-EcoBot is a single Android app. There is no EcoBot server. The phone talks to the outside world
-only for three things, and two of them are optional.
+EcoBot is a single Android app. There is no EcoBot server. The phone talks to the outside world for a
+few things, and only the model download is needed for the AI.
 
 ```mermaid
 flowchart LR
     U["User"] --> APP["EcoBot app on Android"]
-    APP -- "once, on first run" --> HF["Model host: Hugging Face. LLM + embedder, ungated; token only for gated models"]
+    APP -- "once, on first run" --> HF["Hugging Face: model download"]
+    APP -. "when the user taps it" .-> GH["GitHub: newer content pack"]
     APP -. "optional, user's own key" .-> LLM["Cloud LLM: Groq, Gemini, OpenAI-compatible"]
-    APP -. "optional, when online" .-> OSM["Map tiles"]
-    APP -- "Directions intent" --> MAPS["Phone's maps app"]
+    APP -. "map screen, when online" .-> OSM["Map tiles"]
+    APP -- "Directions, Search in Maps" --> MAPS["Phone's maps app"]
 ```
 
 | External | When | If it is down |
 |---|---|---|
 | Model host | First run, and on model update | Lookup-only mode (F10). Download resumes later. |
 | Cloud LLM | Only when the user added a key | Skipped. The on-device answer stands. |
-| Map tiles | Map screen, online | The facility list still works offline. |
+| Content pack on GitHub | Only when the user taps "Check for new content" | The last good content stays. |
+| Map tiles | Map screen, online | The list of places still works offline. |
 
 ## 2. Quality goals
 
@@ -37,6 +43,7 @@ mid-range phone (F12), not results.
 | Latency | Lookup p95 < 50 ms; on-device model p95 < 5 s (target) | Diagnostics → golden-set run, reported with `n` and device |
 | Footprint | One model download (E2B 2.6 GB); app bundle stays under the store's base limit | Release build size; device check before download |
 | Privacy | Nothing leaves the phone without opt-in; keys stay in the OS keystore | Code review + network log on a fresh install |
+| Truth | Every guide shows its sources and the day it was checked; every place shows its source | The build fails without them |
 | Usability | A first-time, non-technical user gets an answer in ≤ 3 taps; works with TalkBack and 200% text | F14 checks, run by someone who has never seen the app |
 
 ## 3. Building blocks
@@ -47,17 +54,19 @@ higher one.
 ```mermaid
 flowchart TB
     subgraph UI["Presentation: lib/features"]
-        SCAN["Scan: text and photo"]
+        SCAN["Ask: chat, text and photo"]
+        GD["Guides"]
         RES["Result card + Why panel"]
         HIST["History"]
-        MAP["Drop-off finder"]
+        MAP["Nearby"]
         SET["Settings + Diagnostics"]
     end
     subgraph APPL["Application: lib/core/services"]
         CS["ClassificationService: cascade + guard"]
         HS["HistoryService"]
         MM["ModelManager"]
-        PL["PackLoader"]
+        PL["ContentStore + PackLoader"]
+        GC["GuideChat: answers from one guide"]
     end
     subgraph DOM["Domain: generated + models"]
         PC["PromptContract: schema, bin table"]
@@ -80,16 +89,18 @@ flowchart TB
 
 | Block | Responsibility | Status |
 |---|---|---|
-| `ClassificationService` | Runs the cascade (§4), applies `SafetyGuard` at the single exit, writes history | **[built]**, tiers to merge |
-| `PromptContract` | The answer schema, the category → bin table, validation and repair of model output. Generated. | **[built]** |
-| `SafetyGuard` | Deterministic lexicon check that can only raise caution. Generated. | **[built]** |
-| `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | **[built]**: text and image (`describe`, P7.1); single flight + timeout of 20 s on a phone, 72 s on Windows (P4.1b, `InferenceGate`) |
+| `guideForQuestion`, `GuideChat` | Send a how-to question to its guide, and answer from it in the model's words | built |
+| `ContentStore`, `ContentUpdater` | Pick the newest usable pack; fetch a newer one when asked | built |
+| `ClassificationService` | Runs the cascade (§4), applies `SafetyGuard` at the single exit, writes history | built |
+| `PromptContract` | The answer schema, the category → bin table, validation and repair of model output. Generated. | built |
+| `SafetyGuard` | Deterministic lexicon check that can only raise caution. Generated. | built |
+| `GemmaService` | Owns the on-device model: load, single-flight inference, timeout, text and image prompts | built: `classify`, `explain`, `describe`; one call at a time; 20 s on a phone, 72 s on Windows |
 | `ModelManager` | Allowlist, device check, file check, import, token, delete: a thin layer over the library's installer. Replaced `EdgeModelService` + `ModelSource` | built (P2.1–P2.2); phone check open |
 | `Retriever` | Hybrid search over the 226 pack passages: BM25 in memory + EmbeddingGemma vectors in memory when an embedder is installed, fused by RRF. Replaces `KnowledgeBase` | built (P3.1–P3.2); phone check pending |
-| `PackLoader` (new) | Loads the versioned data pack and re-seeds SQLite when the version changes | **[to build]** |
-| `CorrectionStore` (new) | The user's corrections in SQLite, keyed by canonical item name; checked before lookup, still guarded | built (P4.2) |
-| `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | **[partial]**: keys in plain prefs |
-| SQLite | Durable local state | **[partial]**: dead tables to drop |
+| `PackLoader` | Re-seeds SQLite when the pack version changes | built |
+| `CorrectionStore` | The user's corrections in SQLite, keyed by canonical item name; checked before lookup, still guarded | built (P4.2) |
+| `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | built: keys in the Android Keystore |
+| SQLite | Durable local state, schema version 5 | built |
 | `themeFor` / `RetroCard` | The look: six themes picked in Settings (Poster default), and outlined, hard-shadow cards from `RetroStyle`. Bin colours stay fixed | built (`docs/specs/ui/feature-retro-themes.md`) |
 
 ## 4. The classification pipeline
@@ -99,10 +110,12 @@ falls through. **Every path leaves through the same guard**, so no tier can skip
 
 ```mermaid
 flowchart TD
-    IN["Item text, typed or confirmed from photo"] --> N["Normalise: trim, lowercase, alias map"]
+    IN["Item text, typed or confirmed from photo"] --> W{"A how-to question with a guide?"}
+    W -- yes --> GA["Answer from that guide, link to it"]
+    W -- no --> N["Normalise: trim, lowercase, alias map"]
     N --> C{"User correction for this item?"}
     C -- yes --> G
-    C -- no --> L{"Lookup: exact name, alias, keyword rule"}
+    C -- no --> L{"Lookup: exact name or alias"}
     L -- "high confidence" --> G
     L -- miss --> M{"On-device model ready?"}
     M -- yes --> R["Retrieve top 3 passages: BM25 + vectors, RRF"] --> LLM["Gemma 4: JSON answer"]
@@ -111,12 +124,14 @@ flowchart TD
     V -- "no, after one repair" --> K
     M -- no --> K{"Cloud key set and online?"}
     K -- yes --> CL["Cloud LLM"] --> G
-    K -- no --> Q["Unknown + one clarifying question"] --> G
+    K -- no --> KW["Keyword guess, medium confidence, else one clarifying question"] --> G
     G["SafetyGuard: may only raise caution"] --> OUT["Result + source + passages"]
     OUT --> H[("History")]
 ```
 
 Why this order:
+- **Guides before items, decided in code.** "How do I start composting?" is not something to throw away. The
+  match uses the guide's own topics, so a test can prove that no item of the test set is taken away.
 - **Corrections first.** The user has told us the answer for this exact item. The guard still
   runs, so a correction can't make a battery "dry waste".
 - **Lookup before the model.** Answers in under a millisecond, is curated, and works before the
@@ -135,7 +150,7 @@ guard and one set of tests.
 | Artifact | Size | Source | Delivered |
 |---|---|---|---|
 | App bundle (code, UI) | 109.2 MB AAB, of which 51.9 MB is never-downloaded symbols and the R8 mapping; arm64 code 43.2 MB compressed (`flutter build appbundle --release`, 2026-12-04, unsigned) | this repo | Play Store |
-| Data pack (`assets/pack/pack.json`) | 442 KB (pack v2: 187 items, 566 facilities) | generated by `scripts/build_pack.py` from `data/processed/`, `data/waste_items.csv`, `data/pack/keyword_rules.json` + `data/facilities.csv` | inside the app |
+| Data pack (`assets/pack/pack.json`) | 3.1 MB (pack v5: 189 items, 16 guides, 8,813 places) | generated by `scripts/build_pack.py` from `data/` | inside the app; newer versions from GitHub when the user asks |
 | Gemma 4 E2B `.litertlm` | 2.59 GB | `litert-community/gemma-4-E2B-it-litert-lm` (public, no token) | downloaded on first run, SHA-256 pinned |
 | Gemma 4 E4B `.litertlm` | 3.66 GB | `litert-community/gemma-4-E4B-it-litert-lm` | only if the device check allows, opt-in |
 | EmbeddingGemma 2 Text 270M `.litertlm` | 165 MB | `litert-community/embeddinggemma-2-text-270m-litert-lm` (Apache-2.0, ungated) | downloaded with the LLM; BM25 works without it |
@@ -156,7 +171,9 @@ Sizes were measured with `curl -sIL` on 2026-11-29.
 | Model is slow or the phone is hot | Spinner, then fall through after the timeout | Single-flight inference with a timeout |
 | Model is confidently wrong about a battery | Corrected to hazardous with a safety note | `SafetyGuard` at the exit |
 | Item not known anywhere | One specific question | Unknown + `clarification_question` |
-| No location permission | Facility list sorted by city instead of distance | `LocationService` fallback |
+| No location permission | List by city, and a search box for the town | `LocationService` returns null, never throws |
+| A content update is broken, cut off or for a newer app | "Couldn't get new content"; nothing changes | `checkedPackVersion`, one transaction, saved last |
+| The model writes a wrong bin in a guide answer | The guide's own words instead | `checkedAnswer` |
 | Cloud key invalid or quota hit | On-device answer, small notice | Cloud is the last optional tier, never required |
 | Data pack update with a bad row | The build fails, not the phone | `build_pack.py` validates every row and refuses a content change without a version bump |
 
@@ -165,11 +182,15 @@ Sizes were measured with `curl -sIL` on 2026-11-29.
 | Grows | Absorbed by | Code change? |
 |---|---|---|
 | More items and aliases | Rows in the data pack | No |
-| More cities' facilities | Rows in the pack (CPCB authorised-recycler list → `scraping/crawl_cpcb.py`) | No |
+| More places | Rows in the pack (`scraping/build_sbm_places.py`, `scraping/geocode_facilities.py`) | No |
+| More guides, or a changed rule | A guide in `data/guides/guides.json`, then "Check for new content" | No, and no app update |
 | A better or fine-tuned model | New `.litertlm` + SHA in `ModelManager`'s model table; must beat the old one on the golden set | One constant |
 | Knowledge base past ~10k documents | Move BM25 from memory to SQLite FTS5 and truncate vectors with MRL (down to 128 dimensions) behind the same `retrieve()` call | One class |
 | City-specific bin rules | `region` column on the bin table in the pack | Small, only when a city differs |
 | A new language | ARB strings; aliases in the pack | Translations only |
+
+Places load into memory for the Nearby list. That is fine at 8,813; past about 50,000, query SQLite by a
+lat/lng box instead.
 
 Two habits keep this cheap. **Data lives in the pack, not in Dart.** **Contracts are generated
 from one Python source**, so the model, the app and the eval can't drift apart.
@@ -255,15 +276,30 @@ Decide at launch, from which models are gated then.
 re-invented (§9). Our own code is the part that is specific to waste: the cascade, the guard,
 the contract, the data pack, the eval.
 
+**D10. Four streams, seven categories.** The Solid Waste Management Rules, 2026 (in force 1 April 2026) ask
+homes for four groups: wet, dry, sanitary and special care. The app keeps seven categories because a phone, a paint tin
+and a battery need different advice, and maps them onto the four bins in `BIN_TABLE`. The rules name no colours.
+Every city found that announced colours (Chennai, Thane, Nagpur, Chandigarh; Coimbatore and a Hyderabad-area
+corporation from search summaries only) uses green, blue, red for sanitary and black for special care. No official
+colours were found for Bengaluru, GHMC or Puducherry, so the app says that colours can differ by city.
+
+**D11. Guides answer how-to questions; the model only rewords them.** A 2B model asked freely about mercury or
+medicines can invent a number. With one sourced guide in the prompt, a check on what comes out and the guide's
+own words as the fallback, the worst case is a plain answer, not a wrong one.
+
+**D12. Content updates come from a public file, when asked.** No server to run or pay for, and CI has checked the
+file before it is on `main`. The app never looks by itself, which keeps the promise that nothing happens
+online unless the user asks.
+
 ## 9. Built on
 
 | Part | Taken from | Licence | How |
 |---|---|---|---|
-| LLM + embedding runtime, downloads (foreground service, retry, typed errors), vector store | `flutter_edge_ai` family (formerly `flutter_gemma`), Sasha Denisov | MIT | dependency |
+| LLM + embedding runtime, downloads (foreground service, retry, typed errors) | `flutter_gemma` family (its successor is `flutter_edge_ai`), Sasha Denisov | MIT | dependency |
 | Model download screen, downloaded-models screen, token service, embedding download service | `flutter_gemma` example app (`example/lib/model_download_screen.dart`, `downloaded_models_screen.dart`, `services/auth_token_service.dart`, `services/embedding_download_service.dart`) | MIT | copy and adapt, keep the header |
 | Model allowlist schema (`sizeInBytes`, `minDeviceMemoryInGb`, `llmSupportImage`, `defaultConfig`), download gating, HF OAuth flow | Google AI Edge Gallery (`model_allowlists/*.json`, `ModelDownloadGates.kt`, `ModelManagerViewModel.kt`) | Apache-2.0 | port the pattern from Kotlin to Dart; note the changes |
-| UI icons | Material Symbols (Google) | Apache-2.0 | `material_symbols_icons` package |
-| Item and category illustrations | Fluent Emoji (Microsoft), flat style | MIT | bundled SVGs, only those used |
+| UI icons | Material Icons (Google), built into Flutter | Apache-2.0 | dependency |
+| Public waste places | Swachh Bharat Mission Urban, collected by DataMeet and `ramSeraph/indian_facilities` | CC0 1.0 | `data/facilities_sbm.csv` |
 | LLM and embedder weights | Gemma 4 (Gemma Terms), EmbeddingGemma 2 (Apache-2.0) | as listed | downloaded at runtime |
 
 Every entry is listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
