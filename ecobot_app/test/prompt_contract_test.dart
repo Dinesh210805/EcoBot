@@ -154,8 +154,8 @@ void main() {
       });
 
       expect(repaired, isNotNull);
-      expect(repaired!['bin_color'], 'red');
-      expect(repaired['bin_label'], 'Hazardous Waste');
+      expect(repaired!['bin_color'], 'black');
+      expect(repaired['bin_label'], 'Special Care Waste');
       expect(PromptContract.validate(repaired), isEmpty);
     });
 

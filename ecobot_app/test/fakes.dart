@@ -55,7 +55,7 @@ class FakeClassificationService extends ClassificationService {
         ? {
             ...PromptContract.unknownAnswer(''),
             'category': 'hazardous',
-            'bin_color': 'red',
+            'bin_color': 'black',
             'bin_label': 'Hazardous Waste',
             'confidence': 'high',
             'reply': 'Careful with that one, it is hazardous.',

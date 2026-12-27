@@ -41,14 +41,15 @@ ClassificationResult paintCan() {
 }
 
 void main() {
+  // paintCan() carries binColor 'red', like a history row saved before 2026.
   testWidgets('a hazardous answer shows the bin first, with words and icon', (
     tester,
   ) async {
     await tester.pumpWidget(inApp(ResultCard(result: paintCan())));
 
     expect(find.byIcon(binStyleFor('hazardous').icon), findsOneWidget);
-    expect(find.text('Hazardous'), findsOneWidget);
-    expect(find.text('Red bin'), findsOneWidget);
+    expect(find.text('Special care (hazardous)'), findsOneWidget);
+    expect(find.text('Black bin'), findsOneWidget);
     expect(find.text('Do not pour paint down the drain.'), findsOneWidget);
     expect(find.text('1.'), findsOneWidget);
     expect(find.text('Keep the lid on'), findsOneWidget);
@@ -88,7 +89,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(asked, 'dry_waste');
-    expect(find.text('EcoBot kept this as Hazardous'), findsOneWidget);
+    expect(find.text('EcoBot kept this as Special care (hazardous)'), findsOneWidget);
     expect(find.text('This matches a hazardous pattern.'), findsOneWidget);
   });
 

@@ -22,16 +22,16 @@
   {
     "id": "fact_005",
     "text": "Composting wet waste at home reduces landfill load and produces nutrient-rich manure that can be used for gardening.",
-    "metadata": {"category": "wet_waste", "source": "SWM Rules 2016"}
+    "metadata": {"category": "wet_waste", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_006",
-    "text": "India's Solid Waste Management Rules 2016 make source segregation mandatory. Every household must separate wet, dry, and hazardous waste.",
-    "metadata": {"category": "general", "source": "SWM Rules 2016"}
+    "text": "India's Solid Waste Management Rules, 2026 (in force since 1 April 2026) make every household keep four kinds of waste apart: wet waste, dry waste, sanitary waste and special care waste.",
+    "metadata": {"category": "general", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_007",
-    "text": "A single-use plastic bag takes 500–1000 years to decompose in a landfill. India banned single-use plastics below 75 microns in 2022.",
+    "text": "A single-use plastic bag takes 500–1000 years to decompose in a landfill. India banned a list of single-use plastic items, such as straws, plates and cutlery, from July 2022.",
     "metadata": {"category": "plastic", "source": "CPCB"}
   },
   {
@@ -61,7 +61,7 @@
   },
   {
     "id": "fact_013",
-    "text": "CFL bulbs contain mercury vapour. Breaking one indoors releases mercury. They must be disposed of at hazardous waste collection points, not in regular bins.",
+    "text": "CFL bulbs contain mercury vapour. Breaking one indoors releases mercury. They are special care waste: keep them unbroken and hand them over separately, not in regular bins.",
     "metadata": {"category": "hazardous", "source": "CPCB"}
   },
   {
@@ -77,7 +77,7 @@
   {
     "id": "fact_016",
     "text": "Newspaper and cardboard are the most recycled paper materials in India. Ensure they are dry and free of food grease before placing in the blue dry-waste bin.",
-    "metadata": {"category": "paper", "source": "SWM Rules 2016"}
+    "metadata": {"category": "paper", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_017",
@@ -91,13 +91,13 @@
   },
   {
     "id": "fact_019",
-    "text": "Sanitary waste such as diapers and sanitary pads must be wrapped and placed in the black sanitary bin. They are not recyclable and require special handling.",
-    "metadata": {"category": "sanitary", "source": "SWM Rules 2016"}
+    "text": "Sanitary waste such as diapers and sanitary pads must be wrapped and placed in the red sanitary bin. They are not recyclable and require special handling.",
+    "metadata": {"category": "sanitary", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_020",
     "text": "Construction debris like broken tiles, concrete, and bricks can be crushed and reused as aggregates. Many Indian cities have C&D waste processing plants.",
-    "metadata": {"category": "construction", "source": "SWM Rules 2016"}
+    "metadata": {"category": "construction", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_021",
@@ -121,7 +121,7 @@
   },
   {
     "id": "fact_025",
-    "text": "Paint tins containing dried paint are general waste. Tins with liquid paint are hazardous and must go to a hazardous waste collection point.",
+    "text": "Discarded paint cans, pesticide cans and chemical bottles are special care waste under the SWM Rules, 2026. Keep them closed and hand them over separately.",
     "metadata": {"category": "hazardous", "source": "CPCB"}
   },
   {
@@ -136,7 +136,7 @@
   },
   {
     "id": "fact_028",
-    "text": "Tyres are non-biodegradable and classified as hazardous waste. They can be retreaded, converted to rubber crumb for roads, or used in construction.",
+    "text": "Tyres are non-biodegradable and have their own take-back rules. Leave old tyres with the dealer who fits new ones. They can be retreaded, converted to rubber crumb for roads, or used in construction.",
     "metadata": {"category": "hazardous", "source": "CPCB"}
   },
   {
@@ -166,13 +166,13 @@
   },
   {
     "id": "fact_034",
-    "text": "The blue dry-waste bin accepts paper, cardboard, glass, metals, and hard plastics. Multi-layer packaging, food-soiled items, and sanitary waste do NOT go here.",
-    "metadata": {"category": "dry_waste", "source": "SWM Rules 2016"}
+    "text": "The blue dry-waste bin accepts paper, cardboard, glass, metals, and hard plastics. Non-recyclable dry waste, such as multi-layer packets, goes here too. Food, sanitary waste, batteries, bulbs and medicines do NOT.",
+    "metadata": {"category": "dry_waste", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_035",
     "text": "The green wet-waste bin accepts all biodegradable kitchen and garden waste — vegetable peels, fruit waste, eggshells, tea leaves, and garden trimmings.",
-    "metadata": {"category": "wet_waste", "source": "SWM Rules 2016"}
+    "metadata": {"category": "wet_waste", "source": "SWM Rules 2026"}
   },
   {
     "id": "fact_036",
@@ -211,7 +211,7 @@
   },
   {
     "id": "fact_043",
-    "text": "Broken ceramics and crockery are non-recyclable and cannot go in the glass recycling stream. Wrap carefully and place in the grey non-recyclable bin.",
+    "text": "Broken ceramics and crockery are non-recyclable and cannot go in the glass recycling stream. Wrap carefully and place in the blue dry-waste bin.",
     "metadata": {"category": "non_recyclable", "source": "general"}
   },
   {

@@ -173,7 +173,14 @@ class _BinBlock extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    l10n.binColourName(classification.binColor),
+                    // From the category, not the stored colour: saved history and
+                    // cloud answers can carry another one.
+                    l10n.binColourName(
+                      PromptContract
+                              .binTable[classification.category]
+                              ?.color ??
+                          'unknown',
+                    ),
                     style: text.titleMedium?.copyWith(color: Colors.white),
                   ),
                 ],
@@ -296,6 +303,8 @@ class _WhyPanel extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
         Text(l10n.answeredBy(l10n.sourceWords(result.method))),
+        const SizedBox(height: 8),
+        Text(l10n.binColourNote),
         if (reason.isNotEmpty) ...[const SizedBox(height: 8), Text(reason)],
         if (result.safetyOverride != null) ...[
           const SizedBox(height: 8),

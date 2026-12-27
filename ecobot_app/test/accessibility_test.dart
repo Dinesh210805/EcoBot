@@ -120,7 +120,7 @@ void main() {
   for (final theme in AppTheme.values) {
     testWidgets('${theme.name}: Chat with a result card', (tester) async {
       await pumpChatWithCard(tester, theme: theme);
-      expect(find.text('Hazardous'), findsOneWidget);
+      expect(find.text('Special care (hazardous)'), findsOneWidget);
       await expectAccessible(tester);
     });
 
@@ -133,7 +133,7 @@ void main() {
 
         await pumpChatWithCard(tester, textScale: 2, theme: theme);
 
-        expect(find.text('Hazardous'), findsOneWidget);
+        expect(find.text('Special care (hazardous)'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

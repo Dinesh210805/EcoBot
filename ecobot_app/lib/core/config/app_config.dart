@@ -41,11 +41,11 @@ Classify the given waste item and respond ONLY with valid JSON matching this sch
 Rules:
 - wet_waste -> green bin (food scraps, garden waste, biodegradable)
 - dry_waste -> blue bin (paper, plastic, metal, glass that is recyclable)
-- hazardous -> red bin (batteries, chemicals, paint, medicines)
-- e_waste -> red bin (electronics, cables, bulbs)
-- sanitary -> black bin (diapers, sanitary pads, medical waste)
-- construction -> grey bin (bricks, cement, tiles)
-- non_recyclable -> grey bin (soiled food wrappers, broken crockery)
+- hazardous -> black bin (batteries, bulbs, chemicals, paint, medicines, needles)
+- e_waste -> black bin (electronics, cables, chargers)
+- sanitary -> red bin (diapers, sanitary pads, used masks)
+- construction -> grey, kept separate, no home bin (bricks, cement, tiles)
+- non_recyclable -> blue bin (soiled food wrappers, broken crockery)
 
 Be specific about preparation_steps (rinse, flatten, remove battery etc.).
 Return ONLY the JSON object, no markdown, no explanation.''';

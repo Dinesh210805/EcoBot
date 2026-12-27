@@ -183,27 +183,6 @@ class WasteClassification {
       'timestamp': timestamp.toIso8601String(),
     };
   }
-
-  String get binColorHex {
-    switch (binColor) {
-      case 'green':
-        return '#2E7D32';
-      case 'blue':
-        return '#1565C0';
-      case 'red':
-        return '#C62828';
-      case 'black':
-        return '#212121';
-      case 'grey':
-        return '#757575';
-      // `unknown` deliberately has no bin colour. The UI must render the
-      // clarification question here, not a confident-looking swatch.
-      case 'unknown':
-        return '#9E9E9E';
-      default:
-        return '#9E9E9E';
-    }
-  }
 }
 
 /// Who produced an answer. `correction` is the user's own earlier answer.

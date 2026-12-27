@@ -106,8 +106,8 @@ void main() {
       find.text('Careful with that one, it is hazardous.'),
       findsOneWidget,
     );
-    expect(find.text('Hazardous'), findsOneWidget);
-    expect(find.text('Red bin'), findsOneWidget);
+    expect(find.text('Special care (hazardous)'), findsOneWidget);
+    expect(find.text('Black bin'), findsOneWidget);
     expect(history.saved, hasLength(1));
   });
 
@@ -126,7 +126,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.calls, ['cell', 'cell: AA battery']);
-    expect(find.text('Red bin'), findsOneWidget);
+    expect(find.text('Black bin'), findsOneWidget);
     expect(
       find.widgetWithText(ActionChip, 'AA battery'),
       findsNothing,
@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.calls, ['AA battery']);
-    expect(find.text('Red bin'), findsOneWidget);
+    expect(find.text('Black bin'), findsOneWidget);
     expect(history.inputKinds, ['photo']);
   });
 
@@ -203,7 +203,7 @@ void main() {
     service.gate.complete();
     await tester.pumpAndSettle();
     expect(find.text('Blue bin'), findsNothing);
-    expect(find.text('Red bin'), findsOneWidget);
+    expect(find.text('Black bin'), findsOneWidget);
     expect(history.saved, hasLength(1));
   });
 

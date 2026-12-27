@@ -33,6 +33,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = ROOT / "data" / "processed"
+sys.path.insert(0, str(ROOT / "scripts" / "finetune"))
+
+from schema import BIN_TABLE  # noqa: E402
 
 try:  # pragma: no cover - environment dependent
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -46,6 +49,13 @@ BM25_B = 0.75
 
 def tokenise(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def bin_phrase(category: str) -> str:
+    """Where a [category] goes, in the passage's words; the bin comes from `BIN_TABLE`."""
+    if category == "construction":
+        return "is kept separate from the home bins as construction."
+    return f"goes to the {BIN_TABLE[category][0]} bin as {category}."
 
 
 def build_corpus() -> tuple[list[str], list[str], list[tuple[str, int, bool]]]:
@@ -74,7 +84,7 @@ def build_corpus() -> tuple[list[str], list[str], list[tuple[str, int, bool]]]:
             parts = [f"{item}:"]
             if aliases:
                 parts.append(f"(also {', '.join(aliases)})")
-            parts.append(f"goes to the {entry.get('bin_color')} bin as {category}.")
+            parts.append(bin_phrase(category))
             if entry.get("reason"):
                 parts.append(str(entry["reason"]))
             if steps:

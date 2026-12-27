@@ -2028,7 +2028,7 @@
   },
   {
    "id": "india_specific-thermocol packaging",
-   "text": "thermocol packaging: (also styrofoam packaging, expanded polystyrene, EPS foam, thermocol sheet) goes to the grey bin as non_recyclable. Thermocol (EPS) is not accepted by most municipal recycling programs in India due to low density and contamination. Steps: Break into smaller pieces to reduce volume; Dispose in grey/black bin."
+   "text": "thermocol packaging: (also styrofoam packaging, expanded polystyrene, EPS foam, thermocol sheet) goes to the blue bin as non_recyclable. Thermocol (EPS) is not accepted by most municipal recycling programs in India due to low density and contamination. Steps: Break into smaller pieces to reduce volume; Put it in the blue dry-waste bin."
   },
   {
    "id": "india_specific-old saree",
@@ -2040,11 +2040,11 @@
   },
   {
    "id": "india_specific-LED bulb",
-   "text": "LED bulb: (also CFL bulb, energy saving bulb, tube light, fluorescent lamp) goes to the red bin as e_waste. LED and CFL bulbs contain electronic components and trace amounts of mercury; classified as e-waste. Steps: Handle with care to avoid breakage; Take to authorised e-waste collection centre; Do not mix with regular trash."
+   "text": "LED bulb: (also CFL bulb, energy saving bulb, tube light, fluorescent lamp) goes to the black bin as e_waste. LED and CFL bulbs contain electronic components and trace amounts of mercury; classified as e-waste. Steps: Handle with care to avoid breakage; Take to authorised e-waste collection centre; Do not mix with regular trash."
   },
   {
    "id": "india_specific-expired medicine",
-   "text": "expired medicine: (also old tablets, unused medicines, expired pills, purani dawai, expired syrup) goes to the red bin as hazardous. Expired medicines contain active pharmaceutical ingredients that can contaminate soil and water. Steps: Do not flush medicines down the toilet; Return to pharmacy take-back programmes if available; Otherwise seal in original packaging and dispose in red bin."
+   "text": "expired medicine: (also old tablets, unused medicines, expired pills, purani dawai, expired syrup) goes to the black bin as hazardous. Expired medicines contain active pharmaceutical ingredients that can contaminate soil and water. Steps: Do not flush medicines down the toilet; Return to pharmacy take-back programmes if available; Otherwise seal in original packaging and put it in the black special-care bin."
   },
   {
    "id": "india_specific-earthen pot",
@@ -2052,19 +2052,19 @@
   },
   {
    "id": "india_specific-autorickshaw battery",
-   "text": "autorickshaw battery: (also vehicle battery, lead acid battery, gaadi ki battery, two-wheeler battery) goes to the red bin as hazardous. Lead-acid batteries contain sulfuric acid and lead — both hazardous and valuable for recycling. Steps: Return to authorised battery retailer (exchange scheme available in India); Never discard in regular waste; Take to e-waste or hazardous waste collection centre."
+   "text": "autorickshaw battery: (also vehicle battery, lead acid battery, gaadi ki battery, two-wheeler battery) goes to the black bin as hazardous. Lead-acid batteries contain sulfuric acid and lead — both hazardous and valuable for recycling. Steps: Return to authorised battery retailer (exchange scheme available in India); Never discard in regular waste; Take to e-waste or hazardous waste collection centre."
   },
   {
    "id": "india_specific-coconut oil pouch",
-   "text": "coconut oil pouch: (also oil sachet, sachets tel, plastic oil pouch) goes to the grey bin as non_recyclable. Multi-layer plastic sachets with oil residue are not recyclable through standard streams. Steps: Empty remaining oil; Rinse if possible; Dispose in grey/black bin."
+   "text": "coconut oil pouch: (also oil sachet, sachets tel, plastic oil pouch) goes to the blue bin as non_recyclable. Multi-layer plastic sachets with oil residue are not recyclable through standard streams. Steps: Empty remaining oil; Rinse if possible; Put it in the blue dry-waste bin."
   },
   {
    "id": "india_specific-sanitary napkin",
-   "text": "sanitary napkin: (also pad, sanitary pad, ladies pad, menstrual pad, napkin) goes to the black bin as sanitary. Used sanitary napkins are biomedical waste and must be segregated to prevent disease transmission. Steps: Wrap tightly in newspaper or provided pouches; Seal before placing in bin; Dispose in designated black/sanitary bin."
+   "text": "sanitary napkin: (also pad, sanitary pad, ladies pad, menstrual pad, napkin) goes to the red bin as sanitary. Used sanitary napkins are biomedical waste and must be segregated to prevent disease transmission. Steps: Wrap tightly in newspaper or provided pouches; Seal before placing in bin; Put it in the red sanitary bin."
   },
   {
    "id": "india_specific-construction rubble",
-   "text": "construction rubble: (also cement debris, konkrit ka toda, broken bricks, renovation waste, grit sand) goes to the grey bin as construction. Construction and demolition debris must be segregated and collected separately by municipal C&D waste contractors. Steps: Segregate from household waste; Contact local municipality for C&D waste pickup; Do not mix with wet or dry household bins."
+   "text": "construction rubble: (also cement debris, konkrit ka toda, broken bricks, renovation waste, grit sand) is kept separate from the home bins as construction. Construction and demolition debris must be segregated and collected separately by municipal C&D waste contractors. Steps: Segregate from household waste; Contact local municipality for C&D waste pickup; Do not mix with wet or dry household bins."
   },
   {
    "id": "india_specific-vegetable peels",
@@ -2172,143 +2172,143 @@
   },
   {
    "id": "india_specific-mosquito coil",
-   "text": "mosquito coil: (also machchhar dani, mosquito mat, mosquito repellent coil, kool mat) goes to the red bin as hazardous. Mosquito coils contain pyrethroid insecticides that are hazardous if landfilled. Steps: Allow to cool completely; Wrap in newspaper; Mark RED X on pack."
+   "text": "mosquito coil: (also machchhar dani, mosquito mat, mosquito repellent coil, kool mat) goes to the black bin as hazardous. Mosquito coils contain pyrethroid insecticides that are hazardous if landfilled. Steps: Allow to cool completely; Wrap in newspaper; Mark RED X on pack."
   },
   {
    "id": "india_specific-mosquito repellent refill",
-   "text": "mosquito repellent refill: (also liquid vaporizer refill, Good Knight refill, All Out bottle, repellent bottle) goes to the red bin as hazardous. The plastic bottle contains pesticide residue and must be treated as hazardous waste. Steps: Seal the bottle tightly; Wrap in newspaper; Hand over to hazardous waste collection."
+   "text": "mosquito repellent refill: (also liquid vaporizer refill, Good Knight refill, All Out bottle, repellent bottle) goes to the black bin as hazardous. The plastic bottle contains pesticide residue and must be treated as hazardous waste. Steps: Seal the bottle tightly; Wrap in newspaper; Hand over to hazardous waste collection."
   },
   {
    "id": "india_specific-old paint can",
-   "text": "old paint can: (also paint tin, old paint container, empty paint bucket, color tin) goes to the red bin as hazardous. Paint cans contain residual chemicals and heavy metals harmful to the environment. Steps: Store separately; Take to municipal hazardous waste collection center."
+   "text": "old paint can: (also paint tin, old paint container, empty paint bucket, color tin) goes to the black bin as hazardous. Paint cans contain residual chemicals and heavy metals harmful to the environment. Steps: Store separately; Take to municipal hazardous waste collection center."
   },
   {
    "id": "india_specific-expired nail polish",
-   "text": "expired nail polish: (also nail paint bottle, old lipstick, expired makeup, purana kajal) goes to the red bin as hazardous. Cosmetics contain chemicals and solvents that are hazardous to soil and water. Steps: Wrap in newspaper; Dispose with household hazardous waste."
+   "text": "expired nail polish: (also nail paint bottle, old lipstick, expired makeup, purana kajal) goes to the black bin as hazardous. Cosmetics contain chemicals and solvents that are hazardous to soil and water. Steps: Wrap in newspaper; Dispose with household hazardous waste."
   },
   {
    "id": "india_specific-CFL bulb",
-   "text": "CFL bulb: (also CFL, compact fluorescent lamp, energy saving bulb, batti) goes to the red bin as hazardous. CFLs contain small amounts of mercury and must be recycled through authorized centers. Steps: Handle carefully to avoid breakage; Wrap in newspaper; Drop at e-waste collection center."
+   "text": "CFL bulb: (also CFL, compact fluorescent lamp, energy saving bulb, batti) goes to the black bin as hazardous. CFLs contain small amounts of mercury and must be recycled through authorized centers. Steps: Handle carefully to avoid breakage; Wrap in newspaper; Drop at e-waste collection center."
   },
   {
    "id": "india_specific-tube light",
-   "text": "tube light: (also fluorescent tube, rod, tubelight, flicker tube) goes to the red bin as hazardous. Tube lights contain mercury vapor and phosphorus powder -- require special recycling. Steps: Wrap the entire tube in newspaper; Store safely without breaking; Take to e-waste center."
+   "text": "tube light: (also fluorescent tube, rod, tubelight, flicker tube) goes to the black bin as hazardous. Tube lights contain mercury vapor and phosphorus powder -- require special recycling. Steps: Wrap the entire tube in newspaper; Store safely without breaking; Take to e-waste center."
   },
   {
    "id": "india_specific-watch battery",
-   "text": "watch battery: (also button cell, watch cell, small battery, coin battery) goes to the red bin as hazardous. Button cells contain heavy metals like silver, mercury, or lithium that are toxic. Steps: Store in a plastic bag; Take to battery collection bin at electronics store."
+   "text": "watch battery: (also button cell, watch cell, small battery, coin battery) goes to the black bin as hazardous. Button cells contain heavy metals like silver, mercury, or lithium that are toxic. Steps: Store in a plastic bag; Take to battery collection bin at electronics store."
   },
   {
    "id": "india_specific-insecticide spray",
-   "text": "insecticide spray: (also Hit spray, mosquito spray, cockroach spray can, bug killer) goes to the red bin as hazardous. Aerosol insecticides contain propellants and neurotoxins harmful to humans and pets. Steps: Ensure can is completely empty; Do not puncture or burn; Wrap and hand over separately."
+   "text": "insecticide spray: (also Hit spray, mosquito spray, cockroach spray can, bug killer) goes to the black bin as hazardous. Aerosol insecticides contain propellants and neurotoxins harmful to humans and pets. Steps: Ensure can is completely empty; Do not puncture or burn; Wrap and hand over separately."
   },
   {
    "id": "india_specific-home syringe",
-   "text": "home syringe: (also used syringe, insulin needle, used needle, sui syringe) goes to the red bin as hazardous. Used syringes are bio-hazardous and must be disposed of safely to prevent needle-stick injuries. Steps: Do NOT recap needle; Place in puncture-proof container; Hand over to biomedical waste collection."
+   "text": "home syringe: (also used syringe, insulin needle, used needle, sui syringe) goes to the black bin as hazardous. Used syringes are bio-hazardous and must be disposed of safely to prevent needle-stick injuries. Steps: Do NOT recap needle; Place in puncture-proof container; Hand over to biomedical waste collection."
   },
   {
    "id": "india_specific-kerosene container",
-   "text": "kerosene container: (also mitte ka tel can, kerosene tin, fuel can, petrol container) goes to the red bin as hazardous. Fuel containers are chemically contaminated and require hazardous waste handling. Steps: Ensure completely empty; Rinse if safe to do so; Dispose at hazardous waste center."
+   "text": "kerosene container: (also mitte ka tel can, kerosene tin, fuel can, petrol container) goes to the black bin as hazardous. Fuel containers are chemically contaminated and require hazardous waste handling. Steps: Ensure completely empty; Rinse if safe to do so; Dispose at hazardous waste center."
   },
   {
    "id": "india_specific-mobile charger",
-   "text": "mobile charger: (also phone charger, phone adaptor, charging brick, charger block) goes to the red bin as e_waste. E-waste contains valuable metals and hazardous components requiring specialized recycling. Steps: Collect all old chargers together; Take to e-waste collection center."
+   "text": "mobile charger: (also phone charger, phone adaptor, charging brick, charger block) goes to the black bin as e_waste. E-waste contains valuable metals and hazardous components requiring specialized recycling. Steps: Collect all old chargers together; Take to e-waste collection center."
   },
   {
    "id": "india_specific-old earphones",
-   "text": "old earphones: (also headphones not working, broken earphones, wired earphones, bluetooth earbuds) goes to the red bin as e_waste. E-waste contains copper wiring and circuit boards that can be recovered. Steps: Collect with other e-waste; Take to kabadiwala or e-waste recycler."
+   "text": "old earphones: (also headphones not working, broken earphones, wired earphones, bluetooth earbuds) goes to the black bin as e_waste. E-waste contains copper wiring and circuit boards that can be recovered. Steps: Collect with other e-waste; Take to kabadiwala or e-waste recycler."
   },
   {
    "id": "india_specific-TV remote",
-   "text": "TV remote: (also broken remote, remote control, AC remote, TV ka remote) goes to the red bin as e_waste. Remote controls contain circuit boards and batteries that require e-waste processing. Steps: Remove batteries first; Dispose batteries separately as hazardous waste; Remote body goes as e-waste."
+   "text": "TV remote: (also broken remote, remote control, AC remote, TV ka remote) goes to the black bin as e_waste. Remote controls contain circuit boards and batteries that require e-waste processing. Steps: Remove batteries first; Dispose batteries separately as hazardous waste; Remote body goes as e-waste."
   },
   {
    "id": "india_specific-old wires",
-   "text": "old wires: (also purani wires, electrical wires, copper wire scraps, cable wire) goes to the red bin as e_waste. Copper and aluminum wires have high scrap value and can be sold to kabadiwala. Steps: Strip plastic insulation if possible; Bundle neatly; Sell to scrap dealer."
+   "text": "old wires: (also purani wires, electrical wires, copper wire scraps, cable wire) goes to the black bin as e_waste. Copper and aluminum wires have high scrap value and can be sold to kabadiwala. Steps: Strip plastic insulation if possible; Bundle neatly; Sell to scrap dealer."
   },
   {
    "id": "india_specific-broken fan",
-   "text": "broken fan: (also kharab pankha, table fan not working, ceiling fan scrap, old exhaust fan) goes to the red bin as e_waste. Fans contain copper motor windings and metal body that are fully recyclable. Steps: Remove blades if plastic; Sell motor and metal body to scrap dealer."
+   "text": "broken fan: (also kharab pankha, table fan not working, ceiling fan scrap, old exhaust fan) goes to the black bin as e_waste. Fans contain copper motor windings and metal body that are fully recyclable. Steps: Remove blades if plastic; Sell motor and metal body to scrap dealer."
   },
   {
    "id": "india_specific-old hard disk",
-   "text": "old hard disk: (also hard drive, USB flash drive, pen drive scrap, old pendrive) goes to the red bin as e_waste. Data storage devices contain precious metals and must be securely wiped before recycling. Steps: Securely erase all data; Physically destroy if sensitive data; Take to e-waste recycler."
+   "text": "old hard disk: (also hard drive, USB flash drive, pen drive scrap, old pendrive) goes to the black bin as e_waste. Data storage devices contain precious metals and must be securely wiped before recycling. Steps: Securely erase all data; Physically destroy if sensitive data; Take to e-waste recycler."
   },
   {
    "id": "india_specific-broken laptop",
-   "text": "broken laptop: (also kharab laptop, dead laptop, old computer, broken screen laptop) goes to the red bin as e_waste. Laptops contain lithium batteries and circuit boards that require certified e-waste recycling. Steps: Remove battery if possible; Safeguard personal data; Take to authorized e-waste recycler."
+   "text": "broken laptop: (also kharab laptop, dead laptop, old computer, broken screen laptop) goes to the black bin as e_waste. Laptops contain lithium batteries and circuit boards that require certified e-waste recycling. Steps: Remove battery if possible; Safeguard personal data; Take to authorized e-waste recycler."
   },
   {
    "id": "india_specific-used diaper",
-   "text": "used diaper: (also baby diaper used, nappy, disposable diaper, baby napkin) goes to the black bin as sanitary. Used diapers contain human waste and plastic components that are not recyclable. Steps: Empty solid waste into toilet; Roll diaper tightly; Wrap in newspaper with RED X mark; Dispose in sanitary bin."
+   "text": "used diaper: (also baby diaper used, nappy, disposable diaper, baby napkin) goes to the red bin as sanitary. Used diapers contain human waste and plastic components that are not recyclable. Steps: Empty solid waste into toilet; Roll diaper tightly; Wrap in newspaper with RED X mark; Dispose in sanitary bin."
   },
   {
    "id": "india_specific-used condom",
-   "text": "used condom: (also condom used, nirodh, used contraceptive) goes to the black bin as sanitary. Used condoms are bio-hazardous sanitary waste that must not be flushed. Steps: Wrap in tissue or newspaper; Hand over with sanitary waste."
+   "text": "used condom: (also condom used, nirodh, used contraceptive) goes to the red bin as sanitary. Used condoms are bio-hazardous sanitary waste that must not be flushed. Steps: Wrap in tissue or newspaper; Hand over with sanitary waste."
   },
   {
    "id": "india_specific-blood-stained cloth",
-   "text": "blood-stained cloth: (also bandage used, cotton with blood, medical cotton used, dirty bandage) goes to the black bin as sanitary. Blood-contaminated material is bio-hazardous and must be segregated for safe disposal. Steps: Wrap securely in newspaper; Mark RED X on pack; Dispose in sanitary waste bin."
+   "text": "blood-stained cloth: (also bandage used, cotton with blood, medical cotton used, dirty bandage) goes to the red bin as sanitary. Blood-contaminated material is bio-hazardous and must be segregated for safe disposal. Steps: Wrap securely in newspaper; Mark RED X on pack; Dispose in sanitary waste bin."
   },
   {
    "id": "india_specific-wet wipes",
-   "text": "wet wipes: (also baby wipes, cleaning wipes, tissue wipe, flushable wipe) goes to the black bin as sanitary. Even 'flushable' wipes do not break down and cause fatbergs in sewers. Steps: Dispose in dustbin; Never flush down toilet."
+   "text": "wet wipes: (also baby wipes, cleaning wipes, tissue wipe, flushable wipe) goes to the red bin as sanitary. Even 'flushable' wipes do not break down and cause fatbergs in sewers. Steps: Dispose in dustbin; Never flush down toilet."
   },
   {
    "id": "india_specific-broken tiles",
-   "text": "broken tiles: (also tutte hue tiles, floor tile scrap, ceramic pieces, tile waste) goes to the grey bin as construction. Ceramic tile pieces are inert waste that must be collected separately for C&D processing. Steps: Collect separately from household waste; Store in a bag or container; Contact municipal C&D collection service."
+   "text": "broken tiles: (also tutte hue tiles, floor tile scrap, ceramic pieces, tile waste) is kept separate from the home bins as construction. Ceramic tile pieces are inert waste that must be collected separately for C&D processing. Steps: Collect separately from household waste; Store in a bag or container; Contact municipal C&D collection service."
   },
   {
    "id": "india_specific-cement bag",
-   "text": "cement bag: (also empty cement bag, cement sack, white cement bag) goes to the grey bin as construction. Empty cement bags are collected separately and can be recycled by cement companies. Steps: Shake out all cement dust; Fold flat; Hand over to C&D waste collector."
+   "text": "cement bag: (also empty cement bag, cement sack, white cement bag) is kept separate from the home bins as construction. Empty cement bags are collected separately and can be recycled by cement companies. Steps: Shake out all cement dust; Fold flat; Hand over to C&D waste collector."
   },
   {
    "id": "india_specific-brick pieces",
-   "text": "brick pieces: (also broken bricks, eent ke tukde, brick scrap, construction brick waste) goes to the grey bin as construction. Brick waste can be crushed and reused as aggregate in construction. Steps: Separate from other waste; Store separately; Contact C&D waste contractor."
+   "text": "brick pieces: (also broken bricks, eent ke tukde, brick scrap, construction brick waste) is kept separate from the home bins as construction. Brick waste can be crushed and reused as aggregate in construction. Steps: Separate from other waste; Store separately; Contact C&D waste contractor."
   },
   {
    "id": "india_specific-concrete rubble",
-   "text": "concrete rubble: (also concrete pieces, cement block scrap, kaankreet pieces, rubble) goes to the grey bin as construction. Concrete can be crushed and recycled as aggregate for road base or new construction. Steps: Collect separately; Remove steel reinforcement if possible; Call municipal C&D collection."
+   "text": "concrete rubble: (also concrete pieces, cement block scrap, kaankreet pieces, rubble) is kept separate from the home bins as construction. Concrete can be crushed and recycled as aggregate for road base or new construction. Steps: Collect separately; Remove steel reinforcement if possible; Call municipal C&D collection."
   },
   {
    "id": "india_specific-chip packet",
-   "text": "chip packet: (also kurkure pack, lays packet, snack wrapper, bhujia packet, metalized plastic wrapper) goes to the grey bin as non_recyclable. Metalized plastic snack wrappers have multiple layers that cannot be economically recycled. Steps: Rinse if food residue remains; Dry and dispose in non-recyclable bin."
+   "text": "chip packet: (also kurkure pack, lays packet, snack wrapper, bhujia packet, metalized plastic wrapper) goes to the blue bin as non_recyclable. Metalized plastic snack wrappers have multiple layers that cannot be economically recycled. Steps: Rinse if food residue remains; Dry and dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-used toothpaste tube",
-   "text": "used toothpaste tube: (also toothpaste tube khatam, colgate tube, empty toothpaste) goes to the grey bin as non_recyclable. Toothpaste tubes are multi-layer plastic-aluminum laminates that are not recyclable. Steps: Cut open to scrape out remaining paste; Rinse and dry; Dispose in non-recyclable bin."
+   "text": "used toothpaste tube: (also toothpaste tube khatam, colgate tube, empty toothpaste) goes to the blue bin as non_recyclable. Toothpaste tubes are multi-layer plastic-aluminum laminates that are not recyclable. Steps: Cut open to scrape out remaining paste; Rinse and dry; Dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-broken crockery",
-   "text": "broken crockery: (also tutte hue bartan, broken plate, cracked bowl, broken cup) goes to the grey bin as non_recyclable. Ceramics cannot be melted down like glass and are not recyclable through standard programs. Steps: Wrap sharp pieces in newspaper; Dispose in non-recyclable bin."
+   "text": "broken crockery: (also tutte hue bartan, broken plate, cracked bowl, broken cup) goes to the blue bin as non_recyclable. Ceramics cannot be melted down like glass and are not recyclable through standard programs. Steps: Wrap sharp pieces in newspaper; Dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-old toothbrush",
-   "text": "old toothbrush: (also purana toothbrush, used brush, khatam brush) goes to the grey bin as non_recyclable. Toothbrushes are made of mixed plastics that are not accepted in recycling streams. Steps: Dispose in non-recyclable bin."
+   "text": "old toothbrush: (also purana toothbrush, used brush, khatam brush) goes to the blue bin as non_recyclable. Toothbrushes are made of mixed plastics that are not accepted in recycling streams. Steps: Dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-old sponge",
-   "text": "old sponge: (also scrubber, kitchen sponge, used sponge, scouring pad) goes to the grey bin as non_recyclable. Kitchen sponges are made of foam and abrasive materials that cannot be recycled. Steps: Dispose in non-recyclable bin."
+   "text": "old sponge: (also scrubber, kitchen sponge, used sponge, scouring pad) goes to the blue bin as non_recyclable. Kitchen sponges are made of foam and abrasive materials that cannot be recycled. Steps: Dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-thermocol",
-   "text": "thermocol: (also thermacol, styrofoam, EPS foam, packing thermocol) goes to the grey bin as non_recyclable. Thermocol is expanded polystyrene that is bulky, non-biodegradable, and not recycled in India. Steps: Break into smaller pieces; Dispose with non-recyclable waste."
+   "text": "thermocol: (also thermacol, styrofoam, EPS foam, packing thermocol) goes to the blue bin as non_recyclable. Thermocol is expanded polystyrene that is bulky, non-biodegradable, and not recycled in India. Steps: Break into smaller pieces; Dispose with non-recyclable waste."
   },
   {
    "id": "india_specific-broken glass pieces",
-   "text": "broken glass pieces: (also tutta hua kaanch, shattered glass, glass scrap sharp) goes to the grey bin as non_recyclable. Broken window glass or mirror glass is not recyclable with bottle glass. Steps: Wrap in thick newspaper; Mark 'BROKEN GLASS' on pack; Dispose in non-recyclable bin."
+   "text": "broken glass pieces: (also tutta hua kaanch, shattered glass, glass scrap sharp) goes to the blue bin as non_recyclable. Broken window glass or mirror glass is not recyclable with bottle glass. Steps: Wrap in thick newspaper; Mark 'BROKEN GLASS' on pack; Dispose in non-recyclable bin."
   },
   {
    "id": "india_specific-old mattress",
-   "text": "old mattress: (also purana gadda, old mattress, kharanja, foam mattress waste) goes to the grey bin as non_recyclable. Mattresses are bulky waste with mixed materials that require specialized disposal. Steps: Contact municipal corporation for bulky waste pickup; Do not dump on roadside."
+   "text": "old mattress: (also purana gadda, old mattress, kharanja, foam mattress waste) goes to the blue bin as non_recyclable. Mattresses are bulky waste with mixed materials that require specialized disposal. Steps: Contact municipal corporation for bulky waste pickup; Do not dump on roadside."
   },
   {
    "id": "disposal_guides-Acrylic Plaques and Awards",
-   "text": "Acrylic Plaques and Awards: (also Acrylic Awards, Polymethyl Methacrylate (PMMA)) goes to the grey bin as non_recyclable. Acrylic plaques and awards are not typically accepted by local transfer stations and require special recycling facilities, but they can be recycled through industrial recycling processes that break down the plastic through pyrolysis. Steps: Separate acrylic from wood or metal components; Recycle wood components separately through wood recycling options; Recycle metal components separately through metal recycling options."
+   "text": "Acrylic Plaques and Awards: (also Acrylic Awards, Polymethyl Methacrylate (PMMA)) goes to the blue bin as non_recyclable. Acrylic plaques and awards are not typically accepted by local transfer stations and require special recycling facilities, but they can be recycled through industrial recycling processes that break down the plastic through pyrolysis. Steps: Separate acrylic from wood or metal components; Recycle wood components separately through wood recycling options; Recycle metal components separately through metal recycling options."
   },
   {
    "id": "disposal_guides-Aerosol Cans",
-   "text": "Aerosol Cans: (also Spray Cans) goes to the red bin as hazardous. Aerosol cans are made of high-value metals like aluminum or steel that can be infinitely recycled, but their pressurized air and potentially hazardous contents require special handling and disposal. Steps: Use up all the product inside the can; Remove the plastic cap and recycle it separately; Do not puncture a hole in the can or attempt to remove the spray nozzle."
+   "text": "Aerosol Cans: (also Spray Cans) goes to the black bin as hazardous. Aerosol cans are made of high-value metals like aluminum or steel that can be infinitely recycled, but their pressurized air and potentially hazardous contents require special handling and disposal. Steps: Use up all the product inside the can; Remove the plastic cap and recycle it separately; Do not puncture a hole in the can or attempt to remove the spray nozzle."
   },
   {
    "id": "disposal_guides-Aluminum Cans",
@@ -2320,7 +2320,7 @@
   },
   {
    "id": "disposal_guides-Automotive Fluids",
-   "text": "Automotive Fluids: (also Motor Oil, Transmission Fluid, Power Steering Fluid, Gear Oil, Antifreeze) goes to the red bin as hazardous. Many automotive fluids like transmission fluid, power steering fluid, gear oil, motor oil, and antifreeze can be processed and recycled into new fluids, preserving local water and soil health by keeping them out of landfills and drains. Steps: Drain fluids from your vehicle; Place each fluid in a separate container for transportation, do not mix them; Use original motor oil bottles, household containers with secure lids, or sealed specialty containers available at most auto parts stores."
+   "text": "Automotive Fluids: (also Motor Oil, Transmission Fluid, Power Steering Fluid, Gear Oil, Antifreeze) goes to the black bin as hazardous. Many automotive fluids like transmission fluid, power steering fluid, gear oil, motor oil, and antifreeze can be processed and recycled into new fluids, preserving local water and soil health by keeping them out of landfills and drains. Steps: Drain fluids from your vehicle; Place each fluid in a separate container for transportation, do not mix them; Use original motor oil bottles, household containers with secure lids, or sealed specialty containers available at most auto parts stores."
   },
   {
    "id": "disposal_guides-Bathroom Products",
@@ -2332,7 +2332,7 @@
   },
   {
    "id": "disposal_guides-car batteries",
-   "text": "car batteries: (also lead-acid batteries, auto batteries) goes to the red bin as hazardous. Car batteries contain lead and other hazardous materials that can be recycled and reused, with a recycling rate of 98 to 99 percent in the U.S. Steps: Return the old car battery to the dealership or store where you are purchasing your replacement; Check with local scrap yards or auto parts retailers to see if they accept car batteries for recycling; Participate in a community recycling program or event that accepts hazardous waste."
+   "text": "car batteries: (also lead-acid batteries, auto batteries) goes to the black bin as hazardous. Car batteries contain lead and other hazardous materials that can be recycled and reused, with a recycling rate of 98 to 99 percent in the U.S. Steps: Return the old car battery to the dealership or store where you are purchasing your replacement; Check with local scrap yards or auto parts retailers to see if they accept car batteries for recycling; Participate in a community recycling program or event that accepts hazardous waste."
   },
   {
    "id": "disposal_guides-Cardboard",
@@ -2340,7 +2340,7 @@
   },
   {
    "id": "disposal_guides-Carpet",
-   "text": "Carpet: (also Carpet Padding) goes to the grey bin as construction. Carpet is made of complex fibers and multiple components, making it difficult to break down in landfills, but it can be recycled into new products. Steps: Check with local recycling facilities for accepted types of carpet; Remove any attached padding or debris."
+   "text": "Carpet: (also Carpet Padding) is kept separate from the home bins as construction. Carpet is made of complex fibers and multiple components, making it difficult to break down in landfills, but it can be recycled into new products. Steps: Check with local recycling facilities for accepted types of carpet; Remove any attached padding or debris."
   },
   {
    "id": "disposal_guides-cartons",
@@ -2348,15 +2348,15 @@
   },
   {
    "id": "disposal_guides-CDs & Tapes",
-   "text": "CDs & Tapes: (also CDs, DVDs, VHS tapes, audio tapes, video tapes) goes to the red bin as e_waste. They contain a mixture of different plastic resins and have limited recycling markets, but can be recycled through specialized facilities. Steps: Remove any paper sleeves; Donate or sell to secondhand stores or online marketplaces; Use for DIY art projects."
+   "text": "CDs & Tapes: (also CDs, DVDs, VHS tapes, audio tapes, video tapes) goes to the black bin as e_waste. They contain a mixture of different plastic resins and have limited recycling markets, but can be recycled through specialized facilities. Steps: Remove any paper sleeves; Donate or sell to secondhand stores or online marketplaces; Use for DIY art projects."
   },
   {
    "id": "disposal_guides-Cell Phones",
-   "text": "Cell Phones: (also Mobile Phones, Smartphones) goes to the red bin as e_waste. Cell phones contain hazardous materials like lithium-ion batteries and electronic components that require special handling and recycling. Steps: Transfer data from your old phone to your new phone or a computer.; Factory reset your phone to remove all data.; Remove the SIM card and, if possible, the battery.."
+   "text": "Cell Phones: (also Mobile Phones, Smartphones) goes to the black bin as e_waste. Cell phones contain hazardous materials like lithium-ion batteries and electronic components that require special handling and recycling. Steps: Transfer data from your old phone to your new phone or a computer.; Factory reset your phone to remove all data.; Remove the SIM card and, if possible, the battery.."
   },
   {
    "id": "disposal_guides-CFLs",
-   "text": "CFLs: (also Compact Fluorescent Lightbulbs) goes to the red bin as hazardous. CFLs contain 4 milligrams of mercury, which is harmless when the bulb is intact but potentially toxic if the bulb breaks in a landfill and enters the water stream, so recycling them is crucial to prevent mercury pollution and conserve this precious metal. Steps: Unplug the lamp to prevent electrocution when removing a burnt-out CFL; Put the CFL in a plastic zipper bag to prevent any mercury from leaking if it breaks during transportation; Do not pack multiple CFLs in the same bag, as this will increase the chance of them breaking."
+   "text": "CFLs: (also Compact Fluorescent Lightbulbs) goes to the black bin as hazardous. CFLs contain 4 milligrams of mercury, which is harmless when the bulb is intact but potentially toxic if the bulb breaks in a landfill and enters the water stream, so recycling them is crucial to prevent mercury pollution and conserve this precious metal. Steps: Unplug the lamp to prevent electrocution when removing a burnt-out CFL; Put the CFL in a plastic zipper bag to prevent any mercury from leaking if it breaks during transportation; Do not pack multiple CFLs in the same bag, as this will increase the chance of them breaking."
   },
   {
    "id": "disposal_guides-Christmas Trees",
@@ -2368,15 +2368,15 @@
   },
   {
    "id": "disposal_guides-Computer Monitors",
-   "text": "Computer Monitors: (also CRT monitors, LCD monitors, computer screens) goes to the red bin as e_waste. Computer monitors contain toxic metals like lead and mercury that require special handling and recycling to prevent environmental contamination. Steps: Unplug the DVI, HDMI or VGA cable from your monitor (as well as the CPU) to lighten the load and prevent tripping.; Use a dolly or a rolling chair to transport the monitor to your car.; Place a towel or blanket down in the car and put the monitor face down on top.."
+   "text": "Computer Monitors: (also CRT monitors, LCD monitors, computer screens) goes to the black bin as e_waste. Computer monitors contain toxic metals like lead and mercury that require special handling and recycling to prevent environmental contamination. Steps: Unplug the DVI, HDMI or VGA cable from your monitor (as well as the CPU) to lighten the load and prevent tripping.; Use a dolly or a rolling chair to transport the monitor to your car.; Place a towel or blanket down in the car and put the monitor face down on top.."
   },
   {
    "id": "disposal_guides-Computers",
-   "text": "Computers: (also Laptops, Desktop Computers) goes to the red bin as e_waste. Computers contain valuable metals like gold, silver, and platinum that can be recovered and reused. They also contain hazardous materials that require special handling. Steps: Remove all data from your computer to prevent identity theft.; Unplug the computer peripherals (keyboard, speakers, etc.) from your desktop or laptop.; For a laptop, flip it over and see if you can remove the battery.."
+   "text": "Computers: (also Laptops, Desktop Computers) goes to the black bin as e_waste. Computers contain valuable metals like gold, silver, and platinum that can be recovered and reused. They also contain hazardous materials that require special handling. Steps: Remove all data from your computer to prevent identity theft.; Unplug the computer peripherals (keyboard, speakers, etc.) from your desktop or laptop.; For a laptop, flip it over and see if you can remove the battery.."
   },
   {
    "id": "disposal_guides-Construction Waste",
-   "text": "Construction Waste: (also Construction and Demolition (C&D) Materials) goes to the grey bin as construction. Construction waste can be recycled, but it's often bulky and heavy, so it's best to check local options for curbside recycling or use a service that sorts and recycles it for you. Steps: Check local options for curbside recycling or use a service that sorts and recycles construction waste for you.; Sort construction waste into different materials like wood, metal, bricks, and glass.; Remove any hazardous materials like chemicals or paint.."
+   "text": "Construction Waste: (also Construction and Demolition (C&D) Materials) is kept separate from the home bins as construction. Construction waste can be recycled, but it's often bulky and heavy, so it's best to check local options for curbside recycling or use a service that sorts and recycles it for you. Steps: Check local options for curbside recycling or use a service that sorts and recycles construction waste for you.; Sort construction waste into different materials like wood, metal, bricks, and glass.; Remove any hazardous materials like chemicals or paint.."
   },
   {
    "id": "disposal_guides-Cooking Oil",
@@ -2392,11 +2392,11 @@
   },
   {
    "id": "disposal_guides-Frozen Food Boxes",
-   "text": "Frozen Food Boxes: (also Frozen Food Packaging, TV Dinner Boxes) goes to the grey bin as non_recyclable. The plastic coating on frozen food boxes makes the paperboard underneath impossible to recycle in the standard pulp process. Steps: Check if the frozen food box is made of a recyclable material, such as cardboard or a bioplastic coating.; If the box is coated with a plastic or waxy coating, it is not recyclable.."
+   "text": "Frozen Food Boxes: (also Frozen Food Packaging, TV Dinner Boxes) goes to the blue bin as non_recyclable. The plastic coating on frozen food boxes makes the paperboard underneath impossible to recycle in the standard pulp process. Steps: Check if the frozen food box is made of a recyclable material, such as cardboard or a bioplastic coating.; If the box is coated with a plastic or waxy coating, it is not recyclable.."
   },
   {
    "id": "disposal_guides-Furniture",
-   "text": "Furniture: (also Household furniture, Old furniture) goes to the grey bin as non_recyclable. Furniture is not typically recyclable, but can be donated or repaired if possible. As a last resort, it can be recycled as bulk waste. Steps: Remove all personal items from the furniture; Determine the base material of the furniture; Contact a scrap metal dealer for metal furniture; Call a local secondhand store to see if the furniture can be donated; Schedule bulk waste collection if no other options are available."
+   "text": "Furniture: (also Household furniture, Old furniture) goes to the blue bin as non_recyclable. Furniture is not typically recyclable, but can be donated or repaired if possible. As a last resort, it can be recycled as bulk waste. Steps: Remove all personal items from the furniture; Determine the base material of the furniture; Contact a scrap metal dealer for metal furniture; Call a local secondhand store to see if the furniture can be donated; Schedule bulk waste collection if no other options are available."
   },
   {
    "id": "disposal_guides-Glass",
@@ -2404,35 +2404,35 @@
   },
   {
    "id": "disposal_guides-Household Cleaners",
-   "text": "Household Cleaners: (also Cleaning Products, Cleaning Supplies) goes to the red bin as hazardous. Household cleaners can be hazardous to the environment if disposed of improperly. Check the label or contact your local household hazardous waste facility for proper disposal instructions. Steps: Check the label for proper disposal instructions; Empty any unused product prior to recycling or disposal; Contact the manufacturer or local waste disposal facility for specific guidance."
+   "text": "Household Cleaners: (also Cleaning Products, Cleaning Supplies) goes to the black bin as hazardous. Household cleaners can be hazardous to the environment if disposed of improperly. Check the label or contact your local household hazardous waste facility for proper disposal instructions. Steps: Check the label for proper disposal instructions; Empty any unused product prior to recycling or disposal; Contact the manufacturer or local waste disposal facility for specific guidance."
   },
   {
    "id": "disposal_guides-Items Containing Mercury",
-   "text": "Items Containing Mercury: (also Mercury-Containing Products, Mercury Products) goes to the red bin as hazardous. Mercury-containing products are not recyclable, but can be disposed of through local household hazardous waste facilities or events. Steps: Check with your local household hazardous waste facility for specific guidelines and accepted items.; Remove any batteries or other components that may be recyclable separately.."
+   "text": "Items Containing Mercury: (also Mercury-Containing Products, Mercury Products) goes to the black bin as hazardous. Mercury-containing products are not recyclable, but can be disposed of through local household hazardous waste facilities or events. Steps: Check with your local household hazardous waste facility for specific guidelines and accepted items.; Remove any batteries or other components that may be recyclable separately.."
   },
   {
    "id": "disposal_guides-Large Electronics",
-   "text": "Large Electronics: (also Big-screen TVs, Office copiers/printers, Audio receivers/amplifiers) goes to the red bin as e_waste. Large electronics contain hazardous metals like lead and mercury, which are toxic if released in the environment. Recycling them helps to prevent environmental pollution. Steps: Restore factory settings to delete personal data; Unplug and bundle cords; Donate working items; Use a dolly for transport."
+   "text": "Large Electronics: (also Big-screen TVs, Office copiers/printers, Audio receivers/amplifiers) goes to the black bin as e_waste. Large electronics contain hazardous metals like lead and mercury, which are toxic if released in the environment. Recycling them helps to prevent environmental pollution. Steps: Restore factory settings to delete personal data; Unplug and bundle cords; Donate working items; Use a dolly for transport."
   },
   {
    "id": "disposal_guides-LED Light Bulbs",
-   "text": "LED Light Bulbs: (also LED Bulbs, Light Emitting Diode Bulbs) goes to the red bin as e_waste. The glass, metal, and plastic used in LED bulbs are recyclable, and reusing these finite, non-renewable resources helps conserve the EarthÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢s resources and reduces the volume of waste sent to landfills. Steps: Turn off the lamp or light before removing the LED bulb from the fixture.; Wrap each bulb separately in a plastic bag to reduce breakage and to protect workers if bulbs do break, if required by the recycler.; Remove string lights from the display before sending or dropping off the cord and lights for recycling.."
+   "text": "LED Light Bulbs: (also LED Bulbs, Light Emitting Diode Bulbs) goes to the black bin as e_waste. The glass, metal, and plastic used in LED bulbs are recyclable, and reusing these finite, non-renewable resources helps conserve the EarthÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢s resources and reduces the volume of waste sent to landfills. Steps: Turn off the lamp or light before removing the LED bulb from the fixture.; Wrap each bulb separately in a plastic bag to reduce breakage and to protect workers if bulbs do break, if required by the recycler.; Remove string lights from the display before sending or dropping off the cord and lights for recycling.."
   },
   {
    "id": "disposal_guides-Mattresses",
-   "text": "Mattresses: (also Bed mattresses, Sleeping mattresses) goes to the grey bin as non_recyclable. Mattresses are typically too large and complex for curbside recycling, but can be recycled through specialized programs. Steps: Check with local retailers for take-back programs; Contact local recycling centers for bulk collection; Donate to second-hand stores that accept mattresses; Hire a professional hauler for large-scale recycling."
+   "text": "Mattresses: (also Bed mattresses, Sleeping mattresses) goes to the blue bin as non_recyclable. Mattresses are typically too large and complex for curbside recycling, but can be recycled through specialized programs. Steps: Check with local retailers for take-back programs; Contact local recycling centers for bulk collection; Donate to second-hand stores that accept mattresses; Hire a professional hauler for large-scale recycling."
   },
   {
    "id": "disposal_guides-Medical Sharps",
-   "text": "Medical Sharps: (also Needles, Lancets, Auto-injectors, Syringes) goes to the red bin as hazardous. Medical sharps are biohazardous and require special handling to prevent injury and infection. Steps: Store used sharps in a leak-resistant container, such as an FDA-approved red sharps disposal box or a heavy plastic bottle.; Seal the container when it is three-quarters full and label it 'DO NOT RECYCLE: SHARPS'.."
+   "text": "Medical Sharps: (also Needles, Lancets, Auto-injectors, Syringes) goes to the black bin as hazardous. Medical sharps are biohazardous and require special handling to prevent injury and infection. Steps: Store used sharps in a leak-resistant container, such as an FDA-approved red sharps disposal box or a heavy plastic bottle.; Seal the container when it is three-quarters full and label it 'DO NOT RECYCLE: SHARPS'.."
   },
   {
    "id": "disposal_guides-Motor Oil & Filters",
-   "text": "Motor Oil & Filters: (also Used Motor Oil & Filters, Motor Oil Recycling, Oil Filter Recycling) goes to the red bin as hazardous. Used motor oil and filters can be recycled to conserve natural resources, reduce energy consumption, and prevent water pollution. Recycling these products also helps to recover valuable materials like steel from oil filters. Steps: Drain motor oil into a secure container with a top that seals.; Do not mix in any other car fluids like antifreeze or brake fluid.; Use a screwdriver to puncture the dome of your used oil filter, then turn it upside down and let it drain into the motor oil container overnight.; Put your oil filter in a plastic bag once it is fully drained.."
+   "text": "Motor Oil & Filters: (also Used Motor Oil & Filters, Motor Oil Recycling, Oil Filter Recycling) goes to the black bin as hazardous. Used motor oil and filters can be recycled to conserve natural resources, reduce energy consumption, and prevent water pollution. Recycling these products also helps to recover valuable materials like steel from oil filters. Steps: Drain motor oil into a secure container with a top that seals.; Do not mix in any other car fluids like antifreeze or brake fluid.; Use a screwdriver to puncture the dome of your used oil filter, then turn it upside down and let it drain into the motor oil container overnight.; Put your oil filter in a plastic bag once it is fully drained.."
   },
   {
    "id": "disposal_guides-Paint",
-   "text": "Paint: (also Latex Paint, Acrylic Paint, Alkyd Paint) goes to the red bin as hazardous. Proper disposal of paint is necessary to prevent environmental pollution and protect public health. Different types of paint require different disposal methods, so it's essential to know the type of paint you have before recycling or disposing of it. Steps: Store paint in a cool, dry place to prevent drying and rust formation.; Donate unused paint to schools, community theaters, or housing nonprofits.; Dry out paint using kitty litter and/or newspaper before disposing of it in the trash or taking it to a transfer station.."
+   "text": "Paint: (also Latex Paint, Acrylic Paint, Alkyd Paint) goes to the black bin as hazardous. Proper disposal of paint is necessary to prevent environmental pollution and protect public health. Different types of paint require different disposal methods, so it's essential to know the type of paint you have before recycling or disposing of it. Steps: Store paint in a cool, dry place to prevent drying and rust formation.; Donate unused paint to schools, community theaters, or housing nonprofits.; Dry out paint using kitty litter and/or newspaper before disposing of it in the trash or taking it to a transfer station.."
   },
   {
    "id": "disposal_guides-Paper Bags",
@@ -2440,7 +2440,7 @@
   },
   {
    "id": "disposal_guides-Paper Cups",
-   "text": "Paper Cups: (also To-Go Coffee Cups, Soda Cups) goes to the grey bin as non_recyclable. Unfortunately, recycling at this point is basically nonexistent in the U.S. due to the plastic lining that can't be easily separated during the recycling process. Steps: Remove the paper sleeve for coffee cups and recycle that with corrugated cardboard.; Recycle the plastic lid if your local program accepts #1-7 plastics in non-bottle form.; Throw away the straw or stirrer.."
+   "text": "Paper Cups: (also To-Go Coffee Cups, Soda Cups) goes to the blue bin as non_recyclable. Unfortunately, recycling at this point is basically nonexistent in the U.S. due to the plastic lining that can't be easily separated during the recycling process. Steps: Remove the paper sleeve for coffee cups and recycle that with corrugated cardboard.; Recycle the plastic lid if your local program accepts #1-7 plastics in non-bottle form.; Throw away the straw or stirrer.."
   },
   {
    "id": "disposal_guides-Paper",
@@ -2452,7 +2452,7 @@
   },
   {
    "id": "disposal_guides-Pesticide Containers",
-   "text": "Pesticide Containers: (also Pesticide Containers, Empty Pesticide Containers) goes to the red bin as hazardous. Pesticide containers can be recycled, but they require special treatment and cannot be tossed into your curbside bin. They are typically triple-rinsed and then processed or shipped to a facility equipped to handle the plastic. Steps: Check with local recyclers to see if they accept pesticide containers; Triple-rinse the containers to remove any remaining pesticide residue; Check the container for any special markings or designations that may affect its recyclability."
+   "text": "Pesticide Containers: (also Pesticide Containers, Empty Pesticide Containers) goes to the black bin as hazardous. Pesticide containers can be recycled, but they require special treatment and cannot be tossed into your curbside bin. They are typically triple-rinsed and then processed or shipped to a facility equipped to handle the plastic. Steps: Check with local recyclers to see if they accept pesticide containers; Triple-rinse the containers to remove any remaining pesticide residue; Check the container for any special markings or designations that may affect its recyclability."
   },
   {
    "id": "disposal_guides-Phone Books",
@@ -2460,7 +2460,7 @@
   },
   {
    "id": "disposal_guides-Pillows",
-   "text": "Pillows: (also Throw Pillows, Cushions) goes to the grey bin as non_recyclable. Most recycling programs do not accept pillows in curbside bins due to contamination concerns and limited recycling options. Steps: Wash the pillow with a reduced amount of soap; Dry the pillow in a short dryer cycle, then air-dry; Vacuum the pillow before washing for extra cleaning."
+   "text": "Pillows: (also Throw Pillows, Cushions) goes to the blue bin as non_recyclable. Most recycling programs do not accept pillows in curbside bins due to contamination concerns and limited recycling options. Steps: Wash the pillow with a reduced amount of soap; Dry the pillow in a short dryer cycle, then air-dry; Vacuum the pillow before washing for extra cleaning."
   },
   {
    "id": "disposal_guides-Plastic Bags",
@@ -2476,7 +2476,7 @@
   },
   {
    "id": "disposal_guides-Rechargeable Batteries",
-   "text": "Rechargeable Batteries: (also Rechargeable Battery, Spent Battery) goes to the red bin as hazardous. Rechargeable batteries contain potentially dangerous chemicals and should be recycled to reclaim useful materials and ensure proper handling. Steps: Turn off your device before removing batteries.; Inspect the battery for leaks or damage.; Store damaged batteries in a non-flammable material like sand or kitty litter.; Clean the inside of your device after removing a damaged battery.; Store batteries so that their active ends are not touching.."
+   "text": "Rechargeable Batteries: (also Rechargeable Battery, Spent Battery) goes to the black bin as hazardous. Rechargeable batteries contain potentially dangerous chemicals and should be recycled to reclaim useful materials and ensure proper handling. Steps: Turn off your device before removing batteries.; Inspect the battery for leaks or damage.; Store damaged batteries in a non-flammable material like sand or kitty litter.; Clean the inside of your device after removing a damaged battery.; Store batteries so that their active ends are not touching.."
   },
   {
    "id": "disposal_guides-Shredded Paper",
@@ -2484,11 +2484,11 @@
   },
   {
    "id": "disposal_guides-Small Appliances",
-   "text": "Small Appliances: (also Appliances, Small Electronics) goes to the red bin as e_waste. Most small appliances are mainly composed of metal, like steel, and have useful materials that are pretty easy to recycle. Steps: Unplug your appliance for several days before recycling to let it cool down.; Tie up the power cord using either a twist tie or the cord itself (or tape it to the unit).; Remove any removable parts not made of metal (such as the tempered glass or plastic blender jar).."
+   "text": "Small Appliances: (also Appliances, Small Electronics) goes to the black bin as e_waste. Most small appliances are mainly composed of metal, like steel, and have useful materials that are pretty easy to recycle. Steps: Unplug your appliance for several days before recycling to let it cool down.; Tie up the power cord using either a twist tie or the cord itself (or tape it to the unit).; Remove any removable parts not made of metal (such as the tempered glass or plastic blender jar).."
   },
   {
    "id": "disposal_guides-Small Electronics",
-   "text": "Small Electronics: (also Electronics, Small Devices, Cell Phones, Tablets, MP3 Players, Digital Cameras) goes to the red bin as e_waste. Small electronics contain heavy metals and other hazardous materials that can contaminate soil and water if not disposed of properly. Recycling them helps to conserve natural resources and reduce waste. Steps: Factory reset your electronics and delete any pictures or songs from your devices.; Remove the battery if possible, especially for electronics using a lithium-ion battery.; Look for a mail-in program that will pay for small electronics or find charities that will accept them to raise money.; Ask your company's IT department to schedule an electronics recycling event once a year if you work in an office.."
+   "text": "Small Electronics: (also Electronics, Small Devices, Cell Phones, Tablets, MP3 Players, Digital Cameras) goes to the black bin as e_waste. Small electronics contain heavy metals and other hazardous materials that can contaminate soil and water if not disposed of properly. Recycling them helps to conserve natural resources and reduce waste. Steps: Factory reset your electronics and delete any pictures or songs from your devices.; Remove the battery if possible, especially for electronics using a lithium-ion battery.; Look for a mail-in program that will pay for small electronics or find charities that will accept them to raise money.; Ask your company's IT department to schedule an electronics recycling event once a year if you work in an office.."
   },
   {
    "id": "disposal_guides-Tin or Steel Cans",
@@ -2496,7 +2496,7 @@
   },
   {
    "id": "disposal_guides-Unwanted or Expired Medications",
-   "text": "Unwanted or Expired Medications: (also Medications, Prescription Drugs, Expired Medicines) goes to the red bin as hazardous. Medications are hazardous and require special disposal to prevent harm to humans and the environment. Steps: Pour medication into a sealable plastic bag. If the medication is a solid (pill, liquid capsule, etc.), add water to dissolve it.; Add kitty litter, sawdust or coffee grounds (or any material that mixes with the medication and makes it less appealing for pets and children to eat) to the plastic bag.; Seal the plastic bag and put it in the trash.; Remove and destroy all identifying personal information on the prescription label from all medication containers before recycling them or throwing them away.."
+   "text": "Unwanted or Expired Medications: (also Medications, Prescription Drugs, Expired Medicines) goes to the black bin as hazardous. Medications are hazardous and require special disposal to prevent harm to humans and the environment. Steps: Pour medication into a sealable plastic bag. If the medication is a solid (pill, liquid capsule, etc.), add water to dissolve it.; Add kitty litter, sawdust or coffee grounds (or any material that mixes with the medication and makes it less appealing for pets and children to eat) to the plastic bag.; Seal the plastic bag and put it in the trash.; Remove and destroy all identifying personal information on the prescription label from all medication containers before recycling them or throwing them away.."
   },
   {
    "id": "disposal_guides-Waxed Cardboard",
@@ -2504,7 +2504,7 @@
   },
   {
    "id": "disposal_guides-Fluorescent Tubes",
-   "text": "Fluorescent Tubes: (also Fluorescent Lamps, CFLs) goes to the red bin as hazardous. Fluorescent tubes contain hazardous materials like mercury, which can be extracted and reused, and also contain valuable materials like aluminum and glass. Steps: Turn off the power to the tube before uninstalling it.; Remove the light cover and unscrew the tube.; Pack the tube in newspaper or bubble wrap to prevent breakage during transport.."
+   "text": "Fluorescent Tubes: (also Fluorescent Lamps, CFLs) goes to the black bin as hazardous. Fluorescent tubes contain hazardous materials like mercury, which can be extracted and reused, and also contain valuable materials like aluminum and glass. Steps: Turn off the power to the tube before uninstalling it.; Remove the light cover and unscrew the tube.; Pack the tube in newspaper or bubble wrap to prevent breakage during transport.."
   },
   {
    "id": "disposal_guides-Glass Bottles & Jars",
@@ -2512,11 +2512,11 @@
   },
   {
    "id": "disposal_guides-Ink Cartridges",
-   "text": "Ink Cartridges: (also Toner Cartridges, Printer Cartridges) goes to the red bin as e_waste. Ink cartridges contain hazardous materials like ink and metal, and can be reused or recycled to conserve natural resources and reduce landfill waste. Steps: Check with local retailers like Office Depot, Staples, Best Buy, or Target for drop-off locations; Use the Earth911 recycling locator to find local options; Call ahead to confirm store policies."
+   "text": "Ink Cartridges: (also Toner Cartridges, Printer Cartridges) goes to the black bin as e_waste. Ink cartridges contain hazardous materials like ink and metal, and can be reused or recycled to conserve natural resources and reduce landfill waste. Steps: Check with local retailers like Office Depot, Staples, Best Buy, or Target for drop-off locations; Use the Earth911 recycling locator to find local options; Call ahead to confirm store policies."
   },
   {
    "id": "disposal_guides-Large Appliances",
-   "text": "Large Appliances: (also Appliances, Household Appliances) goes to the red bin as e_waste. Large appliances contain recyclable metals and hazardous materials like Freon, which must be handled properly to prevent environmental harm. Steps: Unplug your appliance for several days before recycling it to let it cool down.; Confirm whether the recycler removes Freon, or contact a professional to do the Freon removal before recycling.; Ask the delivery company if it will haul away your old appliance.; Consider donating still-working products.; Tape any doors with masking or duct tape so they donÃ¢â‚¬â„¢t fly open during transport.; Use a dolly to transport the appliance.."
+   "text": "Large Appliances: (also Appliances, Household Appliances) goes to the black bin as e_waste. Large appliances contain recyclable metals and hazardous materials like Freon, which must be handled properly to prevent environmental harm. Steps: Unplug your appliance for several days before recycling it to let it cool down.; Confirm whether the recycler removes Freon, or contact a professional to do the Freon removal before recycling.; Ask the delivery company if it will haul away your old appliance.; Consider donating still-working products.; Tape any doors with masking or duct tape so they donÃ¢â‚¬â„¢t fly open during transport.; Use a dolly to transport the appliance.."
   },
   {
    "id": "disposal_guides-Metal",
@@ -2528,7 +2528,7 @@
   },
   {
    "id": "disposal_guides-Packing Peanuts",
-   "text": "Packing Peanuts: (also Popcorn, EPS) goes to the grey bin as non_recyclable. Unfortunately, you can't 'un-expand' foam plastic, and that limits the recycling market for this material. Steps: Determine whether packing peanuts are EPS (polystyrene) or biodegradable starch-based alternatives by dropping a peanut into a glass of warm water.; If it dissolves, it's a biodegradable starch peanut that can be composted. If it stays intact, it's EPS and needs to be reused, recycled, or properly disposed of.."
+   "text": "Packing Peanuts: (also Popcorn, EPS) goes to the blue bin as non_recyclable. Unfortunately, you can't 'un-expand' foam plastic, and that limits the recycling market for this material. Steps: Determine whether packing peanuts are EPS (polystyrene) or biodegradable starch-based alternatives by dropping a peanut into a glass of warm water.; If it dissolves, it's a biodegradable starch peanut that can be composted. If it stays intact, it's EPS and needs to be reused, recycled, or properly disposed of.."
   },
   {
    "id": "disposal_guides-Plastic Bottles & Jugs",
@@ -2536,19 +2536,19 @@
   },
   {
    "id": "disposal_guides-Shingles",
-   "text": "Shingles: (also Asphalt Shingles, Roofing Shingles) goes to the grey bin as construction. Asphalt shingles can be recycled into asphalt pavement for roadways, reducing waste and conserving natural resources. Steps: Ensure shingles are free of debris and contaminants; Check with local recycling facilities for accepted materials and preparation guidelines."
+   "text": "Shingles: (also Asphalt Shingles, Roofing Shingles) is kept separate from the home bins as construction. Asphalt shingles can be recycled into asphalt pavement for roadways, reducing waste and conserving natural resources. Steps: Ensure shingles are free of debris and contaminants; Check with local recycling facilities for accepted materials and preparation guidelines."
   },
   {
    "id": "disposal_guides-Tires",
-   "text": "Tires: goes to the red bin as hazardous. Tires can be recycled into various products, and improper disposal can lead to environmental issues such as attracting rodents and mosquitoes, contributing to methane emissions, and creating fire risks. Steps: Ask an auto shop if your old tires can be retreaded or repaired.; If having tires replaced at an auto shop, ask if the shop will recycle the old tires for you.; Remove the rim and wheel weights before recycling tires yourself.; Consider a reuse project for tires, such as making planters or compost bins.."
+   "text": "Tires: goes to the black bin as hazardous. Tires can be recycled into various products, and improper disposal can lead to environmental issues such as attracting rodents and mosquitoes, contributing to methane emissions, and creating fire risks. Steps: Ask an auto shop if your old tires can be retreaded or repaired.; If having tires replaced at an auto shop, ask if the shop will recycle the old tires for you.; Remove the rim and wheel weights before recycling tires yourself.; Consider a reuse project for tires, such as making planters or compost bins.."
   },
   {
    "id": "disposal_guides-Gift Cards",
-   "text": "Gift Cards: (also Gift Cards, Gift Wrap) goes to the grey bin as non_recyclable. Gift cards cannot be recycled through curbside programs, but can be sent to a mail-in program or dropped off at a participating retailer. Steps: Check if the gift card is made of polyvinyl chloride (PVC) and can be sent to Earthworks Systems for recycling.; Contact local retailers to see if they accept gift card drop-offs or have a mail-in program.; Use the Earth911 recycling locator to find a local option for recycling gift cards.."
+   "text": "Gift Cards: (also Gift Cards, Gift Wrap) goes to the blue bin as non_recyclable. Gift cards cannot be recycled through curbside programs, but can be sent to a mail-in program or dropped off at a participating retailer. Steps: Check if the gift card is made of polyvinyl chloride (PVC) and can be sent to Earthworks Systems for recycling.; Contact local retailers to see if they accept gift card drop-offs or have a mail-in program.; Use the Earth911 recycling locator to find a local option for recycling gift cards.."
   },
   {
    "id": "disposal_guides-Acrylic Plaques and Awards-2",
-   "text": "Acrylic Plaques and Awards: (also Lucite, Polymethyl Methacrylate (PMMA)) goes to the grey bin as non_recyclable. Not accepted by local transfer stations Steps: Separate from wood or metal attachments; Take to local kabadiwala or municipal collection."
+   "text": "Acrylic Plaques and Awards: (also Lucite, Polymethyl Methacrylate (PMMA)) goes to the blue bin as non_recyclable. Not accepted by local transfer stations Steps: Separate from wood or metal attachments; Take to local kabadiwala or municipal collection."
   },
   {
    "id": "disposal_guides-Christmas Tree",
@@ -2556,7 +2556,7 @@
   },
   {
    "id": "disposal_guides-Gift Cards-2",
-   "text": "Gift Cards: (also Plastic Gift Cards, PVC Gift Cards) goes to the red bin as hazardous. Contains PVC Steps: Take to local e-waste collection; Give to municipal hazardous waste collection."
+   "text": "Gift Cards: (also Plastic Gift Cards, PVC Gift Cards) goes to the black bin as hazardous. Contains PVC Steps: Take to local e-waste collection; Give to municipal hazardous waste collection."
   },
   {
    "id": "env_facts-fact_001",
@@ -2580,11 +2580,11 @@
   },
   {
    "id": "env_facts-fact_006",
-   "text": "India's Solid Waste Management Rules 2016 make source segregation mandatory. Every household must separate wet, dry, and hazardous waste."
+   "text": "India's Solid Waste Management Rules, 2026 (in force since 1 April 2026) make every household keep four kinds of waste apart: wet waste, dry waste, sanitary waste and special care waste."
   },
   {
    "id": "env_facts-fact_007",
-   "text": "A single-use plastic bag takes 500–1000 years to decompose in a landfill. India banned single-use plastics below 75 microns in 2022."
+   "text": "A single-use plastic bag takes 500–1000 years to decompose in a landfill. India banned a list of single-use plastic items, such as straws, plates and cutlery, from July 2022."
   },
   {
    "id": "env_facts-fact_008",
@@ -2608,7 +2608,7 @@
   },
   {
    "id": "env_facts-fact_013",
-   "text": "CFL bulbs contain mercury vapour. Breaking one indoors releases mercury. They must be disposed of at hazardous waste collection points, not in regular bins."
+   "text": "CFL bulbs contain mercury vapour. Breaking one indoors releases mercury. They are special care waste: keep them unbroken and hand them over separately, not in regular bins."
   },
   {
    "id": "env_facts-fact_014",
@@ -2632,7 +2632,7 @@
   },
   {
    "id": "env_facts-fact_019",
-   "text": "Sanitary waste such as diapers and sanitary pads must be wrapped and placed in the black sanitary bin. They are not recyclable and require special handling."
+   "text": "Sanitary waste such as diapers and sanitary pads must be wrapped and placed in the red sanitary bin. They are not recyclable and require special handling."
   },
   {
    "id": "env_facts-fact_020",
@@ -2656,7 +2656,7 @@
   },
   {
    "id": "env_facts-fact_025",
-   "text": "Paint tins containing dried paint are general waste. Tins with liquid paint are hazardous and must go to a hazardous waste collection point."
+   "text": "Discarded paint cans, pesticide cans and chemical bottles are special care waste under the SWM Rules, 2026. Keep them closed and hand them over separately."
   },
   {
    "id": "env_facts-fact_026",
@@ -2668,7 +2668,7 @@
   },
   {
    "id": "env_facts-fact_028",
-   "text": "Tyres are non-biodegradable and classified as hazardous waste. They can be retreaded, converted to rubber crumb for roads, or used in construction."
+   "text": "Tyres are non-biodegradable and have their own take-back rules. Leave old tyres with the dealer who fits new ones. They can be retreaded, converted to rubber crumb for roads, or used in construction."
   },
   {
    "id": "env_facts-fact_029",
@@ -2692,7 +2692,7 @@
   },
   {
    "id": "env_facts-fact_034",
-   "text": "The blue dry-waste bin accepts paper, cardboard, glass, metals, and hard plastics. Multi-layer packaging, food-soiled items, and sanitary waste do NOT go here."
+   "text": "The blue dry-waste bin accepts paper, cardboard, glass, metals, and hard plastics. Non-recyclable dry waste, such as multi-layer packets, goes here too. Food, sanitary waste, batteries, bulbs and medicines do NOT."
   },
   {
    "id": "env_facts-fact_035",
@@ -2728,7 +2728,7 @@
   },
   {
    "id": "env_facts-fact_043",
-   "text": "Broken ceramics and crockery are non-recyclable and cannot go in the glass recycling stream. Wrap carefully and place in the grey non-recyclable bin."
+   "text": "Broken ceramics and crockery are non-recyclable and cannot go in the glass recycling stream. Wrap carefully and place in the blue dry-waste bin."
   },
   {
    "id": "env_facts-fact_044",
@@ -2772,7 +2772,7 @@
   },
   {
    "id": "product_kb-prod_004",
-   "text": "Parle-G and other biscuit wrappers are multi-layer plastic packaging (BOPP/metallised film). They are not recyclable through standard streams. Place in the grey non-recyclable bin."
+   "text": "Parle-G and other biscuit wrappers are multi-layer plastic packaging (BOPP/metallised film). They are not recyclable through standard streams. Place in the blue dry-waste bin."
   },
   {
    "id": "product_kb-prod_005",
@@ -2784,7 +2784,7 @@
   },
   {
    "id": "product_kb-prod_007",
-   "text": "Hindustan Unilever's Surf Excel and Rin detergent pouches are multi-layer flexible plastics — not recyclable via blue-bin stream. HUL participates in EPR-mandated collection; look for local take-back events."
+   "text": "Hindustan Unilever's Surf Excel and Rin detergent pouches are multi-layer flexible plastics — not recyclable, but still dry waste for the blue bin. HUL participates in EPR-mandated collection; look for local take-back events."
   },
   {
    "id": "product_kb-prod_008",
@@ -2792,7 +2792,7 @@
   },
   {
    "id": "product_kb-prod_009",
-   "text": "Nokia and HMD phones are covered under E-Waste Management Rules 2016. They can be returned at Nokia/HMD service centres or authorised e-waste collection points for safe recycling."
+   "text": "Nokia and HMD phones are covered under India's E-Waste (Management) Rules. They can be returned at Nokia/HMD service centres or authorised e-waste collection points for safe recycling."
   },
   {
    "id": "product_kb-prod_010",
@@ -2804,7 +2804,7 @@
   },
   {
    "id": "product_kb-prod_012",
-   "text": "Asian Paints tins that are fully dry and empty can be placed in the metal recycling stream (dry-waste bin). Tins with liquid paint are hazardous waste and must go to a CPCB-authorised facility."
+   "text": "Asian Paints and other discarded paint tins are special care waste under the SWM Rules, 2026. Keep the lid on and hand them over separately; never pour paint down a drain."
   },
   {
    "id": "product_kb-prod_013",
@@ -2816,7 +2816,7 @@
   },
   {
    "id": "product_kb-prod_015",
-   "text": "Colgate and Dabur toothpaste tubes are multi-layer plastic and aluminium laminates — not recyclable in standard streams. Place in the grey non-recyclable bin. Both brands have EPR commitments in India."
+   "text": "Colgate and Dabur toothpaste tubes are multi-layer plastic and aluminium laminates — not recyclable in standard streams. Place in the blue dry-waste bin. Both brands have EPR commitments in India."
   },
   {
    "id": "product_kb-prod_016",
@@ -2832,7 +2832,7 @@
   },
   {
    "id": "product_kb-prod_019",
-   "text": "Duracell and Eveready alkaline batteries (AA, AAA, 9V) contain manganese dioxide and zinc. They are classified as solid waste — not hazardous — in India and can go in the dry-waste bin if no battery collection point is nearby. Prefer collection points where available."
+   "text": "Duracell and Eveready alkaline batteries (AA, AAA, 9V) contain manganese dioxide and zinc. Waste batteries are special care waste under the SWM Rules, 2026. Never put them in the dry-waste bin. Tape the ends and hand them over separately."
   },
   {
    "id": "product_kb-prod_020",
@@ -2884,11 +2884,11 @@
   },
   {
    "id": "product_kb-prod_032",
-   "text": "Maruti and Tata car tyres are hazardous waste under CPCB norms. Tyres can be retreaded, converted to rubber crumb for road surfacing, or used in civil construction. Return to authorised dealers or tyre collection centres."
+   "text": "Maruti and Tata car tyres have their own take-back rules, so leave old ones with the dealer. Tyres can be retreaded, converted to rubber crumb for road surfacing, or used in civil construction. Return to authorised dealers or tyre collection centres."
   },
   {
    "id": "product_kb-prod_033",
-   "text": "Cadbury Dairy Milk and 5 Star chocolate wrappers are aluminium-plastic laminate (non-recyclable). Place in the grey non-recyclable bin. Cadbury India has EPR commitments but no consumer take-back scheme yet."
+   "text": "Cadbury Dairy Milk and 5 Star chocolate wrappers are aluminium-plastic laminate (non-recyclable). Place in the blue dry-waste bin. Cadbury India has EPR commitments but no consumer take-back scheme yet."
   },
   {
    "id": "product_kb-prod_034",
@@ -11517,7 +11517,7 @@
    "special_facility_required": false,
    "steps": [
     "Break into smaller pieces to reduce volume",
-    "Dispose in grey/black bin"
+    "Put it in the blue dry-waste bin"
    ]
   },
   {
@@ -11569,7 +11569,7 @@
    "steps": [
     "Do not flush medicines down the toilet",
     "Return to pharmacy take-back programmes if available",
-    "Otherwise seal in original packaging and dispose in red bin"
+    "Otherwise seal in original packaging and put it in the black special-care bin"
    ]
   },
   {
@@ -11577,7 +11577,7 @@
    "name": "earthen pot",
    "reason": "Unglazed terracotta and earthen pottery are natural clay products that safely biodegrade.",
    "recyclable": false,
-   "safety_notes": "Glazed ceramic pots are non-recyclable — dispose in grey bin instead.",
+   "safety_notes": "Glazed ceramic pots do not break down. Put those with dry waste instead.",
    "special_facility_required": false,
    "steps": [
     "Break into smaller pieces",
@@ -11608,7 +11608,7 @@
    "steps": [
     "Empty remaining oil",
     "Rinse if possible",
-    "Dispose in grey/black bin"
+    "Put it in the blue dry-waste bin"
    ]
   },
   {
@@ -11621,7 +11621,7 @@
    "steps": [
     "Wrap tightly in newspaper or provided pouches",
     "Seal before placing in bin",
-    "Dispose in designated black/sanitary bin"
+    "Put it in the red sanitary bin"
    ]
   },
   {
@@ -12558,7 +12558,7 @@
    "special_facility_required": false,
    "steps": [
     "Wrap tightly",
-    "Dispose in black sanitary bin"
+    "Dispose in the red sanitary bin"
    ]
   },
   {
@@ -12566,11 +12566,11 @@
    "name": "Bandage",
    "reason": "Medical waste is potentially infectious. Handle with care.",
    "recyclable": false,
-   "safety_notes": "Use gloves to handle. Needles must go in a puncture-proof container.",
+   "safety_notes": "Use gloves to handle.",
    "special_facility_required": false,
    "steps": [
     "Seal in bag",
-    "Dispose in black bin"
+    "Dispose in the red sanitary bin"
    ]
   },
   {
@@ -12643,7 +12643,7 @@
    "special_facility_required": false,
    "steps": [
     "Tear off the clean lid for the blue bin",
-    "Put the greasy base in the grey bin"
+    "Put the greasy base in the blue bin with other dry waste"
    ]
   },
   {
@@ -12969,7 +12969,7 @@
    "special_facility_required": false,
    "steps": [
     "Empty food residue",
-    "Dispose in grey bin"
+    "Put it in the blue dry-waste bin"
    ]
   },
   {
@@ -12994,7 +12994,7 @@
    "special_facility_required": false,
    "steps": [
     "Empty contents",
-    "Dispose in grey bin"
+    "Put it in the blue dry-waste bin"
    ]
   },
   {
@@ -15008,16 +15008,28 @@
    "pattern": "incontinence pad"
   },
   {
+   "item": "home syringe",
+   "pattern": "gauze"
+  },
+  {
+   "item": "home syringe",
+   "pattern": "needle"
+  },
+  {
+   "item": "home syringe",
+   "pattern": "syringe"
+  },
+  {
+   "item": "home syringe",
+   "pattern": "lancet"
+  },
+  {
    "item": "Bandage",
    "pattern": "bandage"
   },
   {
    "item": "Bandage",
    "pattern": "cotton"
-  },
-  {
-   "item": "Bandage",
-   "pattern": "gauze"
   },
   {
    "item": "Bandage",
@@ -15030,14 +15042,6 @@
   {
    "item": "Bandage",
    "pattern": "glove"
-  },
-  {
-   "item": "Bandage",
-   "pattern": "needle"
-  },
-  {
-   "item": "Bandage",
-   "pattern": "syringe"
   },
   {
    "item": "Bandage",
@@ -15640,5 +15644,5 @@
    "pattern": "goat droppings"
   }
  ],
- "version": 3
+ "version": 4
 }

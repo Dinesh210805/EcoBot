@@ -83,11 +83,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(category, {
       'wet_waste': 'Wet waste (kitchen)',
       'dry_waste': 'Dry waste (recyclable)',
-      'hazardous': 'Hazardous',
+      'hazardous': 'Special care (hazardous)',
       'e_waste': 'E-waste',
       'sanitary': 'Sanitary',
-      'construction': 'Construction debris',
-      'non_recyclable': 'Reject (not recyclable)',
+      'construction': 'Building waste',
+      'non_recyclable': 'Dry waste (not recyclable)',
       'other': 'Not sure yet',
     });
     return '$_temp0';
@@ -100,11 +100,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'blue': 'Blue bin',
       'red': 'Red bin',
       'black': 'Black bin',
-      'grey': 'Grey bin',
+      'grey': 'Keep separate',
       'other': 'No bin yet',
     });
     return '$_temp0';
   }
+
+  @override
+  String get binColourNote =>
+      'Bin colours can differ by city. If your local body uses other colours, follow those.';
 
   @override
   String confidenceWords(String confidence) {

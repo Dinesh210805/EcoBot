@@ -191,11 +191,11 @@ code("""
 BIN_TABLE = {
     "wet_waste": ("green", "Wet Waste"),
     "dry_waste": ("blue", "Dry Recyclable"),
-    "hazardous": ("red", "Hazardous Waste"),
-    "e_waste": ("red", "E-Waste"),
-    "sanitary": ("black", "Sanitary Waste"),
-    "construction": ("grey", "C&D Waste"),
-    "non_recyclable": ("grey", "Non-Recyclable Reject"),
+    "hazardous": ("black", "Special Care Waste"),
+    "e_waste": ("black", "E-Waste"),
+    "sanitary": ("red", "Sanitary Waste"),
+    "construction": ("grey", "Building Waste"),
+    "non_recyclable": ("blue", "Dry Waste, Not Recyclable"),
     "unknown": ("unknown", "Needs Clarification"),
 }
 CONFIDENCES = ("high", "medium", "low")

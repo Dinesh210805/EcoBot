@@ -29,7 +29,7 @@ void main() {
     test('keeps the closed category when the cut-off fires', () {
       final answer = GemmaService.answerFrom(null, cutInReason);
       expect(answer?['category'], 'hazardous');
-      expect(answer?['bin_color'], 'red');
+      expect(answer?['bin_color'], 'black');
       expect(answer?['reply'], 'Keep it out of the bin.');
     });
 
@@ -51,7 +51,7 @@ void main() {
         'ignored',
       );
       expect(answer?['reason'], 'Batteries leak.');
-      expect(answer?['bin_label'], 'Hazardous Waste');
+      expect(answer?['bin_label'], 'Special Care Waste');
     });
 
     test('a finished but broken answer falls back to what it decided', () {

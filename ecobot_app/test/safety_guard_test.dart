@@ -23,7 +23,7 @@ void main() {
     'mosquito coil': 'hazardous',
     'used diaper': 'sanitary',
     'sanitary pad': 'sanitary',
-    'used syringe': 'sanitary',
+    'used syringe': 'hazardous',
   };
 
   const ordinary = <String>[

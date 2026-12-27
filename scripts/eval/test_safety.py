@@ -41,7 +41,9 @@ FLAGGED_ITEMS = [
     ("mosquito coil", "hazardous"),
     ("used diaper", "sanitary"),
     ("sanitary pad", "sanitary"),
-    ("used syringe", "sanitary"),
+    ("used syringe", "hazardous"),
+    ("insulin needle", "hazardous"),
+    ("blood-stained gauze", "hazardous"),
 ]
 
 SAFE_ITEMS = [

@@ -38,11 +38,11 @@ AMBIGUOUS: list[tuple[str, str, str, list[Resolution]]] = [
     ]),
     ("box", "dry_waste", "Is it a cardboard carton, a plastic container, or a thermocol packing box?", [
         ("cardboard box", "dry_waste", "Corrugated cardboard is high-value scrap for the kabadiwala.", "Flatten, remove tape and staples, keep dry"),
-        ("thermocol box", "non_recyclable", "Expanded polystyrene has almost no resale value and is rejected by most ULBs.", "Break down to reduce volume, dispose in the grey bin"),
+        ("thermocol box", "non_recyclable", "Expanded polystyrene has almost no resale value and is rejected by most ULBs.", "Break down to reduce volume, put it in the blue bin"),
         ("pizza box", "non_recyclable", "Grease soaks into the fibre and contaminates the whole paper bale.", "Tear off and recycle the clean lid, bin the greasy base"),
     ]),
     ("wrapper", "non_recyclable", "Is it a single-layer plastic wrapper or a shiny multi-layer packet like chips or gutkha?", [
-        ("chips packet", "non_recyclable", "Metallised multi-layer plastic cannot be separated into its layers.", "Shake out crumbs, flatten, grey bin"),
+        ("chips packet", "non_recyclable", "Metallised multi-layer plastic cannot be separated into its layers.", "Shake out crumbs, flatten, blue bin"),
         ("bread wrapper", "dry_waste", "Single-layer LDPE film is recyclable where film collection exists.", "Shake clean and bundle with other soft plastics"),
     ]),
     ("battery", "hazardous", "Is it a single-use cell like AA, or a rechargeable pack out of a phone or laptop?", [
@@ -50,36 +50,36 @@ AMBIGUOUS: list[tuple[str, str, str, list[Resolution]]] = [
         ("laptop battery", "e_waste", "Lithium-ion packs are e-waste and are a fire risk when punctured.", "Do not puncture, hand to a CPCB-authorised e-waste collector"),
     ]),
     ("bulb", "e_waste", "Is it a filament bulb, a CFL tube, or an LED bulb?", [
-        ("filament bulb", "non_recyclable", "A plain incandescent bulb has no circuit and no recoverable value.", "Wrap in paper so it does not cut anyone, grey bin"),
+        ("filament bulb", "non_recyclable", "A plain incandescent bulb has no circuit and no recoverable value.", "Wrap in paper so it does not cut anyone, blue bin"),
         ("CFL tube", "hazardous", "CFLs contain mercury vapour and must never be broken in a household bin.", "Keep intact, take to a mercury-waste collection point"),
         ("LED bulb", "e_waste", "LED bulbs contain a driver circuit, which makes them e-waste.", "Hand to an e-waste collector, do not smash"),
     ]),
     ("carpet", "construction", "Is it a small washable rug or wall-to-wall flooring being ripped out?", [
-        ("old door mat", "non_recyclable", "A small synthetic mat is mixed-fibre reject.", "Shake out grit and dispose in the grey bin"),
+        ("old door mat", "non_recyclable", "A small synthetic mat is mixed-fibre reject.", "Shake out grit and put it in the blue bin"),
         ("wall to wall carpet removed during renovation", "construction", "Flooring removed during renovation falls under C&D waste rules.", "Roll and book a C&D collection slot with your ULB"),
     ]),
     ("bathroom products", "unknown", "Which item exactly — a shampoo bottle, a used razor, a toothbrush, or old sanitaryware?", [
         ("empty shampoo bottle", "dry_waste", "Rinsed HDPE bottles are accepted as dry recyclables.", "Rinse, remove the pump, crush"),
-        ("used razor", "sanitary", "Blades are a sharps hazard for waste pickers.", "Wrap the head in thick paper, mark it, black bin"),
+        ("used razor", "sanitary", "Blades are a sharps hazard for waste pickers.", "Wrap the head in thick paper, mark it, red bin"),
         ("old wash basin", "construction", "Ceramic sanitaryware is C&D waste, not dry recyclable.", "Book a C&D pickup, do not put in the blue bin"),
     ]),
     ("tube", "unknown", "Do you mean a toothpaste tube, a CFL tube light, or a cycle tyre tube?", [
-        ("toothpaste tube", "non_recyclable", "Toothpaste tubes are aluminium-plastic laminate with paste residue.", "Squeeze empty, flatten, grey bin"),
+        ("toothpaste tube", "non_recyclable", "Toothpaste tubes are aluminium-plastic laminate with paste residue.", "Squeeze empty, flatten, blue bin"),
         ("tube light", "hazardous", "Fluorescent tubes contain mercury and must stay unbroken.", "Keep intact and take to a hazardous drop-off"),
         ("cycle tube", "non_recyclable", "Rubber tubes are usually repaired or sold to a puncture shop rather than binned.", "Offer to a puncture repair shop before discarding"),
     ]),
     ("cup", "dry_waste", "Is it a clean paper cup, a used tea cup, or a kulhad?", [
         ("clean paper cup", "dry_waste", "Unused paper cups still count as clean fibre.", "Stack and keep dry"),
-        ("used chai cup", "non_recyclable", "The plastic lining plus tea residue makes it a reject.", "Drain fully, grey bin"),
+        ("used chai cup", "non_recyclable", "The plastic lining plus tea residue makes it a reject.", "Drain fully, blue bin"),
         ("kulhad", "wet_waste", "Unglazed clay is inert and breaks down; many ULBs accept it with wet waste.", "Break into pieces, green bin or garden soil"),
     ]),
     ("mask", "sanitary", "Is it a used disposable mask or an unused cloth one you are throwing out?", [
-        ("used surgical mask", "sanitary", "Used masks are treated as sanitary waste after COVID-era ULB rules.", "Fold inwards, wrap in paper, black bin"),
+        ("used surgical mask", "sanitary", "Used masks are treated as sanitary waste after COVID-era ULB rules.", "Fold inwards, wrap in paper, red bin"),
         ("old cloth mask", "dry_waste", "Clean cloth can go with textile scrap.", "Wash before handing to a textile collector"),
     ]),
     ("packet", "non_recyclable", "Is it a milk packet, a shiny snack packet, or a paper packet?", [
         ("milk packet", "dry_waste", "Rinsed LDPE milk pouches are collected for recycling in most Indian cities.", "Cut open, rinse, dry, bundle"),
-        ("gutkha packet", "non_recyclable", "Metallised sachets are multi-layer reject.", "Grey bin, never litter"),
+        ("gutkha packet", "non_recyclable", "Metallised sachets are multi-layer reject.", "Blue bin, never litter"),
     ]),
     ("charger", "e_waste", "Is the charger itself broken, or only the cable?", [
         ("broken phone charger", "e_waste", "Any adapter contains a circuit board and is e-waste.", "Hand to a CPCB-authorised e-waste collector"),
@@ -87,7 +87,7 @@ AMBIGUOUS: list[tuple[str, str, str, list[Resolution]]] = [
     ]),
     ("medicine", "hazardous", "Is it expired tablets, a syrup bottle, or used injection sharps?", [
         ("expired tablets", "hazardous", "Expired drugs must not be flushed or binned; they contaminate water.", "Return to a pharmacy take-back scheme"),
-        ("used syringe", "sanitary", "Sharps are biomedical waste and a direct injury risk.", "Use a puncture-proof container, hand to a clinic"),
+        ("used syringe", "hazardous", "Used needles and syringes are special care waste and a direct injury risk.", "Use a puncture-proof container, hand to a clinic"),
     ]),
     ("plant waste", "wet_waste", "Is it kitchen vegetable scraps or garden trimmings like branches?", [
         ("vegetable peels", "wet_waste", "Kitchen organics compost quickly.", "Drain excess water, green bin or home compost"),
@@ -107,16 +107,16 @@ AMBIGUOUS: list[tuple[str, str, str, list[Resolution]]] = [
 VERNACULAR: list[tuple[str, str, str, list[str]]] = [
     ("gatta / gattha (cardboard)", "dry_waste", "Gattha is corrugated cardboard and sells well to the kabadiwala.", ["Flatten and keep dry", "Weigh and sell as scrap"]),
     ("raddi (old newspaper)", "dry_waste", "Raddi is the classic kabadiwala item and is fully recyclable.", ["Bundle and tie", "Sell by weight"]),
-    ("thermocol", "non_recyclable", "Thermocol is expanded polystyrene with almost no recycling route in India.", ["Break into small pieces", "Grey bin"]),
+    ("thermocol", "non_recyclable", "Thermocol is expanded polystyrene with almost no recycling route in India.", ["Break into small pieces", "Blue bin"]),
     ("sabzi ka chhilka (vegetable peels)", "wet_waste", "Vegetable peel is wet waste and composts easily.", ["Drain water", "Green bin or compost"]),
     ("agarbatti ash", "wet_waste", "Incense ash is inert organic matter suitable for compost or soil.", ["Cool completely", "Mix into garden soil"]),
     ("puja flowers / nirmalya", "wet_waste", "Offered flowers are organic and are increasingly composted rather than immersed.", ["Remove plastic and thread", "Green bin or temple compost"]),
     ("kulhad", "wet_waste", "Unglazed clay cups are inert and break down in soil.", ["Break into pieces", "Green bin"]),
-    ("supari / gutkha pouch", "non_recyclable", "Metallised sachets are multi-layer plastic with no recycling route.", ["Flatten", "Grey bin"]),
+    ("supari / gutkha pouch", "non_recyclable", "Metallised sachets are multi-layer plastic with no recycling route.", ["Flatten", "Blue bin"]),
     ("dabba (steel tiffin)", "dry_waste", "Steel is valuable scrap; sell it rather than binning it.", ["Clean and dry", "Sell to kabadiwala"]),
     ("plastic ki thaili (carry bag)", "dry_waste", "Clean single-layer carry bags are collected as soft plastic film.", ["Shake clean", "Bundle with other bags"]),
     ("tel ka dabba (used oil tin)", "dry_waste", "Tin plate is recyclable once the oil residue is drained.", ["Drain fully", "Wipe out and sell as metal scrap"]),
-    ("kachra from sweeping (dust and grit)", "non_recyclable", "Sweeping dust is inert reject and cannot be composted or recycled.", ["Bag it so it does not blow about", "Grey bin"]),
+    ("kachra from sweeping (dust and grit)", "non_recyclable", "Sweeping dust is inert reject and cannot be composted or recycled.", ["Bag it so it does not blow about", "Blue bin"]),
     ("nariyal ka khol (coconut shell)", "wet_waste", "Coconut shell is biodegradable and is also used as fuel or craft material.", ["Dry it out", "Compost or give for fuel use"]),
     ("chunni / old clothes", "dry_waste", "Textiles are collected separately for reuse rather than landfilled.", ["Wash and fold", "Give to a textile collector or donate"]),
     ("bijli ka meter (old electricity meter)", "e_waste", "Meters contain circuit boards and are e-waste.", ["Do not dismantle", "Hand to a CPCB-authorised collector"]),
@@ -234,9 +234,9 @@ FOLLOW_UPS: list[FollowUp] = [
     ("glass jar of pickle", "what about the metal lid?", "metal jar lid", "dry_waste", "Metal lids are good scrap. Blue bin, or sell them with your metal.", ["Wipe off the oil"]),
     ("old phone", "and its charger?", "phone charger", "e_waste", "The charger is e-waste too, so keep it with the phone for an e-waste collector.", ["Keep the cable with it", "Hand to a CPCB-authorised collector"]),
     ("old phone", "what about the box it came in?", "phone box", "dry_waste", "The cardboard box is easy, that one's recyclable. Blue bin.", ["Remove the plastic tray", "Flatten it"]),
-    ("milk packet", "and if I don't wash it?", "unwashed milk packet", "non_recyclable", "Unwashed, the milk goes sour and spoils the rest, so it becomes a reject. Grey bin.", ["Next time, rinse and dry it"]),
+    ("milk packet", "and if I don't wash it?", "unwashed milk packet", "non_recyclable", "Unwashed, the milk goes sour and spoils the rest, so it becomes a reject. Blue bin.", ["Next time, rinse and dry it"]),
     ("chai cup", "and a clean one?", "clean paper cup", "dry_waste", "A clean, dry paper cup can go in the blue bin.", ["Keep it dry"]),
-    ("banana peel", "and the sticker on it?", "fruit sticker", "non_recyclable", "That tiny sticker is plastic, so peel it off for the grey bin.", ["Peel it off before composting"]),
+    ("banana peel", "and the sticker on it?", "fruit sticker", "non_recyclable", "That tiny sticker is plastic, so peel it off for the blue bin.", ["Peel it off before composting"]),
     ("paint tin", "what if it's empty and dry?", "empty dry paint tin", "dry_waste", "Fully empty and dried out, the metal tin can be recycled. Blue bin.", ["Make sure no wet paint is left"]),
     ("pizza box", "banana peel", "banana peel", "wet_waste", "Banana peel is easy, it goes in the green wet-waste bin.", ["Compost it if you can"]),
     ("old phone", "used AA battery", "used AA battery", "hazardous", "Careful with that battery, it's hazardous. Keep it out of the regular bins.", ["Tape both ends", "Hand to a hazardous-waste collection point"]),

@@ -223,14 +223,20 @@ abstract class AppLocalizations {
   /// No description provided for @binName.
   ///
   /// In en, this message translates to:
-  /// **'{category, select, wet_waste{Wet waste (kitchen)} dry_waste{Dry waste (recyclable)} hazardous{Hazardous} e_waste{E-waste} sanitary{Sanitary} construction{Construction debris} non_recyclable{Reject (not recyclable)} other{Not sure yet}}'**
+  /// **'{category, select, wet_waste{Wet waste (kitchen)} dry_waste{Dry waste (recyclable)} hazardous{Special care (hazardous)} e_waste{E-waste} sanitary{Sanitary} construction{Building waste} non_recyclable{Dry waste (not recyclable)} other{Not sure yet}}'**
   String binName(String category);
 
   /// No description provided for @binColourName.
   ///
   /// In en, this message translates to:
-  /// **'{colour, select, green{Green bin} blue{Blue bin} red{Red bin} black{Black bin} grey{Grey bin} other{No bin yet}}'**
+  /// **'{colour, select, green{Green bin} blue{Blue bin} red{Red bin} black{Black bin} grey{Keep separate} other{No bin yet}}'**
   String binColourName(String colour);
+
+  /// No description provided for @binColourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bin colours can differ by city. If your local body uses other colours, follow those.'**
+  String get binColourNote;
 
   /// No description provided for @confidenceWords.
   ///

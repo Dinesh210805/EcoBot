@@ -37,7 +37,8 @@ def main() -> None:
         if len(row["messages"]) > 3:
             continue
         gold = extract_json(row["messages"][-1]["content"]) or {}
-        item = row["messages"][-2]["content"].rsplit("Item:", 1)[-1].strip()
+        item = row["messages"][-2]["content"].rsplit("Item:", 1)[-1]
+        item = item.removesuffix("Answer in English.").strip()
         golden.append({
             "item": item,
             "category": gold.get("category"),

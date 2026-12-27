@@ -24,9 +24,10 @@
   "modelBusyBanner": "The offline model is getting ready. Answers come from the built-in list until then.",
   "getModel": "Get it",
 
-  "binName": "{category, select, wet_waste{Wet waste (kitchen)} dry_waste{Dry waste (recyclable)} hazardous{Hazardous} e_waste{E-waste} sanitary{Sanitary} construction{Construction debris} non_recyclable{Reject (not recyclable)} other{Not sure yet}}",
+  "binName": "{category, select, wet_waste{Wet waste (kitchen)} dry_waste{Dry waste (recyclable)} hazardous{Special care (hazardous)} e_waste{E-waste} sanitary{Sanitary} construction{Building waste} non_recyclable{Dry waste (not recyclable)} other{Not sure yet}}",
   "@binName": {"placeholders": {"category": {"type": "String"}}},
-  "binColourName": "{colour, select, green{Green bin} blue{Blue bin} red{Red bin} black{Black bin} grey{Grey bin} other{No bin yet}}",
+  "binColourName": "{colour, select, green{Green bin} blue{Blue bin} red{Red bin} black{Black bin} grey{Keep separate} other{No bin yet}}",
+  "binColourNote": "Bin colours can differ by city. If your local body uses other colours, follow those.",
   "@binColourName": {"placeholders": {"colour": {"type": "String"}}},
   "confidenceWords": "{confidence, select, high{Sure} medium{Fairly sure} other{Not sure}}",
   "@confidenceWords": {"placeholders": {"confidence": {"type": "String"}}},

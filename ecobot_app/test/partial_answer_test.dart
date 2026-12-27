@@ -77,7 +77,7 @@ void main() {
         '"confidence": "high", "reply": "Please keep it out',
       ).toAnswer();
       expect(answer?['category'], 'hazardous');
-      expect(answer?['bin_color'], 'red');
+      expect(answer?['bin_color'], 'black');
       expect(answer?['item'], 'AA battery');
       expect(
         answer?['special_facility_required'],

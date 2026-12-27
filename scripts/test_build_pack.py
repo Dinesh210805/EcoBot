@@ -54,6 +54,13 @@ def test_bad_category_fails():
     assert any("'plastic'" in e for e in errors)
 
 
+def test_text_naming_another_bin_fails():
+    wrong = {**item("diaper", "sanitary"), "steps": ["Dispose in black bin"]}
+    assert any("goes to red" in e for e in validate(pack(items=[wrong])))
+    right = {**wrong, "steps": ["Dispose in the red sanitary bin", "Mark RED X on pack"]}
+    assert validate(pack(items=[right])) == []
+
+
 def test_dangling_alias_fails():
     errors = validate(pack(items=[item("x")], aliases=[{"alias": "y", "item": "nope"}]))
     assert any("nope" in e for e in errors)

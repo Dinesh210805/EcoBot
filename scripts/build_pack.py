@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -23,7 +24,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "finetune"))
 sys.path.insert(0, str(ROOT / "scripts" / "eval"))
 
 from retrieval_eval import build_corpus  # noqa: E402
-from schema import CLASSIFIABLE  # noqa: E402
+from schema import BIN_TABLE, CLASSIFIABLE  # noqa: E402
 
 DATA = ROOT / "data"
 PACK_SRC = DATA / "pack"
@@ -237,6 +238,21 @@ def _validate_items(pack: dict) -> list[str]:
     return errors
 
 
+_BIN_WORDS = re.compile(r"\b(green|blue|red|black|grey|gray)\b(?:\W+\w+){0,2}?\W+bin\b", re.IGNORECASE)
+
+
+def _validate_bin_words(items: list[dict]) -> list[str]:
+    """An item's own text may name only the bin its category goes to."""
+    errors = []
+    for item in items:
+        expected = BIN_TABLE.get(item["category"], ("", ""))[0]
+        text = " ".join([item["reason"] or "", item["safety_notes"] or "", *item["steps"]])
+        errors += [f"item '{item['name']}': text says {found.lower()} bin, but "
+                   f"{item['category']} goes to {expected}"
+                   for found in _BIN_WORDS.findall(text) if found.lower() != expected]
+    return errors
+
+
 def _validate_facility(f: dict) -> list[str]:
     errors = []
     name = f["name"]
@@ -255,7 +271,7 @@ def _validate_facility(f: dict) -> list[str]:
 
 def validate(pack: dict) -> list[str]:
     """Every rule a pack must meet before it ships; returns all errors, empty when valid."""
-    errors = _validate_items(pack)
+    errors = _validate_items(pack) + _validate_bin_words(pack["items"])
     ids = [d["id"] for d in pack["documents"]]
     if len(ids) != len(set(ids)):
         errors.append("document ids are not unique")

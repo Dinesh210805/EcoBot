@@ -72,16 +72,17 @@ HAZARDOUS_TERMS = (
     r"\bbatter(y|ies)\b", r"pencil cell", r"button cell", r"\baa cell", r"\baaa cell",
     r"car batter", r"lead acid",
     r"chemical", r"corrosive", r"flammable", r"toxic",
+    # Special care waste by name in the SWM Rules, 2026, rule 3(1)(zx).
+    r"syringe", r"lancet", r"\bsharps\b", r"gauze",
+    # "needle" alone matches "pine needles", which are garden waste, so the
+    # medical sense needs its context.
+    r"(used|syringe|injection|insulin|hypodermic|sewing) needle",
 )
 
 SANITARY_TERMS = (
     r"diaper", r"nappy", r"sanitary (pad|napkin)", r"tampon", r"menstrual",
-    r"condom", r"bandage", r"gauze", r"\bdressing\b", r"used mask", r"face mask",
-    r"\brazor\b", r"\bblade", r"syringe", r"lancet", r"\bsharps\b",
-    # "needle" alone matched "pine needles and branches from the Christmas
-    # tree" in the corpus audit — garden waste routed to the sanitary bin.
-    # Medical needles are always qualified in practice, so require the context.
-    r"(syringe|injection|insulin|hypodermic|sewing) needle",
+    r"condom", r"bandage", r"\bdressing\b", r"used mask", r"face mask",
+    r"\brazor\b", r"\bblade",
     r"used cotton", r"earbud swab", r"pregnancy test",
 )
 
@@ -184,12 +185,12 @@ _STEPS = {
         "Hand to a CPCB-authorised e-waste collector",
     ],
     "hazardous": [
-        "Keep in its original container",
-        "Do not pour into a drain or bin",
-        "Take to a hazardous waste collection point",
+        "Keep it in a closed, hard container",
+        "Do not pour it out or mix it with other waste",
+        "Hand it over separately as special care waste",
     ],
     "sanitary": [
         "Wrap in paper or a sealed bag",
-        "Place in the black sanitary bin",
+        "Place in the red sanitary bin",
     ],
 }

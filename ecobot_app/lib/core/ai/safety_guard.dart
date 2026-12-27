@@ -95,31 +95,28 @@ class SafetyGuard {
     _SafetyFamily(
       key: 'hazardous',
       pattern: RegExp(
-        r'\bpaint\b|thinner|turpentine|solvent|varnish|lacquer|\bacid\b|bleach|phenyl|harpic|drain cleaner|caustic|pesticide|insecticide|herbicide|weedicide|rat poison|mosquito (coil|repellent|liquid)|naphthalene|kerosene|petrol|diesel|engine oil|motor oil|lubricant|\bmedicine|tablets?\b|capsule|syrup bottle|expired (drug|medicine|tablet)|ointment|injection vial|\bampoule|mercury|thermometer|\bcfl\b|tube ?light|fluorescent|aerosol|spray can|deodorant can|\blighter\b|nail ?polish|remover|\bfirework|cracker|gun ?powder|\bbatter(y|ies)\b|pencil cell|button cell|\baa cell|\baaa cell|car batter|lead acid|chemical|corrosive|flammable|toxic',
+        r'\bpaint\b|thinner|turpentine|solvent|varnish|lacquer|\bacid\b|bleach|phenyl|harpic|drain cleaner|caustic|pesticide|insecticide|herbicide|weedicide|rat poison|mosquito (coil|repellent|liquid)|naphthalene|kerosene|petrol|diesel|engine oil|motor oil|lubricant|\bmedicine|tablets?\b|capsule|syrup bottle|expired (drug|medicine|tablet)|ointment|injection vial|\bampoule|mercury|thermometer|\bcfl\b|tube ?light|fluorescent|aerosol|spray can|deodorant can|\blighter\b|nail ?polish|remover|\bfirework|cracker|gun ?powder|\bbatter(y|ies)\b|pencil cell|button cell|\baa cell|\baaa cell|car batter|lead acid|chemical|corrosive|flammable|toxic|syringe|lancet|\bsharps\b|gauze|(used|syringe|injection|insulin|hypodermic|sewing) needle',
         caseSensitive: false,
       ),
       note:
           'Hazardous material. Keep away from children and never pour into a drain.',
       safeDestinations: {'e_waste', 'hazardous'},
       steps: [
-        'Keep in its original container',
-        'Do not pour into a drain or bin',
-        'Take to a hazardous waste collection point',
+        'Keep it in a closed, hard container',
+        'Do not pour it out or mix it with other waste',
+        'Hand it over separately as special care waste',
       ],
       needsFacility: true,
     ),
     _SafetyFamily(
       key: 'sanitary',
       pattern: RegExp(
-        r'diaper|nappy|sanitary (pad|napkin)|tampon|menstrual|condom|bandage|gauze|\bdressing\b|used mask|face mask|\brazor\b|\bblade|syringe|lancet|\bsharps\b|(syringe|injection|insulin|hypodermic|sewing) needle|used cotton|earbud swab|pregnancy test',
+        r'diaper|nappy|sanitary (pad|napkin)|tampon|menstrual|condom|bandage|\bdressing\b|used mask|face mask|\brazor\b|\bblade|used cotton|earbud swab|pregnancy test',
         caseSensitive: false,
       ),
       note: 'Wrap securely before disposal to protect waste handlers.',
       safeDestinations: {'hazardous', 'non_recyclable', 'sanitary'},
-      steps: [
-        'Wrap in paper or a sealed bag',
-        'Place in the black sanitary bin',
-      ],
+      steps: ['Wrap in paper or a sealed bag', 'Place in the red sanitary bin'],
       needsFacility: false,
     ),
   ];

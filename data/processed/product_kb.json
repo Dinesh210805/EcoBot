@@ -16,7 +16,7 @@
   },
   {
     "id": "prod_004",
-    "text": "Parle-G and other biscuit wrappers are multi-layer plastic packaging (BOPP/metallised film). They are not recyclable through standard streams. Place in the grey non-recyclable bin.",
+    "text": "Parle-G and other biscuit wrappers are multi-layer plastic packaging (BOPP/metallised film). They are not recyclable through standard streams. Place in the blue dry-waste bin.",
     "metadata": {"brand": "Parle", "category": "non_recyclable", "recyclable": false}
   },
   {
@@ -31,7 +31,7 @@
   },
   {
     "id": "prod_007",
-    "text": "Hindustan Unilever's Surf Excel and Rin detergent pouches are multi-layer flexible plastics — not recyclable via blue-bin stream. HUL participates in EPR-mandated collection; look for local take-back events.",
+    "text": "Hindustan Unilever's Surf Excel and Rin detergent pouches are multi-layer flexible plastics — not recyclable, but still dry waste for the blue bin. HUL participates in EPR-mandated collection; look for local take-back events.",
     "metadata": {"brand": "Hindustan Unilever", "category": "non_recyclable", "recyclable": false}
   },
   {
@@ -41,7 +41,7 @@
   },
   {
     "id": "prod_009",
-    "text": "Nokia and HMD phones are covered under E-Waste Management Rules 2016. They can be returned at Nokia/HMD service centres or authorised e-waste collection points for safe recycling.",
+    "text": "Nokia and HMD phones are covered under India's E-Waste (Management) Rules. They can be returned at Nokia/HMD service centres or authorised e-waste collection points for safe recycling.",
     "metadata": {"brand": "Nokia", "category": "e_waste", "recyclable": true}
   },
   {
@@ -56,7 +56,7 @@
   },
   {
     "id": "prod_012",
-    "text": "Asian Paints tins that are fully dry and empty can be placed in the metal recycling stream (dry-waste bin). Tins with liquid paint are hazardous waste and must go to a CPCB-authorised facility.",
+    "text": "Asian Paints and other discarded paint tins are special care waste under the SWM Rules, 2026. Keep the lid on and hand them over separately; never pour paint down a drain.",
     "metadata": {"brand": "Asian Paints", "category": "hazardous", "recyclable": false}
   },
   {
@@ -71,7 +71,7 @@
   },
   {
     "id": "prod_015",
-    "text": "Colgate and Dabur toothpaste tubes are multi-layer plastic and aluminium laminates — not recyclable in standard streams. Place in the grey non-recyclable bin. Both brands have EPR commitments in India.",
+    "text": "Colgate and Dabur toothpaste tubes are multi-layer plastic and aluminium laminates — not recyclable in standard streams. Place in the blue dry-waste bin. Both brands have EPR commitments in India.",
     "metadata": {"brand": "Colgate/Dabur", "category": "non_recyclable", "recyclable": false}
   },
   {
@@ -91,7 +91,7 @@
   },
   {
     "id": "prod_019",
-    "text": "Duracell and Eveready alkaline batteries (AA, AAA, 9V) contain manganese dioxide and zinc. They are classified as solid waste — not hazardous — in India and can go in the dry-waste bin if no battery collection point is nearby. Prefer collection points where available.",
+    "text": "Duracell and Eveready alkaline batteries (AA, AAA, 9V) contain manganese dioxide and zinc. Waste batteries are special care waste under the SWM Rules, 2026. Never put them in the dry-waste bin. Tape the ends and hand them over separately.",
     "metadata": {"brand": "Duracell/Eveready", "category": "dry_waste", "recyclable": false}
   },
   {
@@ -156,12 +156,12 @@
   },
   {
     "id": "prod_032",
-    "text": "Maruti and Tata car tyres are hazardous waste under CPCB norms. Tyres can be retreaded, converted to rubber crumb for road surfacing, or used in civil construction. Return to authorised dealers or tyre collection centres.",
+    "text": "Maruti and Tata car tyres have their own take-back rules, so leave old ones with the dealer. Tyres can be retreaded, converted to rubber crumb for road surfacing, or used in civil construction. Return to authorised dealers or tyre collection centres.",
     "metadata": {"brand": "Maruti/Tata", "category": "hazardous", "recyclable": true}
   },
   {
     "id": "prod_033",
-    "text": "Cadbury Dairy Milk and 5 Star chocolate wrappers are aluminium-plastic laminate (non-recyclable). Place in the grey non-recyclable bin. Cadbury India has EPR commitments but no consumer take-back scheme yet.",
+    "text": "Cadbury Dairy Milk and 5 Star chocolate wrappers are aluminium-plastic laminate (non-recyclable). Place in the blue dry-waste bin. Cadbury India has EPR commitments but no consumer take-back scheme yet.",
     "metadata": {"brand": "Cadbury/Mondelez", "category": "non_recyclable", "recyclable": false}
   },
   {

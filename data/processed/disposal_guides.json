@@ -6,8 +6,8 @@
       "Polymethyl Methacrylate (PMMA)"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Acrylic plaques and awards are not typically accepted by local transfer stations and require special recycling facilities, but they can be recycled through industrial recycling processes that break down the plastic through pyrolysis.",
     "preparation_steps": [
@@ -25,8 +25,8 @@
       "Spray Cans"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Household Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Aerosol cans are made of high-value metals like aluminum or steel that can be infinitely recycled, but their pressurized air and potentially hazardous contents require special handling and disposal.",
     "preparation_steps": [
@@ -87,8 +87,8 @@
       "Antifreeze"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Many automotive fluids like transmission fluid, power steering fluid, gear oil, motor oil, and antifreeze can be processed and recycled into new fluids, preserving local water and soil health by keeping them out of landfills and drains.",
     "preparation_steps": [
@@ -153,8 +153,8 @@
       "auto batteries"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Car batteries contain lead and other hazardous materials that can be recycled and reused, with a recycling rate of 98 to 99 percent in the U.S.",
     "preparation_steps": [
@@ -193,7 +193,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Carpet is made of complex fibers and multiple components, making it difficult to break down in landfills, but it can be recycled into new products.",
     "preparation_steps": [
@@ -236,7 +236,7 @@
       "video tapes"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "They contain a mixture of different plastic resins and have limited recycling markets, but can be recycled through specialized facilities.",
@@ -256,7 +256,7 @@
       "Smartphones"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Cell phones contain hazardous materials like lithium-ion batteries and electronic components that require special handling and recycling.",
@@ -275,8 +275,8 @@
       "Compact Fluorescent Lightbulbs"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "CFLs contain 4 milligrams of mercury, which is harmless when the bulb is intact but potentially toxic if the bulb breaks in a landfill and enters the water stream, so recycling them is crucial to prevent mercury pollution and conserve this precious metal.",
     "preparation_steps": [
@@ -296,7 +296,7 @@
     ],
     "category": "wet_waste",
     "bin_color": "green",
-    "bin_label": "Yard Waste",
+    "bin_label": "Wet Waste",
     "recyclable": true,
     "reason": "Christmas trees can be recycled into mulch, which is often provided free of charge to citizens for their gardens, and helps to reduce the production of methane in landfills.",
     "preparation_steps": [
@@ -338,7 +338,7 @@
       "computer screens"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Computer monitors contain toxic metals like lead and mercury that require special handling and recycling to prevent environmental contamination.",
@@ -358,7 +358,7 @@
       "Desktop Computers"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Computers contain valuable metals like gold, silver, and platinum that can be recovered and reused. They also contain hazardous materials that require special handling.",
@@ -378,7 +378,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Construction waste can be recycled, but it's often bulky and heavy, so it's best to check local options for curbside recycling or use a service that sorts and recycles it for you.",
     "preparation_steps": [
@@ -457,8 +457,8 @@
       "TV Dinner Boxes"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "The plastic coating on frozen food boxes makes the paperboard underneath impossible to recycle in the standard pulp process.",
     "preparation_steps": [
@@ -476,8 +476,8 @@
       "Old furniture"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Bulk Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Furniture is not typically recyclable, but can be donated or repaired if possible. As a last resort, it can be recycled as bulk waste.",
     "preparation_steps": [
@@ -521,8 +521,8 @@
       "Cleaning Supplies"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Household cleaners can be hazardous to the environment if disposed of improperly. Check the label or contact your local household hazardous waste facility for proper disposal instructions.",
     "preparation_steps": [
@@ -541,8 +541,8 @@
       "Mercury Products"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Household Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Mercury-containing products are not recyclable, but can be disposed of through local household hazardous waste facilities or events.",
     "preparation_steps": [
@@ -561,7 +561,7 @@
       "Audio receivers/amplifiers"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Large electronics contain hazardous metals like lead and mercury, which are toxic if released in the environment. Recycling them helps to prevent environmental pollution.",
@@ -582,7 +582,7 @@
       "Light Emitting Diode Bulbs"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "The glass, metal, and plastic used in LED bulbs are recyclable, and reusing these finite, non-renewable resources helps conserve the EarthÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¾Ãƒâ€šÃ‚Â¢s resources and reduces the volume of waste sent to landfills.",
@@ -602,8 +602,8 @@
       "Sleeping mattresses"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Mattresses are typically too large and complex for curbside recycling, but can be recycled through specialized programs.",
     "preparation_steps": [
@@ -625,8 +625,8 @@
       "Syringes"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Medical sharps are biohazardous and require special handling to prevent injury and infection.",
     "preparation_steps": [
@@ -645,8 +645,8 @@
       "Oil Filter Recycling"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Used motor oil and filters can be recycled to conserve natural resources, reduce energy consumption, and prevent water pollution. Recycling these products also helps to recover valuable materials like steel from oil filters.",
     "preparation_steps": [
@@ -667,8 +667,8 @@
       "Alkyd Paint"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Household Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Proper disposal of paint is necessary to prevent environmental pollution and protect public health. Different types of paint require different disposal methods, so it's essential to know the type of paint you have before recycling or disposing of it.",
     "preparation_steps": [
@@ -709,8 +709,8 @@
       "Soda Cups"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Unfortunately, recycling at this point is basically nonexistent in the U.S. due to the plastic lining that can't be easily separated during the recycling process.",
     "preparation_steps": [
@@ -770,8 +770,8 @@
       "Empty Pesticide Containers"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Pesticide containers can be recycled, but they require special treatment and cannot be tossed into your curbside bin. They are typically triple-rinsed and then processed or shipped to a facility equipped to handle the plastic.",
     "preparation_steps": [
@@ -809,8 +809,8 @@
       "Cushions"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Most recycling programs do not accept pillows in curbside bins due to contamination concerns and limited recycling options.",
     "preparation_steps": [
@@ -892,8 +892,8 @@
       "Spent Battery"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Rechargeable batteries contain potentially dangerous chemicals and should be recycled to reclaim useful materials and ensure proper handling.",
     "preparation_steps": [
@@ -933,7 +933,7 @@
       "Small Electronics"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Most small appliances are mainly composed of metal, like steel, and have useful materials that are pretty easy to recycle.",
@@ -957,7 +957,7 @@
       "Digital Cameras"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Small electronics contain heavy metals and other hazardous materials that can contaminate soil and water if not disposed of properly. Recycling them helps to conserve natural resources and reduce waste.",
@@ -999,8 +999,8 @@
       "Expired Medicines"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Medications are hazardous and require special disposal to prevent harm to humans and the environment.",
     "preparation_steps": [
@@ -1039,8 +1039,8 @@
       "CFLs"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Household Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Fluorescent tubes contain hazardous materials like mercury, which can be extracted and reused, and also contain valuable materials like aluminum and glass.",
     "preparation_steps": [
@@ -1079,7 +1079,7 @@
       "Printer Cartridges"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Ink cartridges contain hazardous materials like ink and metal, and can be reused or recycled to conserve natural resources and reduce landfill waste.",
@@ -1099,7 +1099,7 @@
       "Household Appliances"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Large appliances contain recyclable metals and hazardous materials like Freon, which must be handled properly to prevent environmental harm.",
@@ -1165,8 +1165,8 @@
       "EPS"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Unfortunately, you can't 'un-expand' foam plastic, and that limits the recycling market for this material.",
     "preparation_steps": [
@@ -1205,7 +1205,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Asphalt shingles can be recycled into asphalt pavement for roadways, reducing waste and conserving natural resources.",
     "preparation_steps": [
@@ -1220,8 +1220,8 @@
     "item": "Tires",
     "aliases": [],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Tires can be recycled into various products, and improper disposal can lead to environmental issues such as attracting rodents and mosquitoes, contributing to methane emissions, and creating fire risks.",
     "preparation_steps": [
@@ -1240,8 +1240,8 @@
       "Gift Cards, Gift Wrap"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Waste",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Gift cards cannot be recycled through curbside programs, but can be sent to a mail-in program or dropped off at a participating retailer.",
     "preparation_steps": [
@@ -1260,8 +1260,8 @@
       "Polymethyl Methacrylate (PMMA)"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Not accepted by local transfer stations",
     "preparation_steps": [
@@ -1297,8 +1297,8 @@
       "PVC Gift Cards"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Contains PVC",
     "preparation_steps": [

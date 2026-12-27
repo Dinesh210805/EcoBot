@@ -60,7 +60,7 @@
    "reason": "Grease soaks into the fibre and spoils the whole paper bale.",
    "steps": [
     "Tear off the clean lid for the blue bin",
-    "Put the greasy base in the grey bin"
+    "Put the greasy base in the blue bin with other dry waste"
    ],
    "safety_notes": null,
    "special_facility_required": false
@@ -798,7 +798,7 @@
    "reason": "Sanitary waste is bio-hazardous. Wrap securely before discarding.",
    "steps": [
     "Wrap in paper or original wrapper",
-    "Dispose in black bin"
+    "Dispose in the red sanitary bin"
    ],
    "safety_notes": "Always wrap in newspaper or the wrapper provided. Do not flush.",
    "special_facility_required": false
@@ -806,14 +806,32 @@
  },
  {
   "patterns": [
+   "gauze",
+   "needle",
+   "syringe",
+   "lancet"
+  ],
+  "item": {
+   "name": "home syringe",
+   "category": "hazardous",
+   "recyclable": false,
+   "reason": "Used needles and syringes are special care waste because they can injure and infect waste workers.",
+   "steps": [
+    "Do not recap or bend the needle",
+    "Put it in a hard, closed container",
+    "Hand it over separately as special care waste"
+   ],
+   "safety_notes": "Never put loose needles in any bin.",
+   "special_facility_required": true
+  }
+ },
+ {
+  "patterns": [
    "bandage",
    "cotton",
-   "gauze",
    "mask",
    "surgical",
    "glove",
-   "needle",
-   "syringe",
    "medical waste",
    "biohazard",
    "tissue with blood"
@@ -828,7 +846,7 @@
     "Label as medical waste",
     "Hand over to healthcare facility"
    ],
-   "safety_notes": "Use gloves to handle. Needles must go in a puncture-proof container.",
+   "safety_notes": "Use gloves to handle.",
    "special_facility_required": true
   }
  },
@@ -874,7 +892,7 @@
    "reason": "Thermocol cannot be recycled economically. Dispose in general waste.",
    "steps": [
     "Break into smaller pieces",
-    "Dispose in grey bin"
+    "Put it in the blue dry-waste bin"
    ],
    "safety_notes": null,
    "special_facility_required": false
@@ -1028,7 +1046,7 @@
    "reason": "Multi-layered food wrappers cannot be recycled economically in India.",
    "steps": [
     "Empty food residue",
-    "Dispose in grey bin"
+    "Put it in the blue dry-waste bin"
    ],
    "safety_notes": null,
    "special_facility_required": false
@@ -1076,7 +1094,7 @@
    "reason": "Personal care packaging is typically non-recyclable mixed material.",
    "steps": [
     "Empty contents",
-    "Dispose in grey bin"
+    "Put it in the blue dry-waste bin"
    ],
    "safety_notes": null,
    "special_facility_required": false

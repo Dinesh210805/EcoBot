@@ -261,7 +261,7 @@ void main() {
   });
   group('clarify round-trip (F3)', () {
     test(
-      '"cell" gets a question; replying "AA battery" gives a red bin',
+      '"cell" gets a question; replying "AA battery" gives a black bin',
       () async {
         final asked = await service().classify('cell');
         expect(asked.classification.category, 'unknown');
@@ -272,7 +272,7 @@ void main() {
           replies: ['AA battery'],
         );
         expect(answered.classification.category, anyOf('hazardous', 'e_waste'));
-        expect(answered.classification.binColor, 'red');
+        expect(answered.classification.binColor, 'black');
       },
     );
 

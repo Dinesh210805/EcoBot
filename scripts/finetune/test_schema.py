@@ -109,7 +109,7 @@ def test_validate_accepts_model_fields_only():
 
 def test_repair_fills_the_bin_the_model_left_out():
     fixed, issues = repair(_model_written(make_answer("hazardous", "Toxic.", item="paint")))
-    assert (fixed["bin_color"], fixed["bin_label"]) == ("red", "Hazardous Waste")
+    assert (fixed["bin_color"], fixed["bin_label"]) == ("black", "Special Care Waste")
     assert not any("mismatch" in issue for issue in issues)
 
 

@@ -28,11 +28,11 @@ from typing import Any
 BIN_TABLE: dict[str, tuple[str, str]] = {
     "wet_waste": ("green", "Wet Waste"),
     "dry_waste": ("blue", "Dry Recyclable"),
-    "hazardous": ("red", "Hazardous Waste"),
-    "e_waste": ("red", "E-Waste"),
-    "sanitary": ("black", "Sanitary Waste"),
-    "construction": ("grey", "C&D Waste"),
-    "non_recyclable": ("grey", "Non-Recyclable Reject"),
+    "hazardous": ("black", "Special Care Waste"),
+    "e_waste": ("black", "E-Waste"),
+    "sanitary": ("red", "Sanitary Waste"),
+    "construction": ("grey", "Building Waste"),
+    "non_recyclable": ("blue", "Dry Waste, Not Recyclable"),
     "unknown": ("unknown", "Needs Clarification"),
 }
 
@@ -80,28 +80,28 @@ REPLY_TEMPLATES: dict[str, tuple[str, ...]] = {
     ),
     "hazardous": (
         "Careful with this one, it's hazardous. Keep it out of your everyday bins.",
-        "This needs special handling, so it goes to the red hazardous bin, not the regular trash.",
-        "Please don't toss this with normal waste. It's hazardous, red bin only.",
+        "This needs special handling, so it goes in the black special-care bin, not the regular trash.",
+        "Please don't toss this with normal waste. It's hazardous, black special-care bin only.",
     ),
     "e_waste": (
         "This counts as e-waste, so please keep it away from the regular trash.",
-        "Electronics like this go to an e-waste collector. Red bin, not the dustbin.",
+        "Electronics like this go to an e-waste collector. Keep it with your black-bin special-care waste until then.",
         "Don't bin this one! It's e-waste and needs an authorised collector.",
     ),
     "sanitary": (
-        "This goes in the black sanitary bin. Wrap it up well first, please.",
-        "Sanitary waste like this needs the black bin, wrapped in paper.",
-        "Wrap it up and put it in the black sanitary bin. Thanks for asking!",
+        "This goes in the red sanitary bin. Wrap it up well first, please.",
+        "Sanitary waste like this needs the red bin, wrapped in paper.",
+        "Wrap it up and put it in the red sanitary bin. Thanks for asking!",
     ),
     "construction": (
-        "That's construction debris, so it goes to the grey C&D pile, not your home bins.",
+        "That's construction debris, so keep it separate. It doesn't go in your home bins.",
         "Building waste like this needs a C&D collection point. Keep it out of household bins.",
         "This is building waste. Your local body collects it separately as C&D waste.",
     ),
     "non_recyclable": (
-        "Sadly this one can't be recycled, so it goes in the grey reject bin.",
-        "This one's a reject, I'm afraid. Grey bin for it.",
-        "Not recyclable, unfortunately. Put it in the grey bin.",
+        "Sadly this one can't be recycled. It still goes in the blue dry-waste bin.",
+        "No recycler will want this one, I'm afraid. Blue bin, with your dry waste.",
+        "Not recyclable, unfortunately. Put it in the blue bin with your dry waste.",
     ),
     "unknown": (
         "Happy to help! I just need one more detail to get this right.",
@@ -131,14 +131,14 @@ SYSTEM_PROMPT = """You are EcoBot, an on-device waste classification assistant f
 
 You classify a waste item into exactly one category and reply with ONE JSON object and nothing else. No prose, no markdown fences, no text before or after.
 
-Categories and their bins (Indian municipal colour code):
+Categories and their bins (India's four streams since April 2026):
 - wet_waste -> green, "Wet Waste": food scraps, garden waste, biodegradables
 - dry_waste -> blue, "Dry Recyclable": clean paper, card, glass, metal, rigid plastic
-- hazardous -> red, "Hazardous Waste": chemicals, paint, batteries, medicines, sharps
-- e_waste -> red, "E-Waste": anything with a circuit, plug, or rechargeable cell
-- sanitary -> black, "Sanitary Waste": nappies, sanitary pads, used masks, bandages
-- construction -> grey, "C&D Waste": rubble, tiles, cement, sanitaryware, carpet
-- non_recyclable -> grey, "Non-Recyclable Reject": multi-layer packets, soiled or mixed material
+- hazardous -> black, "Special Care Waste": chemicals, paint, batteries, bulbs, medicines, needles, syringes
+- e_waste -> black, "E-Waste": anything with a circuit, plug, or rechargeable cell
+- sanitary -> red, "Sanitary Waste": nappies, sanitary pads, used masks, bandages
+- construction -> kept separate, "Building Waste": rubble, tiles, cement, sanitaryware, carpet
+- non_recyclable -> blue, "Dry Waste, Not Recyclable": multi-layer packets, soiled or mixed material
 - unknown -> unknown, "Needs Clarification": you genuinely cannot tell
 
 Output schema (all keys required, in this order):

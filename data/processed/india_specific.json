@@ -170,13 +170,13 @@
       "thermocol sheet"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Reject",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Thermocol (EPS) is not accepted by most municipal recycling programs in India due to low density and contamination.",
     "preparation_steps": [
       "Break into smaller pieces to reduce volume",
-      "Dispose in grey/black bin"
+      "Put it in the blue dry-waste bin"
     ],
     "safety_notes": "Do not burn thermocol — releases toxic styrene gases.",
     "special_facility_required": false
@@ -233,7 +233,7 @@
       "fluorescent lamp"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "LED and CFL bulbs contain electronic components and trace amounts of mercury; classified as e-waste.",
@@ -255,14 +255,14 @@
       "expired syrup"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Expired medicines contain active pharmaceutical ingredients that can contaminate soil and water.",
     "preparation_steps": [
       "Do not flush medicines down the toilet",
       "Return to pharmacy take-back programmes if available",
-      "Otherwise seal in original packaging and dispose in red bin"
+      "Otherwise seal in original packaging and put it in the black special-care bin"
     ],
     "safety_notes": "Never crush tablets before disposal — this accelerates chemical leaching.",
     "special_facility_required": true
@@ -286,7 +286,7 @@
       "Can be added to garden soil as drainage material",
       "Or place in green bin"
     ],
-    "safety_notes": "Glazed ceramic pots are non-recyclable — dispose in grey bin instead.",
+    "safety_notes": "Glazed ceramic pots do not break down. Put those with dry waste instead.",
     "special_facility_required": false
   },
   {
@@ -298,8 +298,8 @@
       "two-wheeler battery"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Lead-acid batteries contain sulfuric acid and lead — both hazardous and valuable for recycling.",
     "preparation_steps": [
@@ -318,14 +318,14 @@
       "plastic oil pouch"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable Reject",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Multi-layer plastic sachets with oil residue are not recyclable through standard streams.",
     "preparation_steps": [
       "Empty remaining oil",
       "Rinse if possible",
-      "Dispose in grey/black bin"
+      "Put it in the blue dry-waste bin"
     ],
     "safety_notes": null,
     "special_facility_required": false
@@ -340,14 +340,14 @@
       "napkin"
     ],
     "category": "sanitary",
-    "bin_color": "black",
+    "bin_color": "red",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Used sanitary napkins are biomedical waste and must be segregated to prevent disease transmission.",
     "preparation_steps": [
       "Wrap tightly in newspaper or provided pouches",
       "Seal before placing in bin",
-      "Dispose in designated black/sanitary bin"
+      "Put it in the red sanitary bin"
     ],
     "safety_notes": "Never flush — causes severe drain blockages.",
     "special_facility_required": false
@@ -363,7 +363,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "C&D Waste",
+    "bin_label": "Building Waste",
     "recyclable": false,
     "reason": "Construction and demolition debris must be segregated and collected separately by municipal C&D waste contractors.",
     "preparation_steps": [
@@ -911,8 +911,8 @@
       "kool mat"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Mosquito coils contain pyrethroid insecticides that are hazardous if landfilled.",
     "preparation_steps": [
@@ -932,8 +932,8 @@
       "repellent bottle"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "The plastic bottle contains pesticide residue and must be treated as hazardous waste.",
     "preparation_steps": [
@@ -953,8 +953,8 @@
       "color tin"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Paint cans contain residual chemicals and heavy metals harmful to the environment.",
     "preparation_steps": [
@@ -973,8 +973,8 @@
       "purana kajal"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Cosmetics contain chemicals and solvents that are hazardous to soil and water.",
     "preparation_steps": [
@@ -993,8 +993,8 @@
       "batti"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "CFLs contain small amounts of mercury and must be recycled through authorized centers.",
     "preparation_steps": [
@@ -1014,8 +1014,8 @@
       "flicker tube"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Tube lights contain mercury vapor and phosphorus powder -- require special recycling.",
     "preparation_steps": [
@@ -1035,8 +1035,8 @@
       "coin battery"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": true,
     "reason": "Button cells contain heavy metals like silver, mercury, or lithium that are toxic.",
     "preparation_steps": [
@@ -1055,8 +1055,8 @@
       "bug killer"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Aerosol insecticides contain propellants and neurotoxins harmful to humans and pets.",
     "preparation_steps": [
@@ -1076,8 +1076,8 @@
       "sui syringe"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Used syringes are bio-hazardous and must be disposed of safely to prevent needle-stick injuries.",
     "preparation_steps": [
@@ -1097,8 +1097,8 @@
       "petrol container"
     ],
     "category": "hazardous",
-    "bin_color": "red",
-    "bin_label": "Hazardous Waste",
+    "bin_color": "black",
+    "bin_label": "Special Care Waste",
     "recyclable": false,
     "reason": "Fuel containers are chemically contaminated and require hazardous waste handling.",
     "preparation_steps": [
@@ -1118,7 +1118,7 @@
       "charger block"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "E-waste contains valuable metals and hazardous components requiring specialized recycling.",
@@ -1138,7 +1138,7 @@
       "bluetooth earbuds"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "E-waste contains copper wiring and circuit boards that can be recovered.",
@@ -1158,7 +1158,7 @@
       "TV ka remote"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Remote controls contain circuit boards and batteries that require e-waste processing.",
@@ -1179,7 +1179,7 @@
       "cable wire"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Copper and aluminum wires have high scrap value and can be sold to kabadiwala.",
@@ -1200,7 +1200,7 @@
       "old exhaust fan"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Fans contain copper motor windings and metal body that are fully recyclable.",
@@ -1220,7 +1220,7 @@
       "old pendrive"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Data storage devices contain precious metals and must be securely wiped before recycling.",
@@ -1241,7 +1241,7 @@
       "broken screen laptop"
     ],
     "category": "e_waste",
-    "bin_color": "red",
+    "bin_color": "black",
     "bin_label": "E-Waste",
     "recyclable": true,
     "reason": "Laptops contain lithium batteries and circuit boards that require certified e-waste recycling.",
@@ -1262,7 +1262,7 @@
       "baby napkin"
     ],
     "category": "sanitary",
-    "bin_color": "black",
+    "bin_color": "red",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Used diapers contain human waste and plastic components that are not recyclable.",
@@ -1283,7 +1283,7 @@
       "used contraceptive"
     ],
     "category": "sanitary",
-    "bin_color": "black",
+    "bin_color": "red",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Used condoms are bio-hazardous sanitary waste that must not be flushed.",
@@ -1303,7 +1303,7 @@
       "dirty bandage"
     ],
     "category": "sanitary",
-    "bin_color": "black",
+    "bin_color": "red",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Blood-contaminated material is bio-hazardous and must be segregated for safe disposal.",
@@ -1324,7 +1324,7 @@
       "flushable wipe"
     ],
     "category": "sanitary",
-    "bin_color": "black",
+    "bin_color": "red",
     "bin_label": "Sanitary Waste",
     "recyclable": false,
     "reason": "Even 'flushable' wipes do not break down and cause fatbergs in sewers.",
@@ -1345,7 +1345,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction & Demolition Waste",
+    "bin_label": "Building Waste",
     "recyclable": false,
     "reason": "Ceramic tile pieces are inert waste that must be collected separately for C&D processing.",
     "preparation_steps": [
@@ -1365,7 +1365,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction & Demolition Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Empty cement bags are collected separately and can be recycled by cement companies.",
     "preparation_steps": [
@@ -1386,7 +1386,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction & Demolition Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Brick waste can be crushed and reused as aggregate in construction.",
     "preparation_steps": [
@@ -1407,7 +1407,7 @@
     ],
     "category": "construction",
     "bin_color": "grey",
-    "bin_label": "Construction & Demolition Waste",
+    "bin_label": "Building Waste",
     "recyclable": true,
     "reason": "Concrete can be crushed and recycled as aggregate for road base or new construction.",
     "preparation_steps": [
@@ -1428,8 +1428,8 @@
       "metalized plastic wrapper"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Metalized plastic snack wrappers have multiple layers that cannot be economically recycled.",
     "preparation_steps": [
@@ -1447,8 +1447,8 @@
       "empty toothpaste"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Toothpaste tubes are multi-layer plastic-aluminum laminates that are not recyclable.",
     "preparation_steps": [
@@ -1468,8 +1468,8 @@
       "broken cup"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Ceramics cannot be melted down like glass and are not recyclable through standard programs.",
     "preparation_steps": [
@@ -1487,8 +1487,8 @@
       "khatam brush"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Toothbrushes are made of mixed plastics that are not accepted in recycling streams.",
     "preparation_steps": [
@@ -1506,8 +1506,8 @@
       "scouring pad"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Kitchen sponges are made of foam and abrasive materials that cannot be recycled.",
     "preparation_steps": [
@@ -1525,8 +1525,8 @@
       "packing thermocol"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Thermocol is expanded polystyrene that is bulky, non-biodegradable, and not recycled in India.",
     "preparation_steps": [
@@ -1544,8 +1544,8 @@
       "glass scrap sharp"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Broken window glass or mirror glass is not recyclable with bottle glass.",
     "preparation_steps": [
@@ -1565,8 +1565,8 @@
       "foam mattress waste"
     ],
     "category": "non_recyclable",
-    "bin_color": "grey",
-    "bin_label": "Non-Recyclable",
+    "bin_color": "blue",
+    "bin_label": "Dry Waste, Not Recyclable",
     "recyclable": false,
     "reason": "Mattresses are bulky waste with mixed materials that require specialized disposal.",
     "preparation_steps": [
