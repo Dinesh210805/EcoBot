@@ -33,6 +33,8 @@ void main() {
     'explain sanitary waste': 'sanitary',
     'how to clean up a broken thermometer': 'bulbs-thermometers',
     'what can I do with old clothes?': 'clothes-shoes',
+    'my kid broke a thermometer': 'bulbs-thermometers',
+    'thermometer toot gaya': 'bulbs-thermometers',
   };
   questions.forEach((message, id) {
     test('"$message" → $id', () => expect(guideId(message), id));
@@ -48,6 +50,8 @@ void main() {
     'does paint go in the blue bin?',
     'is this battery e-waste?',
     'and the lid?',
+    'broken thermometer',
+    'which bin, I broke a CFL',
     'hello',
     'how are you',
     '',
@@ -79,6 +83,10 @@ void main() {
       'needles',
     );
     expect(guideForQuestion('pizza box', guides, current: compost), isNull);
+    expect(
+      guideForQuestion('I broke a plate', guides, current: compost),
+      isNull,
+    );
   });
 
   test('an item gets its own guide, else the one for its bin', () {

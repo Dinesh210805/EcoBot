@@ -9,14 +9,17 @@ import 'package:ecobot_app/core/guides/guide.dart';
 ///   item of the test set is taken away from it.
 /// - [current] is the guide just discussed; a question naming no other topic
 ///   ("how long does it take?") stays with it.
+/// - An accident ("my kid broke a thermometer") counts as a question when it
+///   names a topic: the person needs the clean-up steps before the bin.
 Guide? guideForQuestion(String message, List<Guide> guides, {Guide? current}) {
   final text = _plain(message);
-  if (!_question.hasMatch(text)) return null;
+  final isQuestion = _question.hasMatch(text);
+  if (!isQuestion && !_accident.hasMatch(text)) return null;
   // "What goes in the black bin?" asks about the bin, not about an item.
   if (!text.startsWith('what goes in') && _asksForBin.hasMatch(text)) {
     return null;
   }
-  return _byTopic(text, guides) ?? current;
+  return _byTopic(text, guides) ?? (isQuestion ? current : null);
 }
 
 /// The guide to offer under an answer: by the item's name, else by its bin.
@@ -31,6 +34,12 @@ final _question = RegExp(
   r'explain|tell me|teach me|help me|tips|guide)\b'
   r'|^(is|are) .*\b(safe|dangerous|harmful|bad|banned|allowed|legal|ok|okay|'
   r'necessary|compulsory|mandatory)\b',
+);
+
+/// Something just happened. "Broken" is left out: "broken laptop" names an item.
+final _accident = RegExp(
+  r'\b(broke|shattered|spilled|spilt|exploded|burst|leaked|'
+  r'(toot|tut|phoot|phut) gay[ai])\b',
 );
 
 final _asksForBin = RegExp(

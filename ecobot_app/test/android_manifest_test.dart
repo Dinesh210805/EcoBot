@@ -18,4 +18,8 @@ void main() {
       expect(manifest, contains('"android.permission.$permission"'));
     });
   }
+
+  test('the name under the icon is EcoBot', () {
+    expect(manifest, contains('android:label="EcoBot"'));
+  });
 }
