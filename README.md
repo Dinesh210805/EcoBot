@@ -139,7 +139,7 @@ From the real model on the same laptop, with the app's own chat screen:
 
 | Suite | Command | Result |
 |---|---|---|
-| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 740 passed |
+| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 742 passed |
 | Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
 | Static analysis | `cd ecobot_app && flutter analyze` | no issues |
 | Generated files match their source | `bash scripts/check_generated.sh` | clean |
@@ -149,8 +149,8 @@ From the real model on the same laptop, with the app's own chat screen:
 
 ### What is not proven yet
 
-- **Version 1.1.0 on a phone.** It is built and tested on a laptop, and nobody has run it on a phone yet.
-- **Speed and accuracy on a phone.** The numbers above are from a laptop. A phone has a different chip and can be faster or slower.
+- **Accuracy on a phone.** Version 1.1.0 was tried by hand on one phone (OnePlus CPH2661, Android 16, Gemma 4 E2B): chat, guides,
+  Nearby, the map and the content check worked. Six AI answers took about 5 to 16 seconds each. The accuracy numbers above are from a laptop. A phone has a different chip and can be faster or slower.
 - **The places.** The government list has no phone numbers or opening hours, and we have not visited any of them.
 - **The colours** for Bengaluru, Greater Hyderabad and Puducherry. We found no official ones.
 

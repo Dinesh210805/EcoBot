@@ -43,6 +43,9 @@ class ChatScreen extends ConsumerStatefulWidget {
 
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _input = TextEditingController();
+
+  /// On the newest message, to scroll to it.
+  final _newest = GlobalKey();
   List<ChatMessage> _thread = const [];
   bool _busy = false;
 
@@ -79,6 +82,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     );
   }
 
+  /// Ends the turn and shows the answer from its top, where the bin is.
+  ///
+  /// - Why: the list rests at its bottom, so an answer taller than the screen
+  ///   would open on its last lines.
+  void _finish() {
+    if (!mounted) return;
+    setState(() => _busy = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final newest = _newest.currentContext;
+      if (newest == null) return;
+      // The list is reversed, so 1 is the top of the screen.
+      Scrollable.ensureVisible(newest, alignment: 1);
+    });
+  }
+
   /// Sends [text] as the person's message and adds EcoBot's answer.
   ///
   /// - Fails: an exception from the service adds a "try again" note, never a
@@ -95,6 +113,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           );
     final turn = planTurn(_thread, message);
     _input.clear();
+    // An open keyboard leaves room for the steps but hides the bin above them.
+    FocusManager.instance.primaryFocus?.unfocus();
     _add(UserText(message));
     if (guide != null) return _explain(message, guide);
     await _answer(
@@ -135,7 +155,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       debugPrint('[ChatScreen] guide answer failed: $error');
       show(null);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      _finish();
     }
   }
 
@@ -187,7 +207,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (!answered && early != null) {
         _replace(early, BotNote(NoteKind.failed, l10n.classifyFailed));
       }
-      if (mounted) setState(() => _busy = false);
+      _finish();
     }
   }
 
@@ -281,6 +301,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               if (_busy) const ThinkingBubble(),
               for (final (index, message) in newestFirst.indexed)
                 MessageView(
+                  key: index == 0 ? _newest : null,
                   message: message,
                   latest: index == 0 && !_busy,
                   onChip: (chip) => _onChip(message, chip),

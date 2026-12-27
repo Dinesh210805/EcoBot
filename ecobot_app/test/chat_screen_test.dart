@@ -209,6 +209,36 @@ void main() {
     expect(history.saved, hasLength(1));
   });
 
+  testWidgets('sending closes the keyboard, so the bin is in view', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      chatApp(FakeClassificationService(), FakeHistoryService()),
+    );
+    await say(tester, 'Banana Peel');
+
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('a long answer starts at its top, where the bin is', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 420);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      chatApp(FakeClassificationService(), FakeHistoryService()),
+    );
+    await say(tester, 'used AA battery');
+
+    final chat = tester.getRect(find.byType(ListView));
+    final reply = tester.getRect(
+      find.text('Careful with that one, it is hazardous.'),
+    );
+    expect(reply.top, greaterThanOrEqualTo(chat.top));
+    expect(reply.bottom, lessThanOrEqualTo(chat.bottom));
+  });
+
   testWidgets('a question offers quick replies; a tap answers it', (
     tester,
   ) async {

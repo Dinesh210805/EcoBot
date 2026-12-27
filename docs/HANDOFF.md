@@ -3,9 +3,9 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in `docs/PROGRESS.md` and `git log`.
 
-**Updated:** 2026-12-27 16:15
+**Updated:** 2026-12-27 17:35
 **Phase / step:** Phase "India 2026" is done on the laptop: the four bins of the 2026 rules, 16 guides, how-to chat, 8,813 places
-from the phone's location, and content updates. **Everything left needs the phone or the user's yes.**
+from the phone's location, and content updates. 1.1.0 runs on the phone.
 **Branch:** `feat/india-2026`, merged into `main` and pushed when CI is green (check `git log origin/main -1`).
 
 **Standing instructions from the user** (South India, does not read Hindi): simple, crisp wording. "You are allowed to change
@@ -14,24 +14,27 @@ Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone acti
 **Never uninstall the app**: it deletes the 3.6 GB E4B download.
 
 ## Where things are
-- **Checks at this commit:** `flutter test` 740 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
+- **Checks at this commit:** `flutter test` 742 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
   `check_generated.sh` clean.
 - **Model on the laptop** (E2B, i7-1360P CPU, n = 207): 195/207, macro-F1 0.912, 0 critical misses, all English.
   Report and chat transcript: `docs/eval/windows-benchmark.md`, last section.
 - **Pack 5:** 189 items, 498 aliases, 463 keyword patterns, 226 notes, 16 guides, 8,813 places. Sources: `data/README.md`.
-- **Release APKs 1.1.0 (code 2)** are built and signed in `ecobot_app/build/app/outputs/flutter-apk/`, **not published and not
-  tried on a phone**. arm64 is 44.7 MB. `aapt` shows INTERNET and both location permissions, and the label EcoBot.
+- **Release APKs 1.1.0 (code 3)** are built and signed in `ecobot_app/build/app/outputs/flutter-apk/`, **not published**.
+- **On the phone** (OnePlus CPH2661, Android 16): 1.1.0 code 3 is installed **signed with the debug key**, because the app there was a
+  debug build and another key would need an uninstall. Model on it: E2B (E4B was already gone; a 3.66 GB `model.litertlm` is in
+  Download). Seen working: database upgrade with History kept, model load (about 6 s), item and how-to answers (six, about 5 to 16 s
+  each, timed from screen dumps), the location prompt, Nearby closest first, the map, guides, and the content check. No crash.
+- **Found on the phone and fixed:** a long answer opened on its last lines with the bin off screen. Sending now closes the keyboard and
+  the chat scrolls to the top of the answer (`chat_screen_test.dart`). The keyboard part was seen on the
+  phone; the scroll part is installed but was not looked at, because the phone was locked.
 - **The published v1.0.0-beta APK is broken**: no internet permission, so it can't download the model. The README warns about it.
 - The app's "Check for new content" reads `assets/pack/pack.json` from `main`, so a pack on `main` is live for 1.1.0 users.
 
 ## Next action
-1. **Ask the user** to try 1.1.0 on the phone. Compare signers first (`adb shell dumpsys package com.ecobot.ecobot_app | grep -A3
-   -i signatures` against the APK's certificate, SHA-256 `78924e74…15af`). If they differ, the install would need an uninstall, which
-   deletes the model: stop and offer to copy the model off first.
-2. On the phone, check: model download starts, Nearby asks for location and lists the closest places, a how-to question, a photo,
-   the old database upgrades to schema 5 with History kept, and "Check for new content".
-3. **Ask the user**, then publish release `v1.1.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning.
-4. R5 of `docs/specs/ai/feature-fast-replies.md`: the E4B benchmark on the phone (about an hour, needs a yes), then set
+1. Still to check on the phone, by the user: a photo, a model download from zero, and the app in flight mode.
+2. **Ask the user**, then publish release `v1.1.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning. The phone's copy
+   has the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
+3. R5 of `docs/specs/ai/feature-fast-replies.md`: the benchmark on the phone, on E2B unless E4B is back (about an hour, needs a yes), then set
    `generationTimeoutFor('android')` to p95 × 2 with a test in `gemma_backend_test.dart`, and write `docs/eval/phone-benchmark.md`.
 
 ## Open (needs the phone)
@@ -60,13 +63,13 @@ Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone acti
 - **Windows C1083:** `rm -rf windows/flutter/ephemeral build/windows/x64/flutter`, then `flutter build windows`.
 - **Desktop integration tests:** set `TextField.controller.text`; `enterText` works only once.
 - **`.serena/project.yml` changes by itself.** Don't stage it. `rtk` is not on the Git Bash PATH.
-- **Phone screen:** never send taps without asking.
+- **Phone screen:** never send taps without asking, and check that EcoBot is in front before each one. On the phone, Enter from adb adds
+  a line; use the send button.
 - Signing key: `ecobot_app/android/upload-keystore.jks` + `key.properties`, git-ignored, only on this laptop. **Back them up.**
 
 ## Prompt for the next session
 ```
 Continue EcoBot. Read CLAUDE.md, docs/HANDOFF.md and docs/PROGRESS.md. The India 2026 work is finished on the laptop and merged.
-Next is the phone: ask me before installing, compare the app's signer first and never uninstall the app. Install the 1.1.0 release
-APK, check the list in "Next action" step 2, then ask me before publishing v1.1.0. After that, run R5 of
-docs/specs/ai/feature-fast-replies.md (E4B benchmark on the phone).
+1.1.0 is installed on my phone (debug key) and works. Ask me about the open phone checks in "Next action", then ask
+me before publishing v1.1.0. After that, run R5 of docs/specs/ai/feature-fast-replies.md (benchmark on the phone).
 ```
