@@ -262,6 +262,12 @@ abstract class AppLocalizations {
   /// **'LOADING'**
   String get engineLoading;
 
+  /// No description provided for @engineWarming.
+  ///
+  /// In en, this message translates to:
+  /// **'WARMING UP'**
+  String get engineWarming;
+
   /// No description provided for @engineReady.
   ///
   /// In en, this message translates to:
@@ -271,7 +277,7 @@ abstract class AppLocalizations {
   /// No description provided for @engineLoadedIn.
   ///
   /// In en, this message translates to:
-  /// **'loaded in {time}'**
+  /// **'load {time}'**
   String engineLoadedIn(String time);
 
   /// No description provided for @engineFailed.

@@ -43,25 +43,23 @@ says that yours may differ.
 
 ## Demo
 
-| Ask about an item | Ask how to do something | Find a place near you |
+| Ask about an item | Ask how to do something | Watch the AI work |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/scan-poster.png" width="240" alt="Chat: a used AA battery goes in the black special care bin, with steps"> | <img src="docs/screenshots/how-to.png" width="240" alt="Chat: how to start composting, answered from a guide"> | <img src="docs/screenshots/nearby.png" width="240" alt="Nearby: dry waste centres in Chennai, closest first"> |
-| **Browse the guides** | **Read one, with sources** | **Look back** |
-| <img src="docs/screenshots/guides.png" width="240" alt="Guides tab with a search box"> | <img src="docs/screenshots/guide.png" width="240" alt="The batteries guide: what to do and what not to do"> | <img src="docs/screenshots/history.png" width="240" alt="History of past answers"> |
+| <img src="docs/screenshots/chat-black.png" width="240" alt="Chat: a used AA battery goes in the black special care bin, with a safety note and steps"> | <img src="docs/screenshots/how-to.png" width="240" alt="Chat: how to start composting, answered from a guide as numbered steps"> | <img src="docs/screenshots/engine.png" width="240" alt="Engine screen: tokens per second, load time, first word, memory and the last runs"> |
+| **Find a place near you** | **Read a guide, with sources** | **Black or white** |
+| <img src="docs/screenshots/nearby.png" width="240" alt="Nearby: dry waste centres in Chennai, closest first"> | <img src="docs/screenshots/guide.png" width="240" alt="The batteries guide: what to do and what not to do"> | <img src="docs/screenshots/chat-white.png" width="240" alt="The same battery answer in the white theme"> |
 
 <details>
-<summary>Six themes, same bin colours</summary>
+<summary>More screens</summary>
 
-| Pixel | 70s | Typewriter |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/scan-pixel.png" width="200" alt="Pixel theme"> | <img src="docs/screenshots/scan-seventies.png" width="200" alt="70s theme"> | <img src="docs/screenshots/scan-typewriter.png" width="200" alt="Typewriter theme"> |
-| **Modern** | **Night** | **Theme picker** |
-| <img src="docs/screenshots/scan-modern.png" width="200" alt="Modern theme"> | <img src="docs/screenshots/scan-night.png" width="200" alt="Night theme"> | <img src="docs/screenshots/settings-themes.png" width="200" alt="Theme picker in Settings"> |
+| Tune the model | Settings | All guides | History |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/engine-tune.png" width="190" alt="Engine controls: speculative decoding, context, notes and temperature"> | <img src="docs/screenshots/settings.png" width="190" alt="Settings: engine, theme, cloud provider, content and about"> | <img src="docs/screenshots/guides.png" width="190" alt="Guides tab with a search box"> | <img src="docs/screenshots/history.png" width="190" alt="History of past answers"> |
 
 </details>
 
 <sub>The pictures are drawn from the app's real screens and data by `flutter test tool/readme_screenshots_test.dart --update-goldens`.
-The battery answer in them is a fixed sample. Real model answers are under [Results](#results).</sub>
+The battery answer in them is a fixed sample; the speeds are runs measured on a phone, but the memory figure is the laptop's. Real model answers are under [Results](#results).</sub>
 
 ## What it does
 
@@ -75,7 +73,9 @@ The battery answer in them is a fixed sample. Real model answers are under [Resu
   (see [Results](#results)).
 - **Learns your fixes.** Tap "Wrong?" to correct an answer. It refuses a fix that would be dangerous.
 - **Stays current.** "Check for new content" brings new guides, items and places without an app update.
-- **Is easy to read.** Large text, screen readers and strong contrast are tested in all six themes, and a bin is never shown by
+- **Shows its engine.** Every AI answer says how fast it was. The Engine screen shows tokens per second, memory and load time live, has a
+  speed test, and lets you tune the model: chip, context, notes, temperature and more. Bin answers always take the likeliest word.
+- **Is easy to read.** Large text, screen readers and strong contrast are tested in both themes, and a bin is never shown by
   colour alone.
 
 ## How it works
@@ -121,6 +121,21 @@ Stock Gemma 4 E2B (not fine-tuned), a fixed set of 207 test items, on a laptop C
 The laptop was busy for part of the run; the run before it, with nothing else going, took 20 s and 23 s. Known items skip the AI and
 are answered at once. Commands and every run: [docs/eval/windows-benchmark.md](docs/eval/windows-benchmark.md).
 
+### Speed on a phone
+
+OnePlus CPH2661, Android 16, Gemma 4 E2B on the GPU, 27 December 2026. Few runs, so read them as a rough guide:
+
+| | |
+|---|---|
+| Writing speed (speed test, median of 5) | 17.9 tokens per second |
+| Model ready after opening the app | about 10 s; questions typed earlier wait for it |
+| A battery question | first word 1.3 s, bin on screen 2.3 s, whole answer 10.6 s |
+| "How do I start composting?" | first word 0.9 s, whole answer 5.8 s |
+
+What keeps it fast: the GPU, a model with small (quantised) numbers, a warm-up at the start, the bin shown before the steps are written, and a list
+that answers known items without the AI. Speculative decoding was tried and was 15 % slower, so it is off. Every run:
+[docs/eval/phone-engine.md](docs/eval/phone-engine.md).
+
 ### Real answers
 
 From the real model on the same laptop, with the app's own chat screen:
@@ -139,7 +154,7 @@ From the real model on the same laptop, with the app's own chat screen:
 
 | Suite | Command | Result |
 |---|---|---|
-| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 742 passed |
+| App: logic, screens, accessibility | `cd ecobot_app && flutter test` | 785 passed |
 | Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
 | Static analysis | `cd ecobot_app && flutter analyze` | no issues |
 | Generated files match their source | `bash scripts/check_generated.sh` | clean |
@@ -149,8 +164,8 @@ From the real model on the same laptop, with the app's own chat screen:
 
 ### What is not proven yet
 
-- **Accuracy on a phone.** Version 1.1.0 was tried by hand on one phone (OnePlus CPH2661, Android 16, Gemma 4 E2B): chat, guides,
-  Nearby, the map and the content check worked. Six AI answers took about 5 to 16 seconds each. The accuracy numbers above are from a laptop. A phone has a different chip and can be faster or slower.
+- **Accuracy on a phone.** The app was tried by hand on one phone; the accuracy numbers above are from a laptop. A photo, flight mode and the
+  model download have not been checked there.
 - **The places.** The government list has no phone numbers or opening hours, and we have not visited any of them.
 - **The colours** for Bengaluru, Greater Hyderabad and Puducherry. We found no official ones.
 
@@ -161,11 +176,11 @@ Download the APK from [GitHub Releases](https://github.com/Dinesh210805/EcoBot/r
 
 > [!WARNING]
 > **Version 1.0.0-beta can't download the AI model or use your location**, because its file lacks those permissions. This is fixed in
-> the code (version 1.1.0). Until 1.1.0 is on the Releases page, build the app yourself.
+> the code since version 1.1.0. Until a newer version is on the Releases page, build the app yourself.
 
 - **Android 7.0 or newer.** The AI needs a 64-bit phone with about 6 GB of memory and 3 GB of free space. On smaller phones the
   built-in items, guides and places still work.
-- **First run:** the app answers from its built-in list straight away. For the AI, open **Settings → Offline model** and download it
+- **First run:** the app answers from its built-in list straight away. For the AI, tap the strip on top of the chat, then **Model files**, and download it
   over Wi-Fi (2.6 GB, once).
 
 ## Build it yourself

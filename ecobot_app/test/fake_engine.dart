@@ -3,7 +3,14 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 /// A stand-in for the LiteRT-LM engine: writes [pieces], reports [numbers],
 /// and remembers how each session was asked to sample.
 class FakeEngine extends InferenceModel {
-  FakeEngine({this.pieces = const ['ok'], this.numbers, this.hang = false});
+  FakeEngine({
+    this.pieces = const ['ok'],
+    this.numbers,
+    this.hang = false,
+    this.backend = PreferredBackend.gpu,
+  });
+
+  final PreferredBackend backend;
 
   final List<String> pieces;
   final SessionMetrics? numbers;
@@ -23,7 +30,7 @@ class FakeEngine extends InferenceModel {
   ModelFileType get fileType => ModelFileType.litertlm;
 
   @override
-  PreferredBackend? get activeBackend => PreferredBackend.gpu;
+  PreferredBackend? get activeBackend => backend;
 
   @override
   Future<InferenceModelSession> createSession({

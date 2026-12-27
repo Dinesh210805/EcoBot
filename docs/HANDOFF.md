@@ -3,43 +3,34 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in `docs/PROGRESS.md` and `git log`.
 
-**Updated:** 2026-12-27 17:35
-**Phase / step:** Phase "India 2026" is done on the laptop: the four bins of the 2026 rules, 16 guides, how-to chat, 8,813 places
-from the phone's location, and content updates. 1.1.0 runs on the phone.
-**Branch:** `feat/india-2026`, merged into `main` and pushed when CI is green (check `git log origin/main -1`).
+**Updated:** 2026-12-27 19:01
+**Phase / step:** the engine and black-and-white UI spec is built and measured on the phone; E8 (a last look on the phone) is open.
+**Branch:** `feat/engine-ui`, merged into `main` when CI is green (check `git log origin/main -1`).
 
 **Standing instructions from the user** (South India, does not read Hindi): simple, crisp wording. "You are allowed to change
-everything … I only need the end result. Don't ask me any kind of question." English replies only. E4B stays on the phone.
-Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone action and before publishing or replacing an APK.
-**Never uninstall the app**: it deletes the 3.6 GB E4B download.
+everything … I only need the end result. Don't ask me any kind of question." English replies only. Pushing to GitHub is allowed.
+**No Android emulator.** Ask before publishing or replacing an APK. **Never uninstall the app**: it deletes the model and History.
 
 ## Where things are
-- **Checks at this commit:** `flutter test` 742 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
-  `check_generated.sh` clean.
-- **Model on the laptop** (E2B, i7-1360P CPU, n = 207): 195/207, macro-F1 0.912, 0 critical misses, all English.
-  Report and chat transcript: `docs/eval/windows-benchmark.md`, last section.
-- **Pack 5:** 189 items, 498 aliases, 463 keyword patterns, 226 notes, 16 guides, 8,813 places. Sources: `data/README.md`.
-- **Release APKs 1.1.0 (code 3)** are built and signed in `ecobot_app/build/app/outputs/flutter-apk/`, **not published**.
-- **On the phone** (OnePlus CPH2661, Android 16): 1.1.0 code 3 is installed **signed with the debug key**, because the app there was a
-  debug build and another key would need an uninstall. Model on it: E2B (E4B was already gone; a 3.66 GB `model.litertlm` is in
-  Download). Seen working: database upgrade with History kept, model load (about 6 s), item and how-to answers (six, about 5 to 16 s
-  each, timed from screen dumps), the location prompt, Nearby closest first, the map, guides, and the content check. No crash.
-- **Found on the phone and fixed:** a long answer opened on its last lines with the bin off screen. Sending now closes the keyboard and
-  the chat scrolls to the top of the answer (`chat_screen_test.dart`). The keyboard part was seen on the
-  phone; the scroll part is installed but was not looked at, because the phone was locked.
-- **The published v1.0.0-beta APK is broken**: no internet permission, so it can't download the model. The README warns about it.
-- The app's "Check for new content" reads `assets/pack/pack.json` from `main`, so a pack on `main` is live for 1.1.0 users.
+- **Checks at this commit:** `flutter test` 785 passed; `pytest scripts -q` 577 passed; `flutter analyze` no issues;
+  `check_generated.sh` clean; `chat_transcript_test.dart` with the real model passed on the laptop.
+- **Accuracy** (laptop, n = 207): 195/207, 0 critical misses. The sorting prompt has not changed since, so this still holds.
+- **Speed on the phone:** `docs/eval/phone-engine.md`. 17.9 tok/s; ready about 10 s after opening; first word 0.9 to 1.3 s.
+- **On the phone** (OnePlus CPH2661, Android 16): 1.2.0 code 2004 **signed with the debug key**. It has the warm-up, but not the
+  `WARMING UP` label, the round map markers or the map that no longer turns; those are in 1.2.0+5. Update with a debug-signed copy and `adb install -r`.
+- **The published v1.0.0-beta APK is broken**: no internet permission. The README warns about it.
+- The app's "Check for new content" reads `assets/pack/pack.json` from `main`, so a pack on `main` is live for users.
 
 ## Next action
-1. Still to check on the phone, by the user: a photo, a model download from zero, and the app in flight mode.
-2. **Ask the user**, then publish release `v1.1.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning. The phone's copy
-   has the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
-3. R5 of `docs/specs/ai/feature-fast-replies.md`: the benchmark on the phone, on E2B unless E4B is back (about an hour, needs a yes), then set
-   `generationTimeoutFor('android')` to p95 × 2 with a test in `gemma_backend_test.dart`, and write `docs/eval/phone-benchmark.md`.
+1. E8: install 1.2.0+5 on the phone when nobody is using it, and look at the three things.
+2. Still to check on the phone, by the user: a photo, a model download from zero, and flight mode.
+3. **Ask the user**, then publish release `v1.2.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning. The phone's copy has
+   the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
+4. R5 of `docs/specs/ai/feature-fast-replies.md`: the 207-item benchmark on the phone (needs a yes), then set `generationTimeoutFor('android')`.
 
 ## Open (needs the phone)
-- Baseline runs P0.1–P0.3; kill-mid-download (Phase 2); retrieval runs (P3); TalkBack; Export JSONL; each theme on the device.
-- Phone speed so far is only from logs: about 15–17 s per E4B answer on the OnePlus. No accuracy run exists.
+- Baseline runs P0.1–P0.3; kill-mid-download (Phase 2); retrieval runs (P3); TalkBack; Export JSONL; both themes on the device.
+- No accuracy run exists for the phone.
 
 ## Open questions
 - Nobody has visited the places. The government list has no phone numbers or hours; the app says "Check before you go".
@@ -63,13 +54,15 @@ Pushing to GitHub is allowed. **No Android emulator.** Ask before any phone acti
 - **Windows C1083:** `rm -rf windows/flutter/ephemeral build/windows/x64/flutter`, then `flutter build windows`.
 - **Desktop integration tests:** set `TextField.controller.text`; `enterText` works only once.
 - **`.serena/project.yml` changes by itself.** Don't stage it. `rtk` is not on the Git Bash PATH.
+- **The phone may be in use.** `dumpsys input` shows fresh TOUCHSCREEN events; then don't tap, install or take screenshots.
+- **`flutter build apk --target-platform android-arm64` fails** in Gradle; use `--split-per-abi`.
+- **A new icon** must be added to `EcoIcons.ttf` (a subset of Lucide), not only to `eco_icons.dart`.
 - **Phone screen:** never send taps without asking, and check that EcoBot is in front before each one. On the phone, Enter from adb adds
   a line; use the send button.
 - Signing key: `ecobot_app/android/upload-keystore.jks` + `key.properties`, git-ignored, only on this laptop. **Back them up.**
 
 ## Prompt for the next session
 ```
-Continue EcoBot. Read CLAUDE.md, docs/HANDOFF.md and docs/PROGRESS.md. The India 2026 work is finished on the laptop and merged.
-1.1.0 is installed on my phone (debug key) and works. Ask me about the open phone checks in "Next action", then ask
-me before publishing v1.1.0. After that, run R5 of docs/specs/ai/feature-fast-replies.md (benchmark on the phone).
+Continue EcoBot. Read CLAUDE.md, docs/HANDOFF.md and docs/PROGRESS.md. The engine screen and the black-and-white UI are done and merged.
+Install 1.2.0+5 on my phone (debug-signed, adb install -r, never uninstall) and do E8. Then ask me before publishing v1.2.0.
 ```

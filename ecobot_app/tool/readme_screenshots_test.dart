@@ -20,6 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/app_shell.dart';
+import 'package:ecobot_app/core/ai/engine_status.dart';
+import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
@@ -44,6 +47,41 @@ class ReadyModelManager extends ModelManager {
     );
     return ModelReady(catalog.entries.first, '/model.litertlm');
   }
+}
+
+InferenceRun _run(
+  RunKind kind,
+  int promptTokens,
+  int outputTokens,
+  double speed,
+  int firstTokenMs,
+  int totalMs,
+) => InferenceRun(
+  kind: kind,
+  at: DateTime(2026, 12, 27),
+  promptTokens: promptTokens,
+  outputTokens: outputTokens,
+  firstTokenMs: firstTokenMs,
+  tokensPerSecond: speed,
+  totalMs: totalMs,
+  backend: 'gpu',
+  estimated: false,
+  cutOff: false,
+);
+
+/// Runs measured on a phone; see docs/eval/phone-engine.md.
+final _runs = [
+  _run(RunKind.bin, 964, 135, 14.4, 1293, 10583),
+  _run(RunKind.guide, 441, 80, 16, 905, 5835),
+  _run(RunKind.speedTest, 47, 101, 17.9, 259, 5819),
+];
+
+/// The engine loaded, with [_runs] behind it.
+GemmaService _showcaseEngine() {
+  final gemma = GemmaService();
+  gemma.status.value = const EngineReady(backend: 'gpu', loadMs: 9894);
+  gemma.runs.value = _runs;
+  return gemma;
 }
 
 /// Answers every item like a real on-device answer for a used AA battery.
@@ -82,7 +120,9 @@ class ShowcaseService extends FakeClassificationService {
         source: ClassificationSource.local,
       ),
       method: 'on_device_rag',
-      responseTimeMs: 1,
+      responseTimeMs: _runs.first.totalMs,
+      searchMs: 6,
+      run: _runs.first,
     );
   }
 }
@@ -109,20 +149,20 @@ List<Map<String, Object?>> _shippedPlaces() {
 }
 
 /// The whole app, with its tabs, on the screenshot providers.
-Widget _shell({AppTheme theme = AppTheme.poster, MemoryHistory? history}) =>
-    app(
-      ProviderScope(
-        overrides: [
-          locationServiceProvider.overrideWithValue(_InChennai()),
-          facilitiesProvider.overrideWith((ref) async => _shippedPlaces()),
-        ],
-        child: const AppShell(),
-      ),
-      theme: theme,
-      modelManager: ReadyModelManager.new,
-      service: ShowcaseService(),
-      history: history,
-    );
+Widget _shell({AppTheme theme = AppTheme.black, MemoryHistory? history}) => app(
+  ProviderScope(
+    overrides: [
+      locationServiceProvider.overrideWithValue(_InChennai()),
+      facilitiesProvider.overrideWith((ref) async => _shippedPlaces()),
+    ],
+    child: const AppShell(),
+  ),
+  theme: theme,
+  modelManager: ReadyModelManager.new,
+  service: ShowcaseService(),
+  gemma: _showcaseEngine(),
+  history: history,
+);
 
 Future<void> _openTab(WidgetTester tester, String label) async {
   await tester.tap(
@@ -154,13 +194,11 @@ Future<void> _loadFonts() async {
     '$material/roboto-bold.ttf',
   ]);
   await _loadFont('MaterialIcons', ['$material/materialicons-regular.otf']);
-  await _loadFont('ArchivoBlack', ['assets/fonts/ArchivoBlack-Regular.ttf']);
-  await _loadFont('VT323', ['assets/fonts/VT323-Regular.ttf']);
-  await _loadFont('Righteous', ['assets/fonts/Righteous-Regular.ttf']);
-  await _loadFont('CourierPrime', [
-    'assets/fonts/CourierPrime-Regular.ttf',
-    'assets/fonts/CourierPrime-Bold.ttf',
+  await _loadFont(monoFont, [
+    'assets/fonts/JetBrainsMono-Regular.ttf',
+    'assets/fonts/JetBrainsMono-Bold.ttf',
   ]);
+  await _loadFont('EcoIcons', ['assets/fonts/EcoIcons.ttf']);
 }
 
 /// A phone-sized view: 1080 × 2400 pixels at density 3 (360 × 800).
@@ -203,31 +241,36 @@ void main() {
   });
 
   for (final theme in AppTheme.values) {
-    testWidgets('scan answer in ${theme.name}', (tester) async {
+    testWidgets('chat answer in ${theme.name}', (tester) async {
       _phone(tester);
       await tester.pumpWidget(_shell(theme: theme));
       await _decodeImages(tester);
       await tester.enterText(find.byType(TextField), 'used AA battery');
       await tester.tap(find.byTooltip('Get answer'));
       await tester.pumpAndSettle();
-      // Show the start of EcoBot's answer, as a user sees it arrive.
-      await tester.ensureVisible(find.textContaining('Careful with this one'));
-      await tester.pumpAndSettle();
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      await _shoot(tester, 'scan-${theme.name}');
+      await _shoot(tester, 'chat-${theme.name}');
     });
   }
 
-  testWidgets('settings theme picker', (tester) async {
+  testWidgets('engine', (tester) async {
+    _phone(tester);
+    await tester.pumpWidget(_shell());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Engine'));
+    await tester.pumpAndSettle();
+    await _shoot(tester, 'engine');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await _shoot(tester, 'engine-tune');
+  });
+
+  testWidgets('settings', (tester) async {
     _phone(tester);
     await tester.pumpWidget(
       app(const SettingsScreen(), modelManager: ReadyModelManager.new),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Theme'));
-    await tester.pumpAndSettle();
-    await _shoot(tester, 'settings-themes');
+    await _shoot(tester, 'settings');
   });
 
   testWidgets('a how-to answer', (tester) async {

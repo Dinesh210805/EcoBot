@@ -9,10 +9,11 @@
 ecobot_app/lib/
 ├── main.dart, app_shell.dart        app start, four tabs (Ask, Guides, Nearby, History)
 ├── providers.dart                   Riverpod wiring: the only place objects are constructed
-├── app/theme.dart                   six themes
+├── app/theme.dart                   two themes: black and white
 ├── features/                        screens; no business logic
 │   ├── chat/                        the Ask tab: thread, bubbles, input bar
-│   ├── scan/result_card.dart        the bin card, Why panel, "Wrong?"
+│   ├── scan/result_card.dart        the bin card, "Wrong?"; answer_trace.dart: its Trace
+│   ├── engine/                      strip, run line, Engine screen, controls
 │   ├── guides/                      guide list and guide page
 │   ├── nearby/  history/  settings/  models/  evaluation/ (Diagnostics)
 ├── core/
@@ -21,6 +22,8 @@ ecobot_app/lib/
 │   ├── ai/prompt_contract.dart      GENERATED: schema, bin table, validate, repair
 │   ├── ai/safety_guard.dart         GENERATED: caution-only lexicon
 │   ├── ai/gemma_service.dart        on-device model: classify, explain, describe (photo)
+│   ├── ai/engine_status.dart, inference_run.dart, engine_settings.dart   loading state, measured runs, tuning
+│   ├── ai/small_talk.dart           greetings, with a short prompt of their own
 │   ├── ai/partial_answer.dart       reads the JSON answer while it is written
 │   ├── ai/model_manager.dart, model_catalog.dart, model_installer.dart, model_state.dart
 │   ├── ai/cloud_classifier.dart, providers/   optional cloud adapters
@@ -291,22 +294,21 @@ flowchart LR
 
 ## 8. UI (F14)
 
-Simple, with a retro look the user picks in Settings → Theme: Poster (the default), Pixel, 70s,
-Typewriter, Modern and Night. No animations beyond the standard Material transitions. Every screen
-answers one question.
+Simple and monochrome: black (the default) or white, picked in Settings → Theme. No animations beyond the standard Material
+transitions. Every screen answers one question. Spec: `docs/specs/ui/feature-engine-and-monochrome-ui.md`.
 
-- **Themes:** `themeFor(AppTheme)` in `lib/app/theme.dart` builds each one from a `_ThemeSpec`, which
-  holds the colours, heading font, radius, border width and shadow offset. Only headings change font;
-  body text stays the system font. The four heading fonts (OFL) are bundled in `assets/fonts/`.
-- **`RetroStyle`** is a `ThemeExtension` carrying `borderWidth`, `shadowOffset`, `radius` and `ink`.
-  `RetroCard` (`lib/core/ui/retro_card.dart`) draws every card from it: an ink outline and a hard,
-  unblurred offset shadow. `RetroStyle.of(context)` is flat under a theme that `themeFor` did not
-  build.
+- **Themes:** `themeFor(AppTheme)` in `lib/app/theme.dart`. Headings, labels and numbers are JetBrains Mono (OFL, bundled); body text
+  stays the system font. Icons are Lucide, cut down to `EcoIcons.ttf`.
+- **Glass:** `GlassStyle` is a `ThemeExtension` with the see-through greys. `GlassCard` never blurs, because it scrolls and blur
+  would use the GPU that runs the model; `GlassBar` (the tab bar) does.
+- **Engine:** `GemmaService` publishes `status` (loading, warming, ready), `live` (the running answer) and `runs` (the last 20, measured).
+  `EngineStrip` and `EngineScreen` listen; only they rebuild while the model writes. `EngineSettings` is saved in prefs, and a setting
+  that crashed the app during a load is reset on the next start (`EngineSettingsStore.guarded`).
 - **Choice:** `appThemeProvider` (`AppThemeNotifier`) saves the enum name in the prefs key `app_theme`.
   `main.dart` reads it before `runApp`, so the first frame is right. A missing or unknown name means
-  Poster.
+  black.
 - **Bin colours never change with the theme** (`bin_style.dart`). The accessibility test runs every
-  screen in every theme.
+  screen in both themes.
 
 ```mermaid
 flowchart LR
@@ -322,18 +324,20 @@ flowchart LR
     R -- "Wrong?" --> C["Pick the right category"]
     R -- "needs facility" --> N
     R -- "question" --> S
-    G["Settings gear"] --> M["Models, Cloud keys, Diagnostics, About"]
+    G["Settings"] --> M["Theme, Cloud keys, About"]
+    S -- "strip" --> E["Engine: speed, tuning, model files, Diagnostics"]
 ```
 
 | Screen | What is on it, top to bottom |
 |---|---|
-| **Ask** | The chat. A greeting with three examples to tap; the person's messages on the right, EcoBot's on the left; the bin card or a guide answer; one input bar with camera and send. A banner on top while the model is not ready |
-| **Result card** | Big bin block: bin colour + category label + icon (e.g. "Special care (hazardous), Black bin"); safety note in an error-coloured box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; footer: confidence, "Why?" (source, passages, a note that colours differ by city), "Wrong?" |
+| **Ask** | The chat. A greeting with three examples to tap; the person's messages on the right, EcoBot's on the left; the bin card or a guide answer; one input bar with camera and send. A strip on top says what the engine is doing; a tap opens Engine |
+| **Result card** | Bin block: colour + category label + icon (e.g. "Special care (hazardous), Black bin"); the reply; the safety note in a red box if any; numbered steps; "Find a drop-off point" if `special_facility_required`; the measured run; "Trace" (each stage with its time, the notes, a line that colours differ by city); confidence and "Wrong?" |
+| **Engine** | Tokens per second, big; load time, first word, memory, chip, model size, context; bars and numbers of the last runs; speed test; controls; model files; Diagnostics |
 | **Guides** | Search box, then the 16 guides. A guide: what to do, what not to do, good to know, find a place, sources with links, last checked |
 | **Clarify** | The question in plain words, a text field, two or three suggested answers as chips when the model gives them |
-| **History** | Search field; list rows with icon, item, bin colour dot + label, date; swipe to delete |
+| **History** | Search field; list rows with icon, item, bin tile, label, date; swipe to delete |
 | **Nearby** | Category chips, search box, "Check before you go" and "Search in Maps"; then the list (works offline): name, distance, accepts, source, "Directions". Map toggle when online, nearest 100 places |
-| **Settings** | Models (status, size, delete, HF token), Cloud provider (off by default), Theme, Diagnostics, About: versions, "Check for new content", licences |
+| **Settings** | Engine, Theme, Cloud provider (closed, off by default), "Check for new content", About: versions, licences |
 
 Rules:
 - **Never colour alone.** Every bin shows colour + text label + icon. Category colours are the
@@ -349,7 +353,7 @@ Rules:
   the user taps "Update my location". The app never sends it anywhere (no IP geolocation, no reverse
   geocoding). The map loads OpenStreetMap tiles for the area on screen.
 - **Built (P5.1–P5.5, chat C3):** `ChatScreen` (`lib/features/chat/`: `chat_message.dart` holds the
-  thread types and `planTurn`), `ResultCard` (with `compact` for the chat), `HistoryScreen`, `NearbyScreen`,
+  thread types and `planTurn`), `ResultCard`, `HistoryScreen`, `NearbyScreen`,
   `SettingsScreen`, `AppShell`; strings in `lib/l10n/app_en.arb`.
 - **Ported:** the model download and downloaded-models screens start from the `flutter_gemma`
   example (`model_download_screen.dart`, `downloaded_models_screen.dart`), restyled to this

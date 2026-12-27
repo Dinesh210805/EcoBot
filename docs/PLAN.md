@@ -180,6 +180,11 @@ Specs: `docs/specs/data/feature-india-2026-rules-and-places.md`, `docs/specs/ui/
 Added because the bins changed by law on 1 April 2026, Nearby had almost nothing outside e-waste, the published APK
 could not use the internet, and how-to questions were treated as items.
 
+## Engine and black-and-white UI (2026-12-27)
+
+Spec: `docs/specs/ui/feature-engine-and-monochrome-ui.md`. Added because the user wants to show the model working, with live numbers and
+controls, and found six themes too many.
+
 ## Phase 9 — Fine-tune (only if P0.3 says so)
 
 Spec written then. Notebook: `fine_tuning/ecobot_gemma4_unsloth.ipynb`. The fine-tuned model must

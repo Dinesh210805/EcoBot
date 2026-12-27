@@ -41,6 +41,8 @@ void main() {
     expect(shown.state, 'LOADING');
     expect(shown.detail, '${entry.name} · 3.2 s');
     expect(shown.busy, isTrue);
+    final warming = line(ready, engine: EngineLoading(now, warming: true));
+    expect(warming.state, 'WARMING UP');
   });
 
   test('ready shows the chip and the load time, and stands still', () {
@@ -49,7 +51,7 @@ void main() {
       engine: const EngineReady(backend: 'gpu', loadMs: 5400),
     );
     expect(shown.state, 'READY');
-    expect(shown.detail, '${entry.name} · GPU · loaded in 5.4 s');
+    expect(shown.detail, '${entry.name} · GPU · load 5.4 s');
     expect(shown.busy, isFalse);
   });
 

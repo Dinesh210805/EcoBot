@@ -1,4 +1,4 @@
-> **Status:** in progress. **Written:** 2026-12-27. **Branch:** feat/engine-ui.
+> **Status:** done (three phone checks open, see step 7). **Written:** 2026-12-27. **Branch:** feat/engine-ui.
 
 # Show the engine: live model status, real metrics, tuning, and a monochrome look
 
@@ -35,7 +35,7 @@ answer shows the bin first, then the steps, then one line: `first word 1.9 s · 
 
 ## 4. Steps
 
-### - [ ] 1. The model loads first, and questions wait for it
+### - [x] 1. The model loads first, and questions wait for it
 
 **What changes**
 - `lib/core/ai/engine_status.dart` (new): `sealed class EngineStatus`: `EngineOff`, `EngineLoading(modelId, since)`,
@@ -54,7 +54,7 @@ answer shows the bin first, then the steps, then one line: `first word 1.9 s · 
 falls through to the cascade, a known item answers during loading; and on the phone `[GemmaService] load start` is logged under 1 s
 after the activity starts (`am start -W` time against logcat).
 
-### - [ ] 2. Real metrics for every run
+### - [x] 2. Real metrics for every run
 
 **What changes**
 - `lib/core/ai/inference_run.dart` (new): immutable `InferenceRun` (kind, startedAt, promptTokens, outputTokens, firstTokenMs,
@@ -70,7 +70,7 @@ after the activity starts (`am start -W` time against logcat).
 **Done when** `test/inference_run_test.dart` (new) covers engine numbers, the fallback and a cut-off run, and the laptop transcript
 prints a run with non-zero prompt and output tokens for every model answer.
 
-### - [ ] 3. Small talk gets a small prompt
+### - [x] 3. Small talk gets a small prompt
 
 **What changes**
 - `lib/core/ai/small_talk.dart` (new): `isSmallTalk(message)`, and `SmallTalk.answer` on `GemmaService.explain` with its own short
@@ -83,7 +83,7 @@ item. The model writes the reply, as the user asked on 2026-12-06. No model: a f
 **Done when** `test/small_talk_test.dart` (new) passes, with no item of `assets/eval/golden.jsonl` and no word `SafetyGuard.detect`
 fires on taken away; and on the laptop "hi" uses under 150 prompt tokens.
 
-### - [ ] 4. Engine settings, safe to play with
+### - [x] 4. Engine settings, safe to play with
 
 **What changes**
 - `lib/core/ai/engine_settings.dart` (new): immutable `EngineSettings` in prefs (`engine_settings`, JSON): `backend` (auto, GPU, CPU),
@@ -101,7 +101,7 @@ still there at the next start, the settings go back to the defaults. `speculativ
 **Done when** `test/engine_settings_test.dart` (new) passes: JSON round trip, out-of-range values clamped, reset after an unfinished load,
 bin answers greedy at any temperature, Windows always CPU.
 
-### - [ ] 5. Two themes, one typeface, line icons, glass
+### - [x] 5. Two themes, one typeface, line icons, glass
 
 **What changes**
 - `lib/app/theme.dart`: `AppTheme { black, white }`; `night` and `black` read as black, any other saved name as black, the first-run look;
@@ -119,7 +119,7 @@ redrawn on every scroll frame by the same GPU that runs the model.
 **Done when** `theme_test.dart` and `glass_card_test.dart` pass, `accessibility_test.dart` passes on both themes (contrast, tap size,
 labels, 200 % text), and `rg -w "Icons\.\w+" lib` finds nothing.
 
-### - [ ] 6a. The strip and the run line
+### - [x] 6a. The strip and the run line
 
 - `lib/features/engine/engine_strip.dart` (new) replaces `ModelBanner` (`chat_bubbles.dart`): off, loading with a clock, ready, reading, writing, failed; tap
   opens Engine.
@@ -127,7 +127,7 @@ labels, 200 % text), and `rg -w "Icons\.\w+" lib` finds nothing.
 
 **Done when** `test/engine_strip_test.dart` (new) covers each state and the run line.
 
-### - [ ] 6b. The Engine screen
+### - [x] 6b. The Engine screen
 
 - `lib/features/engine/engine_screen.dart` (new) and `engine_controls.dart` (new): status, tokens per second, a small bar chart of the last
   runs, memory (`ProcessInfo.currentRss`), the last run in detail, the settings of step 4, a speed test with a fixed prompt, and links to
@@ -136,7 +136,7 @@ labels, 200 % text), and `rg -w "Icons\.\w+" lib` finds nothing.
 
 **Done when** `test/engine_screen_test.dart` (new) covers it and `accessibility_test.dart` includes it.
 
-### - [ ] 6c. The answer itself
+### - [x] 6c. The answer itself
 
 - `result_card.dart`: bin, steps, note, run line, then "Trace": each stage that ran with its time (list, notes, model, safety check).
   The safety note always shows. A step whose text is already in the note is not listed again.
@@ -147,7 +147,7 @@ second, only while loading or running. The memory reading runs only while Engine
 
 **Done when** `result_card_test.dart` proves the note is never dropped, `guide_chat_test.dart` covers steps and a cut-off step, and the laptop transcript shows how-to answers as steps.
 
-### - [ ] 7. Measure on the phone, then choose the default
+### - [x] 7. Measure on the phone, then choose the default
 
 **What changes:** the default of `speculative`; `docs/eval/phone-engine.md` (new); README; `docs/screenshots/`; FEATURES, HLD, LLD.
 
@@ -155,6 +155,11 @@ second, only while loading or running. The memory reading runs only while Engine
 second rises by 10 % or more and the 207-item check on the laptop stays at 192 or better with 0 critical misses.
 
 **Done when** the phone table is in the doc with the device, `n` and settings, and the phone shows the end product above.
+
+**Result (2026-12-27):** speculative decoding was 15 % slower on the speed test, so the default stays off and the 207-item run was not needed.
+The phone showed that the first answer after a load waited up to 4.5 s for the GPU to prepare itself, so `GemmaService.warmUp` was added to
+the load, shown as `WARMING UP`. Still to look at on the phone: the `WARMING UP` label, the round map markers, and "hi" typed during the
+warm-up. The builds with them were made while the phone was in use.
 
 ## 5. Left out on purpose
 

@@ -259,6 +259,11 @@ class GemmaService {
         maxNumImages: 1,
         enableSpeculativeDecoding: settings.speculative,
       );
+      if (ticket == _ticket) {
+        final since = DateTime.now().subtract(clock.elapsed);
+        status.value = EngineLoading(since, warming: true);
+        await warmUp(model);
+      }
       if (ticket != _ticket) {
         await model.close();
         return false;
@@ -276,6 +281,35 @@ class GemmaService {
       debugPrint('[GemmaService] load failed: $error');
       if (ticket == _ticket) status.value = EngineFailed('$error');
       return false;
+    }
+  }
+
+  /// Reads one bin question and writes one token, so the GPU has prepared its
+  /// programs before the first real question.
+  ///
+  /// - Contract: a failure is only logged; the model can still answer. Does
+  ///   nothing on a CPU, which has nothing to prepare. Not in [runs].
+  @visibleForTesting
+  static Future<void> warmUp(InferenceModel model) async {
+    if (model.activeBackend != PreferredBackend.gpu) return;
+    final clock = Stopwatch()..start();
+    try {
+      final chat = await model.createChat(
+        systemInstruction: PromptContract.systemPrompt,
+        modelType: ModelType.gemma4,
+        topK: greedySampling.topK,
+        maxOutputTokens: 1,
+      );
+      try {
+        final question = PromptContract.buildUserTurn('banana peel');
+        await chat.addQueryChunk(Message.text(text: question, isUser: true));
+        await chat.generateChatResponseAsync().drain<void>();
+      } finally {
+        await chat.close();
+      }
+      debugPrint('[GemmaService] warm in ${clock.elapsedMilliseconds} ms');
+    } on Exception catch (error) {
+      debugPrint('[GemmaService] warm-up failed: $error');
     }
   }
 

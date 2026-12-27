@@ -68,8 +68,8 @@ EngineLine engineLine(
   }
   return switch (engine) {
     EngineOff() => line(l10n.engineOff, name),
-    EngineLoading(:final since) => line(
-      l10n.engineLoading,
+    EngineLoading(:final since, :final warming) => line(
+      warming ? l10n.engineWarming : l10n.engineLoading,
       '$name · ${formatMs(now.difference(since).inMilliseconds)}',
       busy: true,
     ),

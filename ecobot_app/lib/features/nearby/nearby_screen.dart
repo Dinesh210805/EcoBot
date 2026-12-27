@@ -351,7 +351,14 @@ class _FacilityMap extends StatelessWidget {
         ),
     ];
     return FlutterMap(
-      options: MapOptions(initialCenter: here ?? points.first, initialZoom: 11),
+      options: MapOptions(
+        initialCenter: here ?? points.first,
+        initialZoom: 11,
+        // A pinch turns the map by accident, and nothing turns it back.
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
+      ),
       children: [
         TileLayer(
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -366,17 +373,23 @@ class _FacilityMap extends StatelessWidget {
                 height: 40,
                 child: Tooltip(
                   message: facilities[i].row['name'] as String,
-                  child: const Icon(
+                  child: const _MapDot(
                     EcoIcons.place,
-                    color: Colors.black,
-                    size: 36,
+                    Colors.black,
+                    Colors.white,
                   ),
                 ),
               ),
             if (here != null)
               Marker(
                 point: here!,
-                child: const Icon(EcoIcons.locate, color: Colors.black),
+                width: 40,
+                height: 40,
+                child: const _MapDot(
+                  EcoIcons.locate,
+                  Colors.white,
+                  Colors.black,
+                ),
               ),
           ],
         ),
@@ -384,6 +397,33 @@ class _FacilityMap extends StatelessWidget {
           source: Text('OpenStreetMap contributors'),
         ),
       ],
+    );
+  }
+}
+
+/// A round map marker: places are black, the phone is white.
+///
+/// - Why not the theme's colours: the map tiles are light in both themes.
+class _MapDot extends StatelessWidget {
+  const _MapDot(this.icon, this.fill, this.ink);
+
+  final IconData icon;
+  final Color fill;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          color: fill,
+          shape: BoxShape.circle,
+          border: Border.all(color: ink, width: 2),
+        ),
+        child: Icon(icon, color: ink, size: 16),
+      ),
     );
   }
 }

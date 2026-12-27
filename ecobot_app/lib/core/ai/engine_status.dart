@@ -13,8 +13,11 @@ final class EngineOff extends EngineStatus {
 
 /// The model is being read into memory; [since] drives the clock on screen.
 final class EngineLoading extends EngineStatus {
-  const EngineLoading(this.since);
+  const EngineLoading(this.since, {this.warming = false});
   final DateTime since;
+
+  /// True once the file is in memory and the GPU prepares its programs.
+  final bool warming;
 }
 
 final class EngineReady extends EngineStatus {

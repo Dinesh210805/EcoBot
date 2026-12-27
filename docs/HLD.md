@@ -101,7 +101,8 @@ flowchart TB
 | `CorrectionStore` | The user's corrections in SQLite, keyed by canonical item name; checked before lookup, still guarded | built (P4.2) |
 | `CloudClassifier` | Optional provider adapter (Groq, Gemini, OpenAI-compatible) | built: keys in the Android Keystore |
 | SQLite | Durable local state, schema version 5 | built |
-| `themeFor` / `RetroCard` | The look: six themes picked in Settings (Poster default), and outlined, hard-shadow cards from `RetroStyle`. Bin colours stay fixed | built (`docs/specs/ui/feature-retro-themes.md`) |
+| `themeFor` / `GlassCard` | The look: black (default) or white, one mono typeface, glass cards. Colour is kept for bins and danger | built (`docs/specs/ui/feature-engine-and-monochrome-ui.md`) |
+| Engine screen | What the model is doing and how fast, live, and the settings that tune it | built (same spec; numbers in `docs/eval/phone-engine.md`) |
 
 ## 4. The classification pipeline
 

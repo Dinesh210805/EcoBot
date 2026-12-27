@@ -100,11 +100,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get engineLoading => 'LOADING';
 
   @override
+  String get engineWarming => 'WARMING UP';
+
+  @override
   String get engineReady => 'READY';
 
   @override
   String engineLoadedIn(String time) {
-    return 'loaded in $time';
+    return 'load $time';
   }
 
   @override

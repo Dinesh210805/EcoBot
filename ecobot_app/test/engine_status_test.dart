@@ -1,3 +1,4 @@
+import 'package:flutter_gemma/flutter_gemma.dart' show PreferredBackend;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ecobot_app/core/ai/engine_status.dart';
@@ -60,6 +61,17 @@ void main() {
     expect(await loaded, isFalse);
     expect(gemma.status.value, isA<EngineOff>());
     expect(gemma.isReady, isFalse);
+  });
+
+  test('the warm-up writes one greedy token and files no run', () async {
+    final engine = FakeEngine();
+    await GemmaService.warmUp(engine);
+    expect(engine.sampling.single.maxOutputTokens, 1);
+    expect(engine.sampling.single.topK, 1);
+
+    final cpu = FakeEngine(backend: PreferredBackend.cpu);
+    await GemmaService.warmUp(cpu);
+    expect(cpu.sampling, isEmpty, reason: 'a CPU has nothing to prepare');
   });
 
   test('unload stops the running answer before it frees the model', () async {

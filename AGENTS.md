@@ -18,7 +18,8 @@ sourced guides, and lists places that take waste, for all of India. It takes tex
     answer from it (`guide_chat.dart`).
   - `lib/core/data/`: the data pack: `content_store.dart` picks it, `pack_loader.dart` seeds SQLite,
     `content_updater.dart` fetches a newer one when the user asks.
-  - `lib/features/`: screens (chat, scan, guides, nearby, history, settings, models, evaluation).
+  - `lib/features/`: screens (chat, scan, engine, guides, nearby, history, settings, models, evaluation).
+    `engine/` shows and tunes the model: `GemmaService.status`, `live` and `runs` in, `EngineSettings` out.
 - `scripts/finetune/`: the single source of truth for the prompt, schema and safety lexicon.
   It generates both the Dart files above and the training data.
 - `scripts/eval/`: offline eval (safety audit, retrieval baseline, classification run).
@@ -32,7 +33,7 @@ Build order: `docs/PLAN.md`. Current state and next-session prompt: `docs/HANDOF
 
 ## Build and test
 ```
-cd ecobot_app && flutter test                        # 742 tests
+cd ecobot_app && flutter test                        # 785 tests
 cd ecobot_app && flutter run                         # on a connected Android device
 cd ecobot_app && flutter build windows               # desktop build (needs Windows Developer Mode)
 python -m pytest scripts/eval/test_safety.py -q      # safety property tests
@@ -84,6 +85,9 @@ in the same commit. `safety_guard_test.dart` pins the lexicon term count so a ha
 - A pack shape an older app can't read needs a new `FORMAT` in `build_pack.py` and `packFormat` in
   `content_store.dart`: old apps fetch the same file.
 - No accuracy number goes into a doc without the command that produced it, `n`, and the device.
+- **Bin answers are always greedy** (`classify` ignores the sampling in `EngineSettings`), so an item gets the same bin every time.
+- **On screen, colour means a bin or a danger.** Everything else is black, white or grey (`lib/app/theme.dart`). Icons come from
+  `EcoIcons`, a cut-down font: a new icon must be added to `EcoIcons.ttf` too.
 - Low confidence means asking one specific question (`clarification_question`), not guessing.
 
 ## Waste categories
