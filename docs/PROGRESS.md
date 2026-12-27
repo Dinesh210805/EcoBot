@@ -97,3 +97,4 @@ Every step of the build. Step details are in [PLAN.md](PLAN.md) and [specs/](spe
 - [x] ~~E6 Strip, Engine screen, new answer card~~ — done 2026-12-27 19:01 (flutter test 787)
 - [x] ~~E7 Measured on the phone; speculative decoding stays off; warm-up added~~ — done 2026-12-27 19:01 (`docs/eval/phone-engine.md`)
 - [ ] E8 Look at the last build on the phone: `WARMING UP`, map markers, "hi" during the warm-up
+- [x] ~~E9 v1.2.0 published on GitHub Releases~~ — done 2026-12-27 19:43 (built from `421f103`, release key; downloaded back and checksums match)

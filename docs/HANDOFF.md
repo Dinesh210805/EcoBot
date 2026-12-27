@@ -3,7 +3,7 @@
 > Overwritten at the end of every session (CLAUDE.md → Session protocol). The newest state only;
 > history is in `docs/PROGRESS.md` and `git log`.
 
-**Updated:** 2026-12-27 19:01
+**Updated:** 2026-12-27 19:43
 **Phase / step:** the engine and black-and-white UI spec is built and measured on the phone; E8 (a last look on the phone) is open.
 **Branch:** `feat/engine-ui`, merged into `main` when CI is green (check `git log origin/main -1`).
 
@@ -19,14 +19,13 @@ everything … I only need the end result. Don't ask me any kind of question." E
 - **On the phone** (OnePlus CPH2661, Android 16): 1.2.0, **signed with the debug key**. Code 2006 is this commit; 2005 lacks only the fix for
   a load that breaks. Check with `adb shell dumpsys package com.ecobot.ecobot_app | grep versionCode`. Update with a debug-signed copy and
   `adb install -r`.
-- **The published v1.0.0-beta APK is broken**: no internet permission. The README warns about it.
+- **Published:** v1.2.0, built from `421f103` and signed with the release key. The older v1.0.0-beta has no internet permission.
 - The app's "Check for new content" reads `assets/pack/pack.json` from `main`, so a pack on `main` is live for users.
 
 ## Next action
 1. E8: open the app on the phone and look at the `WARMING UP` label, the round map markers, and "hi" sent during the warm-up.
 2. Still to check on the phone, by the user: a photo, a model download from zero, and flight mode.
-3. **Ask the user**, then publish release `v1.2.0` with the APKs and `SHA256SUMS.txt`, and remove the README warning. The phone's copy has
-   the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
+3. The phone's copy has the debug key, so moving it to the published APK needs an uninstall (deletes the model and History): ask first.
 4. R5 of `docs/specs/ai/feature-fast-replies.md`: the 207-item benchmark on the phone (needs a yes), then set `generationTimeoutFor('android')`.
 
 ## Open (needs the phone)
@@ -65,5 +64,5 @@ everything … I only need the end result. Don't ask me any kind of question." E
 ## Prompt for the next session
 ```
 Continue EcoBot. Read CLAUDE.md, docs/HANDOFF.md and docs/PROGRESS.md. The engine screen and the black-and-white UI are done and merged.
-1.2.0 is on my phone; do E8 (never uninstall the app). Then ask me before publishing v1.2.0.
+1.2.0 is on my phone; do E8 (never uninstall the app). v1.2.0 is published.
 ```

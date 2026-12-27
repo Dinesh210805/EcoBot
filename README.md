@@ -158,7 +158,7 @@ From the real model on the same laptop, with the app's own chat screen:
 | Data, safety rules, evaluation | `python -m pytest scripts -q` | 577 passed |
 | Static analysis | `cd ecobot_app && flutter analyze` | no issues |
 | Generated files match their source | `bash scripts/check_generated.sh` | clean |
-| Release APK can use the internet and location | `aapt dump permissions` | yes, checked on 1.1.0 |
+| Release APK can use the internet and location | `aapt dump permissions` | yes, checked on 1.2.0 |
 
 [CI](.github/workflows/ci.yml) runs the first four on every push.
 
@@ -174,9 +174,8 @@ From the real model on the same laptop, with the app's own chat screen:
 Download the APK from [GitHub Releases](https://github.com/Dinesh210805/EcoBot/releases) and open it on your phone. Almost every phone from
 2017 on needs `app-arm64-v8a-release.apk`.
 
-> [!WARNING]
-> **Version 1.0.0-beta can't download the AI model or use your location**, because its file lacks those permissions. This is fixed in
-> the code since version 1.1.0. Until a newer version is on the Releases page, build the app yourself.
+> [!NOTE]
+> Use version 1.2.0 or newer. The old 1.0.0-beta can't download the AI model or use your location.
 
 - **Android 7.0 or newer.** The AI needs a 64-bit phone with about 6 GB of memory and 3 GB of free space. On smaller phones the
   built-in items, guides and places still work.
