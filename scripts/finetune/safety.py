@@ -106,7 +106,7 @@ _COMPILED = tuple(
 _SAFE_FOR = {
     "e_waste": {"e_waste", "hazardous"},
     "hazardous": {"hazardous", "e_waste"},
-    "sanitary": {"sanitary", "hazardous", "non_recyclable"},
+    "sanitary": {"sanitary", "hazardous"},
 }
 
 SAFETY_NOTES = {

@@ -115,7 +115,7 @@ class SafetyGuard {
         caseSensitive: false,
       ),
       note: 'Wrap securely before disposal to protect waste handlers.',
-      safeDestinations: {'hazardous', 'non_recyclable', 'sanitary'},
+      safeDestinations: {'hazardous', 'sanitary'},
       steps: ['Wrap in paper or a sealed bag', 'Place in the red sanitary bin'],
       needsFacility: false,
     ),

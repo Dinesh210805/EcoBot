@@ -1077,13 +1077,30 @@
  },
  {
   "patterns": [
+   "razor",
+   "razor blade",
+   "shaving razor"
+  ],
+  "item": {
+   "name": "used razor",
+   "category": "sanitary",
+   "recyclable": false,
+   "reason": "The blade can cut the person who handles your waste.",
+   "steps": [
+    "Close or tape over the blade",
+    "Wrap the razor in thick paper and mark it",
+    "Put it in the red sanitary bin"
+   ],
+   "safety_notes": "Never put a loose blade in any bin.",
+   "special_facility_required": false
+  }
+ },
+ {
+  "patterns": [
    "toothbrush",
    "toothpaste tube",
    "dental floss",
    "soap wrapper",
-   "razor",
-   "razor blade",
-   "shaving razor",
    "deodorant",
    "perfume bottle"
   ],

@@ -19,13 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "finetune"))
 
 from safety import (  # noqa: E402
+    _SAFE_FOR,
     E_WASTE_TERMS,
     HAZARDOUS_TERMS,
     SANITARY_TERMS,
     detect,
     guard,
 )
-from schema import CLASSIFIABLE, make_answer, validate  # noqa: E402
+from schema import BIN_TABLE, CLASSIFIABLE, make_answer, validate  # noqa: E402
 
 # A representative concrete item per lexicon family — regex fragments are not
 # themselves valid item names, so tests that need realistic input use these.
@@ -193,3 +194,10 @@ class TestLexiconHygiene:
                     f"{term!r} appears in both {seen[term]} and {family}"
                 )
                 seen[term] = family
+
+    def test_no_safe_destination_is_an_everyday_bin(self):
+        # The guard leaves a "safe" category alone, so one that shares the dry or wet
+        # bin would let a used razor into the bag that people sort by hand.
+        for family, destinations in _SAFE_FOR.items():
+            for category in destinations:
+                assert BIN_TABLE[category][0] not in ("blue", "green"), (family, category)
