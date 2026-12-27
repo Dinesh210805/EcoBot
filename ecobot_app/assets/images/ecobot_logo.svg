@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
-  <!-- EcoBot logo: a bin with a face, the "bot" in EcoBot. -->
-  <rect width="108" height="108" fill="#F4EBD0"/>
-  <!-- hard poster shadow -->
-  <path d="M37 49 H77 L73 87 H41 Z" fill="#1B1B1B"/>
-  <!-- body -->
-  <path d="M34 46 H74 L70 84 H38 Z" fill="#2E7D32" stroke="#1B1B1B" stroke-width="4" stroke-linejoin="round"/>
-  <!-- lid, tilted like a cap -->
-  <g transform="rotate(-12 54 37)">
-    <rect x="49" y="26" width="12" height="6" rx="2" fill="#1B1B1B"/>
-    <rect x="30" y="32" width="48" height="8" rx="2" fill="#2E7D32" stroke="#1B1B1B" stroke-width="4"/>
-  </g>
-  <!-- face -->
-  <circle cx="46" cy="59" r="3.6" fill="#F4EBD0"/>
-  <circle cx="62" cy="59" r="3.6" fill="#F4EBD0"/>
-  <path d="M46.5 68 Q54 74.5 61.5 68" fill="none" stroke="#F4EBD0" stroke-width="3.6" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#F4EBD0"/><path fill="#1B1B1B" d="M37 49 H77 L73 87 H41 Z"/><path fill="#2E7D32" stroke="#1B1B1B" stroke-linejoin="round" stroke-width="4" d="M34 46 H74 L70 84 H38 Z"/><g transform="rotate(-12 54 37)"><rect width="12" height="6" x="49" y="26" fill="#1B1B1B" rx="2"/><rect width="48" height="8" x="30" y="32" fill="#2E7D32" stroke="#1B1B1B" stroke-width="4" rx="2"/></g><circle cx="46" cy="59" r="3.6" fill="#F4EBD0"/><circle cx="62" cy="59" r="3.6" fill="#F4EBD0"/><path fill="none" stroke="#F4EBD0" stroke-linecap="round" stroke-width="3.6" d="M46.5 68 Q54 74.5 61.5 68"/></svg>
