@@ -11,6 +11,7 @@ import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
 import 'package:ecobot_app/core/rag/retriever.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 /// Runs the held-out golden set through the real on-device pipeline.
 ///
@@ -251,7 +252,7 @@ class _RunControls extends StatelessWidget {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.play_arrow),
+                : const Icon(EcoIcons.play),
             label: Text(running ? 'Running…' : 'Run evaluation'),
           ),
         ),
@@ -399,13 +400,13 @@ class _Results extends StatelessWidget {
           children: [
             OutlinedButton.icon(
               onPressed: () => _share(context),
-              icon: const Icon(Icons.ios_share, size: 18),
+              icon: const Icon(EcoIcons.share, size: 18),
               label: const Text('Share report'),
             ),
             const SizedBox(width: 8),
             OutlinedButton.icon(
               onPressed: () => _copy(context),
-              icon: const Icon(Icons.copy, size: 18),
+              icon: const Icon(EcoIcons.copy, size: 18),
               label: const Text('Copy'),
             ),
           ],
@@ -413,7 +414,7 @@ class _Results extends StatelessWidget {
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: onExport,
-          icon: const Icon(Icons.download_rounded, size: 18),
+          icon: const Icon(EcoIcons.download, size: 18),
           label: const Text('Export JSONL'),
         ),
       ],

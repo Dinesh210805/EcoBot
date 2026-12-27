@@ -3,51 +3,51 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ecobot_app/app/theme.dart';
 
+import 'bin_style_test.dart' show contrast;
+
 void main() {
-  const bundledFonts = {'ArchivoBlack', 'VT323', 'Righteous', 'CourierPrime'};
+  test('there are two themes, one dark and one light', () {
+    expect(AppTheme.values, hasLength(2));
+    expect(themeFor(AppTheme.black).brightness, Brightness.dark);
+    expect(themeFor(AppTheme.white).brightness, Brightness.light);
+  });
 
-  test('every theme builds with its RetroStyle', () {
-    for (final theme in AppTheme.values) {
-      final data = themeFor(theme);
-      expect(data.extension<RetroStyle>(), isNotNull, reason: theme.name);
+  test('a missing name, or one of an older version, gives black', () {
+    for (final name in [null, 'nonsense', 'poster', 'night']) {
+      expect(AppTheme.fromName(name), AppTheme.black, reason: '$name');
     }
+    expect(AppTheme.fromName('white'), AppTheme.white);
   });
 
-  test('a missing or unknown saved name gives Poster', () {
-    expect(AppTheme.fromName(null), AppTheme.poster);
-    expect(AppTheme.fromName('nonsense'), AppTheme.poster);
-    expect(AppTheme.fromName('night'), AppTheme.night);
-  });
+  for (final theme in AppTheme.values) {
+    final data = themeFor(theme);
+    final scheme = data.colorScheme;
 
-  test('retro themes use a bundled heading font; Modern keeps the default', () {
-    for (final theme in AppTheme.values) {
-      final heading = themeFor(theme).textTheme.titleLarge?.fontFamily;
-      if (theme == AppTheme.modern) {
-        expect(bundledFonts, isNot(contains(heading)));
-      } else {
-        expect(bundledFonts, contains(heading), reason: theme.name);
+    test('${theme.name}: no colour but the danger red', () {
+      final greys = {
+        'primary': scheme.primary,
+        'primaryContainer': scheme.primaryContainer,
+        'secondary': scheme.secondary,
+        'secondaryContainer': scheme.secondaryContainer,
+        'tertiary': scheme.tertiary,
+        'surface': scheme.surface,
+        'surfaceContainerHighest': scheme.surfaceContainerHighest,
+        'outline': scheme.outline,
+      };
+      for (final MapEntry(:key, :value) in greys.entries) {
+        expect(HSLColor.fromColor(value).saturation, 0, reason: key);
       }
-    }
-  });
+    });
 
-  test('body text keeps the default font in every theme', () {
-    final modernBody = themeFor(AppTheme.modern).textTheme.bodyLarge;
-    for (final theme in AppTheme.values) {
-      expect(
-        themeFor(theme).textTheme.bodyLarge?.fontFamily,
-        modernBody?.fontFamily,
-        reason: theme.name,
-      );
-    }
-  });
+    test('${theme.name}: secondary text reads on the background', () {
+      final muted = data.extension<GlassStyle>()!.muted;
+      expect(contrast(muted, scheme.surface), greaterThanOrEqualTo(4.5));
+    });
 
-  test('only Night is dark', () {
-    for (final theme in AppTheme.values) {
-      expect(
-        themeFor(theme).brightness,
-        theme == AppTheme.night ? Brightness.dark : Brightness.light,
-        reason: theme.name,
-      );
-    }
-  });
+    test('${theme.name}: headings are mono, body text is not', () {
+      expect(data.textTheme.titleLarge?.fontFamily, monoFont);
+      expect(data.textTheme.labelSmall?.fontFamily, monoFont);
+      expect(data.textTheme.bodyLarge?.fontFamily, isNot(monoFont));
+    });
+  }
 }

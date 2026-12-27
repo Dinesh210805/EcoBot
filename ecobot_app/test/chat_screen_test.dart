@@ -8,11 +8,14 @@ import 'package:image_picker_platform_interface/image_picker_platform_interface.
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/guides/guide.dart';
 import 'package:ecobot_app/core/guides/guide_chat.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
 import 'package:ecobot_app/features/chat/chat_screen.dart';
+import 'package:ecobot_app/features/engine/engine_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
@@ -80,6 +83,7 @@ class ScriptedGuideChat extends GuideChat {
     String question,
     Guide guide, {
     void Function(String soFar)? onText,
+    void Function(InferenceRun run)? onRun,
   }) async {
     final text = answer_;
     if (text != null) onText?.call(text.substring(0, 5));
@@ -117,8 +121,26 @@ void main() {
       expect(service.calls, isEmpty, reason: 'not an item');
       expect(history.saved, isEmpty);
       expect(find.textContaining('turn kitchen scraps into'), findsOneWidget);
-      expect(find.textContaining('1. Take a pot'), findsOneWidget);
+      expect(find.textContaining('Take a pot'), findsOneWidget);
       expect(find.text('Guide: Start composting at home'), findsOneWidget);
+    });
+
+    testWidgets("the model's list lines become numbered steps", (tester) async {
+      await tester.pumpWidget(
+        chatApp(
+          FakeClassificationService(),
+          FakeHistoryService(),
+          guideChat: ScriptedGuideChat(
+            'Start with a pot.\n- Add scraps.\n- Cover with leaves.',
+          ),
+        ),
+      );
+
+      await say(tester, 'How do I start composting?');
+
+      expect(find.text('Start with a pot.'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+      expect(find.text('Cover with leaves.'), findsOneWidget);
     });
 
     testWidgets("the model's words replace the guide's, once", (tester) async {
@@ -134,7 +156,7 @@ void main() {
 
       expect(find.text('Cover each layer with dry leaves.'), findsOneWidget);
       expect(find.text('Cover'), findsNothing);
-      expect(find.textContaining('1. Take a pot'), findsNothing);
+      expect(find.textContaining('Take a pot'), findsNothing);
     });
 
     testWidgets('the guide opens from the chat', (tester) async {
@@ -305,7 +327,7 @@ void main() {
 
     expect(find.text('EcoBot is thinking…'), findsOneWidget);
     final send = tester.widget<IconButton>(
-      find.widgetWithIcon(IconButton, Icons.send_rounded),
+      find.widgetWithIcon(IconButton, EcoIcons.send),
     );
     expect(send.onPressed, isNull);
 
@@ -335,13 +357,14 @@ void main() {
     expect(history.saved, hasLength(1));
   });
 
-  testWidgets('the banner says when there is no offline model', (tester) async {
+  testWidgets('a tap on the strip opens Engine', (tester) async {
     await tester.pumpWidget(
       chatApp(FakeClassificationService(), FakeHistoryService()),
     );
-    await tester.pump();
+    await tester.tap(find.text('CHECKING'));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Get it'), findsOneWidget);
+    expect(find.byType(EngineScreen), findsOneWidget);
   });
 
   group('replyWithoutQuestion', () {

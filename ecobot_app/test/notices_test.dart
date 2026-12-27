@@ -20,14 +20,17 @@ void main() {
     );
   });
 
-  test('the licence page lists every bundled font with its OFL', () async {
+  test('the licence page lists every bundled font with its licence', () async {
     final entries = await thirdPartyNotices().toList();
     final packages = entries.expand((entry) => entry.packages).toSet();
 
     expect(packages, containsAll(bundledFontLicences.keys));
     for (final entry in entries.skip(1)) {
       final text = entry.paragraphs.map((p) => p.text).join(' ');
-      expect(text, contains('SIL Open Font License'));
+      final licence = entry.packages.contains('Lucide icons')
+          ? 'ISC License'
+          : 'SIL Open Font License';
+      expect(text, contains(licence));
     }
   });
 }

@@ -1,6 +1,6 @@
 # Retro themes, a new logo, and the last UI leftovers
 
-> **Status:** done on the laptop; phone checks open (new launcher icon, each theme on the phone). **Written:** 2026-12-04. **Branch:** main.
+> **Status:** dropped. The six themes are replaced by black and white in `feature-engine-and-monochrome-ui.md`; the logo stays. **Written:** 2026-12-04. **Branch:** main.
 
 ## Goal
 The app looks like a stock Android app: soft green, rounded cards. The user wants "a clear old school

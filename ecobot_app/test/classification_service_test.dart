@@ -6,6 +6,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
@@ -55,6 +56,7 @@ class FakeGemma extends GemmaService {
     List<String>? context,
     String? earlierItem,
     void Function(PartialAnswer partial)? onPartial,
+    void Function(InferenceRun run)? onRun,
   }) async {
     calls++;
     lastEarlierItem = earlierItem;

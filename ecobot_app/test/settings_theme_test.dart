@@ -47,30 +47,32 @@ void main() {
     );
   });
 
-  testWidgets('picking Pixel restyles the app and saves the choice', (
+  testWidgets('picking White restyles the app and saves the choice', (
     tester,
   ) async {
     await tester.pumpWidget(settingsApp());
     await tester.pumpAndSettle();
 
-    MaterialApp materialApp() => tester.widget(find.byType(MaterialApp));
-    expect(
-      materialApp().theme?.textTheme.titleLarge?.fontFamily,
-      'ArchivoBlack',
-      reason: 'Poster is the first-run theme',
-    );
+    ThemeData theme() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
+    expect(theme().brightness, Brightness.dark, reason: 'black at first run');
 
-    await tester.ensureVisible(find.text('Pixel'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pixel'));
+    await tester.tap(find.text('White'));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppThemeNotifier.prefsKey), 'pixel');
-    expect(materialApp().theme?.textTheme.titleLarge?.fontFamily, 'VT323');
-    expect(
-      materialApp().theme?.scaffoldBackgroundColor,
-      themeFor(AppTheme.pixel).scaffoldBackgroundColor,
-    );
+    expect(prefs.getString(AppThemeNotifier.prefsKey), 'white');
+    expect(theme().brightness, Brightness.light);
+  });
+
+  testWidgets('the cloud form stays closed until opened', (tester) async {
+    await tester.pumpWidget(settingsApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Off. Nothing leaves your phone.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('Cloud provider'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
   });
 }

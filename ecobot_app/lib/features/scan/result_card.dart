@@ -5,18 +5,22 @@ import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
+import 'package:ecobot_app/core/ui/numbered_steps.dart';
+import 'package:ecobot_app/features/engine/run_line.dart';
+import 'package:ecobot_app/features/scan/answer_trace.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
-import 'package:ecobot_app/core/ui/retro_card.dart';
+import 'package:ecobot_app/core/ui/glass_card.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
-/// One answer, bin first: the bin block, a safety note, the steps, then
-/// "Why?" and "Wrong?".
+/// One answer, bin first: the bin block, EcoBot's words, the safety note, the
+/// steps, the measurements, then "Trace" and "Wrong?".
 ///
-/// - Contract: never shows a bin by colour alone (colour + icon + words).
-///   [onCorrect] is called with the bin the user picked and must return what
-///   happened; the card shows the outcome. [readOnly] hides "Wrong?".
-///   [compact] (the chat bubble) keeps the bin, the safety note and the steps
-///   in view and folds the drop-off button, "Wrong?" and "Why?" under "More".
+/// - Contract: never shows a bin by colour alone (colour + icon + words), and
+///   the safety note is always in view. [onCorrect] is called with the bin the
+///   user picked and must return what happened; the card shows the outcome.
+///   [readOnly] hides "Wrong?". A [provisional] card is still being written,
+///   so it has no measurements, no trace and no "Wrong?".
 class ResultCard extends StatelessWidget {
   const ResultCard({
     super.key,
@@ -24,75 +28,81 @@ class ResultCard extends StatelessWidget {
     this.onFindDropOff,
     this.onCorrect,
     this.readOnly = false,
-    this.compact = false,
+    this.provisional = false,
   });
 
   final ClassificationResult result;
   final VoidCallback? onFindDropOff;
   final Future<CorrectionOutcome> Function(String category)? onCorrect;
   final bool readOnly;
-  final bool compact;
+  final bool provisional;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final answer = result.classification;
-    final dropOff = answer.specialFacilityRequired && onFindDropOff != null
-        ? Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: OutlinedButton.icon(
-              onPressed: onFindDropOff,
-              icon: const Icon(Icons.place_rounded),
-              label: Text(l10n.findDropOff),
-            ),
-          )
-        : null;
-    final details = <Widget>[
-      ?dropOff,
-      _Footer(
-        confidence: answer.confidence,
-        onWrong: readOnly || onCorrect == null
-            ? null
-            : () => _pickRightBin(context),
-      ),
-      _WhyPanel(result: result),
-    ];
-    return RetroCard(
+    final note = answer.safetyNotes ?? '';
+    final steps = stepsBeyondNote(answer.preparationSteps, note);
+    return GlassCard(
+      margin: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _BinBlock(classification: answer),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
               children: [
-                if (answer.safetyNotes?.isNotEmpty ?? false) ...[
-                  _SafetyNote(text: answer.safetyNotes!),
-                  const SizedBox(height: 16),
-                ],
-                if (answer.preparationSteps.isNotEmpty) ...[
-                  Text(
-                    l10n.stepsTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
+                if (answer.reply.isNotEmpty) Text(answer.reply),
+                if (note.isNotEmpty) _SafetyNote(text: note),
+                if (steps.isNotEmpty)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.stepsTitle,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      NumberedSteps(steps),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  _Steps(steps: answer.preparationSteps),
-                ],
+                if (answer.specialFacilityRequired && onFindDropOff != null)
+                  OutlinedButton.icon(
+                    onPressed: onFindDropOff,
+                    icon: const Icon(EcoIcons.place),
+                    label: Text(l10n.findDropOff),
+                  ),
+                if (!provisional) _measurements(l10n),
               ],
             ),
           ),
-          if (compact)
-            ExpansionTile(
-              title: Text(l10n.more),
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              children: details,
-            )
-          else
-            ...details,
+          if (!provisional) ...[
+            const Divider(height: 1),
+            AnswerTrace(result: result),
+            _Footer(
+              confidence: answer.confidence,
+              onWrong: readOnly || onCorrect == null
+                  ? null
+                  : () => _pickRightBin(context),
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  /// The model's run; without one, who answered and how long it took.
+  Widget _measurements(AppLocalizations l10n) {
+    final run = result.run;
+    return run != null
+        ? RunLine(run)
+        : MetricText(
+            '${l10n.sourceWords(result.method)} · '
+            '${formatMs(result.responseTimeMs)}',
+          );
   }
 
   Future<void> _pickRightBin(BuildContext context) async {
@@ -139,17 +149,14 @@ class _BinBlock extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final style = binStyleFor(classification.category);
     final text = Theme.of(context).textTheme;
-    final retro = RetroStyle.of(context);
     return Container(
-      // The exact bin colour in every theme; only the rule under it follows
-      // the theme's ink.
+      // The exact bin colour in every theme; the line under it keeps the black
+      // bin apart from a black screen.
       decoration: BoxDecoration(
         color: style.color,
-        border: retro.borderWidth > 0
-            ? Border(
-                bottom: BorderSide(color: retro.ink, width: retro.borderWidth),
-              )
-            : null,
+        border: Border(
+          bottom: BorderSide(color: GlassStyle.of(context).hairline),
+        ),
       ),
       padding: const EdgeInsets.all(16),
       child: MergeSemantics(
@@ -176,9 +183,7 @@ class _BinBlock extends StatelessWidget {
                     // From the category, not the stored colour: saved history and
                     // cloud answers can carry another one.
                     l10n.binColourName(
-                      PromptContract
-                              .binTable[classification.category]
-                              ?.color ??
+                      PromptContract.binTable[classification.category]?.color ??
                           'unknown',
                     ),
                     style: text.titleMedium?.copyWith(color: Colors.white),
@@ -206,12 +211,12 @@ class _SafetyNote extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.errorContainer,
         border: Border.all(color: scheme.error),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_rounded, color: scheme.onErrorContainer),
+          Icon(EcoIcons.danger, color: scheme.onErrorContainer),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -234,32 +239,6 @@ class _SafetyNote extends StatelessWidget {
   }
 }
 
-class _Steps extends StatelessWidget {
-  const _Steps({required this.steps});
-
-  final List<String> steps;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < steps.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 24, child: Text('${i + 1}.')),
-                Expanded(child: Text(steps[i])),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _Footer extends StatelessWidget {
   const _Footer({required this.confidence, required this.onWrong});
 
@@ -270,55 +249,18 @@ class _Footer extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
       child: Row(
         children: [
-          Expanded(child: Text(l10n.confidenceWords(confidence))),
+          Expanded(child: MetricText(l10n.confidenceWords(confidence))),
           if (onWrong != null)
             TextButton.icon(
               onPressed: onWrong,
-              icon: const Icon(Icons.edit_rounded),
+              icon: const Icon(EcoIcons.edit),
               label: Text(l10n.wrong),
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Which source answered, whether the safety check stepped in, and the
-/// passages the model read.
-class _WhyPanel extends StatelessWidget {
-  const _WhyPanel({required this.result});
-
-  final ClassificationResult result;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final reason = result.classification.reason;
-    return ExpansionTile(
-      title: Text(l10n.why),
-      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      children: [
-        Text(l10n.answeredBy(l10n.sourceWords(result.method))),
-        const SizedBox(height: 8),
-        Text(l10n.binColourNote),
-        if (reason.isNotEmpty) ...[const SizedBox(height: 8), Text(reason)],
-        if (result.safetyOverride != null) ...[
-          const SizedBox(height: 8),
-          Text(l10n.safetyChanged),
-        ],
-        const SizedBox(height: 8),
-        Text(l10n.notesUsed, style: Theme.of(context).textTheme.titleSmall),
-        if (result.retrievedNotes.isEmpty) Text(l10n.noNotes),
-        for (final note in result.retrievedNotes)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text('• $note'),
-          ),
-      ],
     );
   }
 }
@@ -347,10 +289,7 @@ class _BinPicker extends StatelessWidget {
           ),
           for (final bin in bins)
             ListTile(
-              leading: Icon(
-                binStyleFor(bin.key).icon,
-                color: binStyleFor(bin.key).color,
-              ),
+              leading: BinTile(bin.key),
               title: Text(l10n.binName(bin.key)),
               subtitle: Text(l10n.binColourName(bin.value.color)),
               onTap: () => Navigator.pop(context, bin.key),
@@ -359,4 +298,15 @@ class _BinPicker extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [steps] without the ones the safety [note] already says.
+List<String> stepsBeyondNote(List<String> steps, String note) {
+  String plain(String text) =>
+      text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim();
+  final said = plain(note);
+  return [
+    for (final step in steps)
+      if (step.trim().isNotEmpty && !said.contains(plain(step))) step,
+  ];
 }

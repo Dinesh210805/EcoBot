@@ -18,10 +18,8 @@ with what changed.
 | Guide sources: SWM Rules 2026, NDMC and Chintan, Swachh Bharat Mission Urban, CDSCO, PIB, US EPA, US FDA | Facts behind the in-app guides (`data/guides/guides.json`). The text is our own wording; each guide links its sources | Each publisher's terms | Listed per guide in the app |
 | OpenStreetMap map tiles (© OpenStreetMap contributors) | The Nearby map, only when online; attribution shown on the map | ODbL (data), tile usage policy | https://www.openstreetmap.org/copyright |
 | Earth911 recycling guides (© Earth911, Inc.) | Source articles for `data/processed/disposal_guides.json`. Each was distilled by an LLM into short, reworded disposal facts mapped to CPCB categories. The articles themselves are not redistributed (`data/raw/earth911/` is git-ignored) | Earth911 terms of use | https://earth911.com/recycling-guide/ |
-| Archivo Black (© 2017 The Archivo Black Project Authors) | Poster theme headings, bundled in `ecobot_app/assets/fonts/` | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/archivoblack |
-| VT323 (© 2011 The VT323 Project Authors) | Pixel and Night theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/vt323 |
-| Righteous (© 2011 Brian J. Bonislawsky, Astigmatic) | 70s theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/righteous |
-| Courier Prime (© 2015 The Courier Prime Project Authors) | Typewriter theme headings, bundled | SIL OFL 1.1 | https://github.com/google/fonts/tree/main/ofl/courierprime |
+| JetBrains Mono (© 2020 The JetBrains Mono Project Authors) | Headings, labels and numbers, bundled in `ecobot_app/assets/fonts/` | SIL OFL 1.1 | https://github.com/JetBrains/JetBrainsMono |
+| Lucide icons (© 2026 Lucide Icons and Contributors; parts from Feather, © 2013-2023 Cole Bemis) | The app's icons, cut down to the ones used: `ecobot_app/assets/fonts/EcoIcons.ttf`. Font file from `lucide_icons_flutter` 4.0.5 (© 2024 vqhapp, MIT) | ISC (Lucide), MIT (Feather) | https://lucide.dev/license |
 
 Apache-2.0 works: modified files carry a notice of change. If an upstream NOTICE file exists,
 its contents are reproduced in the app's About → Licences screen (Flutter's `LicenseRegistry`).

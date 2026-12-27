@@ -6,22 +6,35 @@ import 'package:flutter_gemma/flutter_gemma.dart';
 import 'package:flutter_gemma_litertlm/flutter_gemma_litertlm.dart';
 import 'package:flutter_gemma_embeddings/flutter_gemma_embeddings.dart';
 
+import 'package:ecobot_app/core/ai/engine_settings.dart';
+import 'package:ecobot_app/core/ai/engine_status.dart';
+import 'package:ecobot_app/core/ai/generation_call.dart';
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/inference_gate.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/config/app_config.dart';
 
 /// The LiteRT-LM backend to ask for on [operatingSystem] (as
-/// `Platform.operatingSystem` names it); null lets the plugin try GPU, then
-/// CPU.
+/// `Platform.operatingSystem` names it) when the person chose [wanted]; null
+/// lets the plugin try GPU, then CPU.
 ///
 /// - Why CPU on Windows: the GPU path (`libLiteRtWebGpuAccelerator.dll`)
 ///   crashes the whole process with an access violation on Intel Iris Xe,
 ///   and a native crash can't be caught, so the plugin never falls back.
-PreferredBackend? preferredBackendFor(String operatingSystem) =>
-    operatingSystem == 'windows' ? PreferredBackend.cpu : null;
+PreferredBackend? preferredBackendFor(
+  String operatingSystem, [
+  EngineBackend wanted = EngineBackend.auto,
+]) {
+  if (operatingSystem == 'windows') return PreferredBackend.cpu;
+  return switch (wanted) {
+    EngineBackend.auto => null,
+    EngineBackend.gpu => PreferredBackend.gpu,
+    EngineBackend.cpu => PreferredBackend.cpu,
+  };
+}
 
 /// How long a classification waits for the model on [operatingSystem].
 ///
@@ -41,18 +54,28 @@ Duration generationTimeoutFor(String operatingSystem) =>
 ///   the manager reports `ModelReady`.
 /// - Reads: the Hugging Face token from [HfTokenStore] on [initialise].
 /// - Contract: one generation at a time; a caller waits at most
-///   [generationTimeout] and then gets null (see [InferenceGate]).
+///   [generationTimeout] and then gets null (see [InferenceGate]). A question
+///   asked while the model loads waits for it first ([settled]), and that wait
+///   is not part of the limit.
+/// - Contract: [status], [live] and [runs] are what the Engine screen shows;
+///   [runs] is newest first, at most [keptRuns], and lost when the app closes.
 class GemmaService {
   GemmaService({
-    this.maxTokens = 2048,
     this.generationTimeout = defaultGenerationTimeout,
     HfTokenStore? tokenStore,
   }) : _tokenStore = tokenStore ?? const HfTokenStore();
 
-  /// Prefill + decode budget. The prompt is ~600 tokens once RAG notes are in,
-  /// and the JSON answer is ~180, so 2048 leaves room for a follow-up turn
-  /// without paying for KV cache the phone will never use.
-  final int maxTokens;
+  static const int keptRuns = 20;
+
+  /// What the person tuned. Sampling and notes apply from the next question;
+  /// the rest from the next [loadFromFile].
+  EngineSettings settings = EngineSettings();
+
+  final ValueNotifier<EngineStatus> status = ValueNotifier(const EngineOff());
+
+  /// The generation running now; null between two.
+  final ValueNotifier<LiveRun?> live = ValueNotifier(null);
+  final ValueNotifier<List<InferenceRun>> runs = ValueNotifier(const []);
 
   /// How long a classification waits for the model before the cascade moves
   /// on. LLD §6 starts at 20 s; set it to the phone's measured p95 × 2.
@@ -72,6 +95,15 @@ class GemmaService {
   final HfTokenStore _tokenStore;
   String? _lastError;
   InferenceModel? _model;
+
+  /// Loads and unloads, one after another.
+  Future<void> _engineWork = Future.value();
+
+  /// Counts loads and unloads, so one that was overtaken can tell.
+  int _ticket = 0;
+
+  /// The generation the engine is working on.
+  GenerationCall? _running;
 
   bool get isReady => _modelReady;
 
@@ -169,12 +201,43 @@ class GemmaService {
     );
   }
 
-  /// Loads a `.litertlm` already present on disk.
+  /// Says a load is coming, so questions asked from now on wait for it.
+  void expectLoad() => status.value = EngineLoading(DateTime.now());
+
+  /// Completes when no load is running or expected.
+  Future<void> settled() {
+    if (status.value is! EngineLoading) return Future.value();
+    final done = Completer<void>();
+    void check() {
+      if (status.value is EngineLoading) return;
+      status.removeListener(check);
+      done.complete();
+    }
+
+    status.addListener(check);
+    return done.future;
+  }
+
+  /// Loads a `.litertlm` already present on disk, with [settings]; a model in
+  /// memory is closed first.
   ///
   /// Returns false rather than throwing: a missing or corrupt model is an
   /// expected state (the user may never have downloaded it), and the cascade
-  /// has to carry on without it.
-  Future<bool> loadFromFile(String path, {required String modelId}) async {
+  /// has to carry on without it. Also false when an [unload] or a newer load
+  /// overtook this one.
+  Future<bool> loadFromFile(String path, {required String modelId}) {
+    final ticket = ++_ticket;
+    expectLoad();
+    return _queued(() async {
+      await _close();
+      if (ticket != _ticket) return false;
+      return _load(path, modelId, ticket);
+    });
+  }
+
+  Future<bool> _load(String path, String modelId, int ticket) async {
+    debugPrint('[GemmaService] load start');
+    final clock = Stopwatch()..start();
     try {
       await initialise();
       // gemma4, not gemmaIt: `gemmaIt` selects the Gemma 3 `<start_of_turn>`
@@ -186,18 +249,32 @@ class GemmaService {
       ).fromFile(path).install();
       // Vision on: `describe` needs it, and the vision encoder inside the
       // `.litertlm` loads only when an image is sent.
-      _model = await FlutterGemma.getActiveModel(
-        maxTokens: maxTokens,
-        preferredBackend: preferredBackendFor(Platform.operatingSystem),
+      final model = await FlutterGemma.getActiveModel(
+        maxTokens: settings.contextTokens,
+        preferredBackend: preferredBackendFor(
+          Platform.operatingSystem,
+          settings.backend,
+        ),
         supportImage: true,
         maxNumImages: 1,
+        enableSpeculativeDecoding: settings.speculative,
       );
+      if (ticket != _ticket) {
+        await model.close();
+        return false;
+      }
+      _model = model;
       _modelId = modelId;
       _modelReady = true;
+      status.value = EngineReady(
+        backend: model.activeBackend?.name,
+        loadMs: clock.elapsedMilliseconds,
+      );
+      debugPrint('[GemmaService] loaded in ${clock.elapsedMilliseconds} ms');
       return true;
     } on Exception catch (error) {
       debugPrint('[GemmaService] load failed: $error');
-      _modelReady = false;
+      if (ticket == _ticket) status.value = EngineFailed('$error');
       return false;
     }
   }
@@ -207,11 +284,36 @@ class GemmaService {
   /// - Why close: `getActiveModel` closes the old instance only when a
   ///   different model is loaded; after Delete nothing replaces it, and a
   ///   dropped reference would keep ~2.6 GB resident.
-  Future<void> unload() async {
+  Future<void> unload() {
+    _ticket++;
+    status.value = const EngineOff();
+    return _queued(_close);
+  }
+
+  /// Puts [model] in place without a file, so tests can drive the real
+  /// waiting, measuring and sampling with a fake engine.
+  @visibleForTesting
+  void useModel(InferenceModel model) {
+    _model = model;
+    _modelReady = true;
+    status.value = EngineReady(backend: model.activeBackend?.name, loadMs: 1);
+  }
+
+  Future<void> _close() async {
     final model = _model;
     _model = null;
     _modelReady = false;
-    await model?.close();
+    if (model == null) return;
+    // Closing under a running generation would free memory it still uses.
+    unawaited(_running?.chat?.stopGeneration());
+    await _gate.idle;
+    await model.close();
+  }
+
+  Future<T> _queued<T>(Future<T> Function() work) {
+    final result = _engineWork.then((_) => work());
+    _engineWork = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 
   /// Classifies [item], optionally grounded on retrieved [context] notes.
@@ -230,7 +332,9 @@ class GemmaService {
     List<String>? context,
     String? earlierItem,
     void Function(PartialAnswer partial)? onPartial,
+    void Function(InferenceRun run)? onRun,
   }) async {
+    await settled();
     if (!_modelReady) return null;
 
     // Only the user turn. The system turn is a separate message that the
@@ -240,7 +344,12 @@ class GemmaService {
       context: context,
       earlierItem: earlierItem,
     );
-    final call = _Call(onPartial);
+    // Greedy whatever the settings say: see `EngineSettings.talkSampling`.
+    final call = GenerationCall(
+      RunKind.bin,
+      onPartial: onPartial,
+      onRun: onRun,
+    );
     final finished = await _generate(
       Message.text(text: userTurn, isUser: true),
       call,
@@ -277,19 +386,30 @@ class GemmaService {
     return repaired;
   }
 
-  /// Writes a plain-text answer to [prompt], for `GuideChat`.
+  /// Writes a plain-text answer to [prompt], for `GuideChat`, `SmallTalk` and
+  /// the speed test.
   ///
   /// - Contract: null when no model is loaded, or nothing was written before an
   ///   error. `finished` is false when [generationTimeout] cut the text, which
   ///   then holds what was written by that moment.
   /// - [onText] hears the text so far after each piece, not after the cut-off.
   Future<({String text, bool finished})?> explain({
+    required RunKind kind,
     required String systemPrompt,
     required String prompt,
+    int? maxOutputTokens,
     void Function(String soFar)? onText,
+    void Function(InferenceRun run)? onRun,
   }) async {
+    await settled();
     if (!_modelReady) return null;
-    final call = _Call(null, onText: onText);
+    final call = GenerationCall(
+      kind,
+      onText: onText,
+      onRun: onRun,
+      sampling: settings.talkSampling,
+      maxOutputTokens: maxOutputTokens,
+    );
     final finished = await _generate(
       Message.text(text: prompt, isUser: true),
       call,
@@ -306,11 +426,11 @@ class GemmaService {
   /// - Contract: null means "no name" (no model, unknown, unparseable,
   ///   error or [generationTimeout]); never a guess. See [itemNameFromReply].
   Future<String?> describe(Uint8List image) async {
+    await settled();
     if (!_modelReady) return null;
     final raw = await _generate(
       Message.withImage(text: photoNamePrompt, imageBytes: image, isUser: true),
-      _Call(null),
-      image: true,
+      GenerationCall(RunKind.photo, withImage: true),
     );
     return raw == null ? null : itemNameFromReply(raw);
   }
@@ -319,9 +439,8 @@ class GemmaService {
   /// after [generationTimeout]. The text written so far is in [call].
   Future<String?> _generate(
     Message message,
-    _Call call, {
+    GenerationCall call, {
     String? systemInstruction,
-    bool image = false,
   }) {
     final model = _model;
     if (model == null) return Future.value();
@@ -331,10 +450,11 @@ class GemmaService {
         message,
         call,
         systemInstruction: systemInstruction,
-        image: image,
       ),
       onTimeout: () {
         call.timedOut = true;
+        // Now, not when the engine stops: the caller goes on without it.
+        _finish(call, null);
         unawaited(call.chat?.stopGeneration());
       },
     );
@@ -343,11 +463,13 @@ class GemmaService {
   Future<String?> _generateNow(
     InferenceModel model,
     Message message,
-    _Call call, {
+    GenerationCall call, {
     String? systemInstruction,
-    required bool image,
   }) async {
     if (call.timedOut) return null; // gave up while queued
+    if (!identical(model, _model)) return null; // unloaded while queued
+    _running = call;
+    live.value = LiveRun(kind: call.kind, startedAt: DateTime.now());
     try {
       // A fresh chat per classification. Sessions are stateless by design here
       // — carrying KV cache across unrelated items would let a previous answer
@@ -365,7 +487,11 @@ class GemmaService {
       final chat = await model.createChat(
         systemInstruction: systemInstruction,
         modelType: ModelType.gemma4,
-        supportImage: image,
+        supportImage: call.withImage,
+        temperature: call.sampling.temperature,
+        topK: call.sampling.topK,
+        topP: call.sampling.topP,
+        maxOutputTokens: call.maxOutputTokens,
       );
       call.chat = chat;
       try {
@@ -379,8 +505,12 @@ class GemmaService {
           final token = _textOf(response);
           if (token == null) return null;
           call.add(token);
+          if (!call.timedOut) {
+            live.value = live.value?.withPiece(DateTime.now());
+          }
         }
         if (call.timedOut) return null;
+        _finish(call, _numbersOf(chat.session));
         return call.text.toString();
       } finally {
         // Each chat opens its own native session; close it or it leaks.
@@ -388,6 +518,43 @@ class GemmaService {
       }
     } on Exception catch (error) {
       debugPrint('[GemmaService] inference failed: $error');
+      return null;
+    } finally {
+      _running = null;
+      live.value = null;
+    }
+  }
+
+  /// Files the measured run of [call]; [numbers] is null for a cut-off one.
+  void _finish(GenerationCall call, EngineNumbers? numbers) {
+    final now = live.value;
+    // A call that gave up while queued never ran.
+    if (now == null || !identical(call, _running)) return;
+    live.value = null;
+    final ready = status.value;
+    final run = InferenceRun.measured(
+      live: now,
+      end: DateTime.now(),
+      numbers: numbers,
+      backend: ready is EngineReady ? ready.backend : null,
+      cutOff: call.timedOut,
+    );
+    runs.value = [run, ...runs.value.take(keptRuns - 1)];
+    debugPrint('[GemmaService] $run');
+    call.onRun?.call(run);
+  }
+
+  EngineNumbers? _numbersOf(InferenceModelSession session) {
+    try {
+      final told = session.getSessionMetrics();
+      return (
+        promptTokens: told.inputTokens,
+        outputTokens: told.outputTokens,
+        tokensPerSecond: told.tokensPerSecond,
+      );
+    } on Object catch (error) {
+      // Runtimes without metrics throw UnimplementedError, which is an Error.
+      debugPrint('[GemmaService] no metrics: $error');
       return null;
     }
   }
@@ -428,48 +595,4 @@ class GemmaService {
     );
     return null;
   }
-}
-
-/// One generation's state, shared by the gate's action and its timeout.
-class _Call {
-  _Call(this.onPartial, {this.onText});
-
-  final void Function(PartialAnswer partial)? onPartial;
-  final void Function(String soFar)? onText;
-  final StringBuffer text = StringBuffer();
-
-  /// From the call, queue time included: what the person waits.
-  final Stopwatch clock = Stopwatch()..start();
-  bool timedOut = false;
-  InferenceChat? chat;
-  PartialAnswer? _lastPartial;
-
-  /// Appends [token] and tells [onPartial] when a field it reads changed.
-  void add(String token) {
-    text.write(token);
-    if (!timedOut) onText?.call(text.toString());
-    final listener = onPartial;
-    if (listener == null || timedOut) return;
-    final partial = PartialAnswer.parse(text.toString());
-    if (_sameFields(partial, _lastPartial)) return;
-    if (partial.category != null && _lastPartial?.category == null) {
-      // Read from logcat to time the early card on a phone.
-      debugPrint('[GemmaService] early answer ${clock.elapsedMilliseconds} ms');
-    }
-    _lastPartial = partial;
-    try {
-      listener(partial);
-    } on Exception catch (error) {
-      // A display problem must not cost the answer still being written.
-      debugPrint('[GemmaService] onPartial failed: $error');
-    }
-  }
-
-  static bool _sameFields(PartialAnswer a, PartialAnswer? b) =>
-      b != null &&
-      a.item == b.item &&
-      a.category == b.category &&
-      a.confidence == b.confidence &&
-      a.replySoFar == b.replySoFar &&
-      a.replyClosed == b.replyClosed;
 }

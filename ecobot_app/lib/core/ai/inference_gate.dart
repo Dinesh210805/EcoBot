@@ -17,6 +17,9 @@ class InferenceGate {
 
   Future<void> _tail = Future.value();
 
+  /// Completes when every action queued so far has ended.
+  Future<void> get idle => _tail;
+
   /// Queues [action]; returns its result, or null after [timeout].
   ///
   /// [onTimeout] runs once when the caller gives up. It should ask the

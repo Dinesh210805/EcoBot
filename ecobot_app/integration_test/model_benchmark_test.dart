@@ -15,6 +15,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:ecobot_app/core/ai/engine_settings.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/eval/on_device_eval.dart';
 import 'package:ecobot_app/core/data/content_store.dart';
@@ -33,9 +34,8 @@ void main() {
     () async {
       // A long cut-off, so the report shows how long the model really takes.
       final gemma = GemmaService(
-        maxTokens: _maxTokens,
         generationTimeout: const Duration(minutes: 3),
-      );
+      )..settings = EngineSettings(contextTokens: _maxTokens);
       final load = Stopwatch()..start();
       expect(await gemma.loadFromFile(_modelPath, modelId: 'bench'), isTrue);
       load.stop();

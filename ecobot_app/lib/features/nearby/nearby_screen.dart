@@ -10,7 +10,8 @@ import 'package:ecobot_app/core/services/connectivity_service.dart';
 import 'package:ecobot_app/core/ui/bin_style.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
-import 'package:ecobot_app/core/ui/retro_card.dart';
+import 'package:ecobot_app/core/ui/glass_card.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 /// Places that take waste: a list that works offline, a map when online.
 ///
@@ -124,7 +125,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
               hintText: l10n.searchPlaces,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(EcoIcons.search),
             ),
           ),
         ),
@@ -141,7 +142,7 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
               }
               return TextButton.icon(
                 onPressed: () => setState(() => _showMap = !_showMap),
-                icon: Icon(_showMap ? Icons.list_rounded : Icons.map_rounded),
+                icon: Icon(_showMap ? EcoIcons.list : EcoIcons.map),
                 label: Text(_showMap ? l10n.showList : l10n.showMap),
               );
             },
@@ -149,12 +150,21 @@ class _NearbyScreenState extends ConsumerState<NearbyScreen> {
         ),
         Expanded(
           child: _showMap && ranked.isNotEmpty
-              ? _FacilityMap(
-                  facilities: ranked.take(_mapLimit).toList(),
-                  here: _location,
+              // Above the glass bar, so the map's credit stays readable.
+              ? SafeArea(
+                  top: false,
+                  child: _FacilityMap(
+                    facilities: ranked.take(_mapLimit).toList(),
+                    here: _location,
+                  ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    0,
+                    16,
+                    16 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: ranked.length + 1,
                   itemBuilder: (context, index) => index == 0
                       ? _ListNote(empty: ranked.isEmpty, category: category)
@@ -207,7 +217,7 @@ class _LocationBar extends StatelessWidget {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.my_location_rounded),
+                  : const Icon(EcoIcons.locate),
               label: Text(located ? l10n.useMyLocation : l10n.turnOnLocation),
             ),
           ),
@@ -240,7 +250,7 @@ class _ListNote extends StatelessWidget {
               nearbySearchUrl(category),
               mode: LaunchMode.externalApplication,
             ),
-            icon: const Icon(Icons.travel_explore_rounded),
+            icon: const Icon(EcoIcons.search),
             label: Text(l10n.searchInMaps),
           ),
         ],
@@ -263,7 +273,7 @@ class _FacilityCard extends StatelessWidget {
     final distance = facility.distanceKm;
     final accepts = (row['accepts'] as List).cast<String>();
     final phone = row['phone'] as String?;
-    return RetroCard(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
         child: Column(
@@ -284,11 +294,7 @@ class _FacilityCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        binStyleFor(category).icon,
-                        size: 18,
-                        color: binStyleFor(category).color,
-                      ),
+                      BinTile(category, size: 24),
                       const SizedBox(width: 4),
                       Text(l10n.binName(category)),
                     ],
@@ -310,13 +316,13 @@ class _FacilityCard extends StatelessWidget {
                     directionsUrl(row),
                     mode: LaunchMode.externalApplication,
                   ),
-                  icon: const Icon(Icons.directions_rounded),
+                  icon: const Icon(EcoIcons.directions),
                   label: Text(l10n.directions),
                 ),
                 if (phone != null && phone.isNotEmpty)
                   TextButton.icon(
                     onPressed: () => launchUrl(Uri.parse('tel:$phone')),
-                    icon: const Icon(Icons.call_rounded),
+                    icon: const Icon(EcoIcons.call),
                     label: Text(l10n.call),
                   ),
               ],
@@ -344,7 +350,6 @@ class _FacilityMap extends StatelessWidget {
           (facility.row['lng'] as num).toDouble(),
         ),
     ];
-    final scheme = Theme.of(context).colorScheme;
     return FlutterMap(
       options: MapOptions(initialCenter: here ?? points.first, initialZoom: 11),
       children: [
@@ -361,17 +366,17 @@ class _FacilityMap extends StatelessWidget {
                 height: 40,
                 child: Tooltip(
                   message: facilities[i].row['name'] as String,
-                  child: Icon(
-                    Icons.location_pin,
-                    color: scheme.primary,
-                    size: 40,
+                  child: const Icon(
+                    EcoIcons.place,
+                    color: Colors.black,
+                    size: 36,
                   ),
                 ),
               ),
             if (here != null)
               Marker(
                 point: here!,
-                child: Icon(Icons.my_location_rounded, color: scheme.tertiary),
+                child: const Icon(EcoIcons.locate, color: Colors.black),
               ),
           ],
         ),

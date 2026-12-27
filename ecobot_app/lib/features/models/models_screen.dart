@@ -15,7 +15,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/ai/model_state.dart';
-import 'package:ecobot_app/core/ui/retro_card.dart';
+import 'package:ecobot_app/core/ui/glass_card.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 const _tokensUrl = 'https://huggingface.co/settings/tokens';
 
@@ -54,7 +55,7 @@ class ModelsScreen extends ConsumerWidget {
             ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            icon: const Icon(Icons.folder_open),
+            icon: const Icon(EcoIcons.folder),
             label: const Text('Use a model file already on this phone'),
             onPressed: busy ? null : () => _importFile(ref),
           ),
@@ -100,7 +101,7 @@ class _ModelCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final sizeGb = (entry.sizeInBytes / 1000000000).toStringAsFixed(1);
 
-    return RetroCard(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -162,10 +163,7 @@ class _ModelCard extends ConsumerWidget {
       ),
       ModelReady() => Row(
         children: [
-          Icon(
-            Icons.check_circle,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          Icon(EcoIcons.check, color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 6),
           const Expanded(child: Text('Ready')),
           TextButton(
@@ -287,7 +285,7 @@ class _TokenCardState extends ConsumerState<_TokenCard> {
 
   @override
   Widget build(BuildContext context) {
-    return RetroCard(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -312,7 +310,7 @@ class _TokenCardState extends ConsumerState<_TokenCard> {
                 border: const OutlineInputBorder(),
                 isDense: true,
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.save),
+                  icon: const Icon(EcoIcons.save),
                   tooltip: 'Save token',
                   onPressed: _save,
                 ),

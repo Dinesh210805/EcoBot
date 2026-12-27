@@ -109,7 +109,7 @@ void main() {
             modelManagerProvider.overrideWith(NoModelManager.new),
           ],
           child: MaterialApp(
-            theme: themeFor(AppTheme.poster),
+            theme: themeFor(AppTheme.black),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: const Scaffold(body: ChatScreen()),

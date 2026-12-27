@@ -133,7 +133,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. old charger, or how to compost'**
+  /// **'Item, or a question'**
   String get scanHint;
 
   /// No description provided for @send.
@@ -159,6 +159,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hi! I\'m EcoBot. Tell me what you\'re throwing away and I\'ll tell you which bin it goes in. You can also ask me things like \"how do I start composting?\"'**
   String get chatGreeting;
+
+  /// No description provided for @smallTalkFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! Tell me what you\'re throwing away, or ask me something like \"how do I start composting?\"'**
+  String get smallTalkFallback;
 
   /// No description provided for @chatThinking.
   ///
@@ -196,35 +202,347 @@ abstract class AppLocalizations {
   /// **'Your photo'**
   String get yourPhoto;
 
-  /// No description provided for @more.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get more;
-
   /// No description provided for @classifyFailed.
   ///
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get classifyFailed;
 
-  /// No description provided for @modelMissingBanner.
+  /// No description provided for @loadingFirst.
   ///
   /// In en, this message translates to:
-  /// **'Offline model not downloaded. Answers come from the built-in list.'**
-  String get modelMissingBanner;
+  /// **'Loading the model first…'**
+  String get loadingFirst;
 
-  /// No description provided for @modelBusyBanner.
+  /// No description provided for @engine.
   ///
   /// In en, this message translates to:
-  /// **'The offline model is getting ready. Answers come from the built-in list until then.'**
-  String get modelBusyBanner;
+  /// **'Engine'**
+  String get engine;
 
-  /// No description provided for @getModel.
+  /// No description provided for @engineExplain.
   ///
   /// In en, this message translates to:
-  /// **'Get it'**
-  String get getModel;
+  /// **'Speed, memory and settings of the offline model.'**
+  String get engineExplain;
+
+  /// No description provided for @engineChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKING'**
+  String get engineChecking;
+
+  /// No description provided for @engineDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'DOWNLOADING'**
+  String get engineDownloading;
+
+  /// No description provided for @engineNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'NO MODEL'**
+  String get engineNoModel;
+
+  /// No description provided for @engineNoModelDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'built-in list only · tap to get it'**
+  String get engineNoModelDetail;
+
+  /// No description provided for @engineOff.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF'**
+  String get engineOff;
+
+  /// No description provided for @engineLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'LOADING'**
+  String get engineLoading;
+
+  /// No description provided for @engineReady.
+  ///
+  /// In en, this message translates to:
+  /// **'READY'**
+  String get engineReady;
+
+  /// No description provided for @engineLoadedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'loaded in {time}'**
+  String engineLoadedIn(String time);
+
+  /// No description provided for @engineFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'FAILED TO LOAD'**
+  String get engineFailed;
+
+  /// No description provided for @engineReading.
+  ///
+  /// In en, this message translates to:
+  /// **'READING'**
+  String get engineReading;
+
+  /// No description provided for @engineWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'WRITING'**
+  String get engineWriting;
+
+  /// No description provided for @engineRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Last runs'**
+  String get engineRuns;
+
+  /// No description provided for @engineNoRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask something, or run the speed test.'**
+  String get engineNoRuns;
+
+  /// No description provided for @engineSpeedTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Run speed test'**
+  String get engineSpeedTest;
+
+  /// No description provided for @engineModelFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Model files'**
+  String get engineModelFiles;
+
+  /// No description provided for @factLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load time'**
+  String get factLoad;
+
+  /// No description provided for @factFirstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'First word'**
+  String get factFirstWord;
+
+  /// No description provided for @factMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'App memory'**
+  String get factMemory;
+
+  /// No description provided for @factChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on'**
+  String get factChip;
+
+  /// No description provided for @factModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Model size'**
+  String get factModelSize;
+
+  /// No description provided for @factContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get factContext;
+
+  /// No description provided for @runFirstWord.
+  ///
+  /// In en, this message translates to:
+  /// **'first word {time}'**
+  String runFirstWord(String time);
+
+  /// No description provided for @runCutOff.
+  ///
+  /// In en, this message translates to:
+  /// **'stopped at the time limit'**
+  String get runCutOff;
+
+  /// No description provided for @runRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tok read'**
+  String runRead(String count);
+
+  /// No description provided for @runKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, bin{Bin answer} guide{How-to answer} chat{Small talk} photo{Photo} speedTest{Speed test} other{Run}}'**
+  String runKind(String kind);
+
+  /// No description provided for @tune.
+  ///
+  /// In en, this message translates to:
+  /// **'Tune'**
+  String get tune;
+
+  /// No description provided for @tuneReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get tuneReset;
+
+  /// No description provided for @tuneBinsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Bin answers always take the likeliest word, so the same item gets the same bin.'**
+  String get tuneBinsNote;
+
+  /// No description provided for @tuneAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get tuneAuto;
+
+  /// No description provided for @tuneOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get tuneOn;
+
+  /// No description provided for @tuneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get tuneOff;
+
+  /// No description provided for @tuneChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chip'**
+  String get tuneChip;
+
+  /// No description provided for @tuneReloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads the model again.'**
+  String get tuneReloads;
+
+  /// No description provided for @tuneSpeculative.
+  ///
+  /// In en, this message translates to:
+  /// **'Speculative decoding'**
+  String get tuneSpeculative;
+
+  /// No description provided for @tuneSpeculativeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Guesses several words at once and checks them. Loads the model again.'**
+  String get tuneSpeculativeNote;
+
+  /// No description provided for @tuneContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context (tokens)'**
+  String get tuneContext;
+
+  /// No description provided for @tuneContextNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Room for the question, notes and answer. More uses more memory. Loads the model again.'**
+  String get tuneContextNote;
+
+  /// No description provided for @tuneNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes to read'**
+  String get tuneNotes;
+
+  /// No description provided for @tuneNotesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Facts given to the model per item. Fewer is faster, more is safer.'**
+  String get tuneNotesNote;
+
+  /// No description provided for @tuneTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get tuneTemperature;
+
+  /// No description provided for @tuneTemperatureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For how-to answers and small talk. 0 is the same answer every time.'**
+  String get tuneTemperatureNote;
+
+  /// No description provided for @tuneTopKNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks from this many likeliest words.'**
+  String get tuneTopKNote;
+
+  /// No description provided for @tuneTopPNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks from the words that make up this share of the chance.'**
+  String get tuneTopPNote;
+
+  /// No description provided for @trace.
+  ///
+  /// In en, this message translates to:
+  /// **'Trace'**
+  String get trace;
+
+  /// No description provided for @traceSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by'**
+  String get traceSource;
+
+  /// No description provided for @traceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get traceSearch;
+
+  /// No description provided for @traceSearchDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no notes} =1{1 note} other{{count} notes}} · {time}'**
+  String traceSearchDetail(int count, String time);
+
+  /// No description provided for @traceRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get traceRead;
+
+  /// No description provided for @traceWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get traceWrite;
+
+  /// No description provided for @traceGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety check'**
+  String get traceGuard;
+
+  /// No description provided for @traceGuardPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get traceGuardPassed;
+
+  /// No description provided for @traceGuardMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'moved to a safer bin'**
+  String get traceGuardMoved;
+
+  /// No description provided for @traceTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get traceTotal;
 
   /// No description provided for @binName.
   ///
@@ -274,23 +592,11 @@ abstract class AppLocalizations {
   /// **'Find a drop-off point'**
   String get findDropOff;
 
-  /// No description provided for @why.
-  ///
-  /// In en, this message translates to:
-  /// **'Why?'**
-  String get why;
-
   /// No description provided for @wrong.
   ///
   /// In en, this message translates to:
   /// **'Wrong?'**
   String get wrong;
-
-  /// No description provided for @answeredBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Answered by: {source}'**
-  String answeredBy(String source);
 
   /// No description provided for @safetyChanged.
   ///
@@ -562,6 +868,12 @@ abstract class AppLocalizations {
   /// **'Off. Nothing leaves your phone.'**
   String get cloudOff;
 
+  /// No description provided for @cloudOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Item names go to your provider when the offline answer is missing.'**
+  String get cloudOn;
+
   /// No description provided for @cloudExplain.
   ///
   /// In en, this message translates to:
@@ -667,7 +979,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeName.
   ///
   /// In en, this message translates to:
-  /// **'{theme, select, poster{Poster} pixel{Pixel} seventies{70s} typewriter{Typewriter} modern{Modern} night{Night} other{Theme}}'**
+  /// **'{theme, select, black{Black} white{White} other{Theme}}'**
   String themeName(String theme);
 
   /// No description provided for @about.
@@ -693,12 +1005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data version'**
   String get dataVersion;
-
-  /// No description provided for @modelId.
-  ///
-  /// In en, this message translates to:
-  /// **'Model'**
-  String get modelId;
 
   /// No description provided for @none.
   ///

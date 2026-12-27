@@ -11,7 +11,10 @@ import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/data/lookup.dart';
 import 'package:ecobot_app/core/data/pack_loader.dart';
 import 'package:ecobot_app/core/db/app_database.dart';
+import 'package:ecobot_app/core/ai/engine_settings.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/hf_token_store.dart';
+import 'package:ecobot_app/core/ai/small_talk.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/providers/openai_provider.dart';
 import 'package:ecobot_app/core/ai/providers/gemini_provider.dart';
@@ -33,7 +36,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   at once and saves it.
 /// - Writes: prefs key [prefsKey], the enum name.
 class AppThemeNotifier extends Notifier<AppTheme> {
-  AppThemeNotifier([this._initial = AppTheme.poster]);
+  AppThemeNotifier([this._initial = AppTheme.black]);
 
   static const String prefsKey = 'app_theme';
 
@@ -52,6 +55,31 @@ class AppThemeNotifier extends Notifier<AppTheme> {
 final appThemeProvider = NotifierProvider<AppThemeNotifier, AppTheme>(
   AppThemeNotifier.new,
 );
+
+/// What the person tuned on the Engine screen.
+///
+/// - Contract: starts at the settings `main.dart` read; [change] applies them
+///   to the engine at once and saves them. `main.dart` listens, and loads the
+///   model again when they need it.
+class EngineSettingsNotifier extends Notifier<EngineSettings> {
+  EngineSettingsNotifier([this._initial]);
+
+  final EngineSettings? _initial;
+
+  @override
+  EngineSettings build() => _initial ?? EngineSettings();
+
+  Future<void> change(EngineSettings next) async {
+    ref.read(gemmaServiceProvider).settings = next;
+    state = next;
+    await const EngineSettingsStore().save(next);
+  }
+}
+
+final engineSettingsProvider =
+    NotifierProvider<EngineSettingsNotifier, EngineSettings>(
+      EngineSettingsNotifier.new,
+    );
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
   final service = ConnectivityService();
@@ -74,6 +102,10 @@ final contentPackProvider = StateProvider<Pack>((ref) => const {});
 /// The how-to guides, for the Guides tab and the chat.
 final guidesProvider = Provider<List<Guide>>((ref) {
   return guidesFromPack(ref.watch(contentPackProvider));
+});
+
+final smallTalkProvider = Provider<SmallTalk>((ref) {
+  return SmallTalk(ref.watch(gemmaServiceProvider));
 });
 
 final guideChatProvider = Provider<GuideChat>((ref) {
@@ -151,33 +183,26 @@ final gemmaServiceProvider = Provider<GemmaService>((ref) {
   return service;
 });
 
-/// On-device retrieval over the pack's passages. Loaded by
-/// [bootstrapOnDeviceAi]; until then it returns no passages.
+/// On-device retrieval over the pack's passages. Loaded by [loadPassages];
+/// until then it returns no passages.
 final retrieverProvider = Provider<Retriever>((ref) {
   return Retriever();
 });
 
-/// Loads the passage index, then brings up the engine and the embedder.
+/// Installs the embedder and adds vectors to [retriever], for hybrid search.
 ///
-/// - Contract: returns whether the embedder is installed. BM25 is loaded
-///   first and needs no engine, so passages are available even when the
-///   embedder download fails (vectors are added in P3.2b). The generative
-///   model is not loaded here: `main.dart` loads it when `ModelManager`
-///   reports `ModelReady`.
-/// - Reads: [pack], the same one `PackLoader` seeded from.
-/// - Takes its collaborators explicitly rather than a `Ref`, because
-///   Riverpod's `Ref` and `WidgetRef` are unrelated types.
-Future<bool> bootstrapOnDeviceAi({
+/// - Contract: does nothing without a Hugging Face token: the embedder is a
+///   gated download, so it could only fail. Call it after the model has
+///   loaded: it uses the network and can take long, and BM25 needs none of it.
+Future<void> addVectorSearch({
   required GemmaService gemma,
   required Retriever retriever,
-  required Pack pack,
+  required HfTokenStore tokens,
 }) async {
-  loadPassages(gemma: gemma, retriever: retriever, pack: pack);
-  await gemma.initialise();
-  if (!await gemma.installEmbedder()) return false;
-  // Vectors take a while on a phone. The model load must not wait for them.
-  unawaited(retriever.addVectors(gemma.embedTexts));
-  return true;
+  if (await tokens.read() == null) return;
+  if (await gemma.installEmbedder()) {
+    await retriever.addVectors(gemma.embedTexts);
+  }
 }
 
 /// Indexes the passages of [pack], and embeds them again when the embedder is

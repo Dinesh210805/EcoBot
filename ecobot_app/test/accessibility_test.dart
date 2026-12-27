@@ -5,12 +5,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ecobot_app/app/theme.dart';
+import 'package:ecobot_app/features/engine/engine_screen.dart';
 import 'package:ecobot_app/features/history/history_screen.dart';
 import 'package:ecobot_app/features/guides/guides_screen.dart';
 import 'package:ecobot_app/features/nearby/nearby_screen.dart';
 import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/core/ai/gemma_service.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/core/services/history_service.dart';
@@ -42,15 +44,17 @@ Widget app(
   Widget screen, {
   double textScale = 1,
   HistoryService? history,
-  AppTheme theme = AppTheme.poster,
+  AppTheme theme = AppTheme.black,
   ModelManager Function() modelManager = NoModelManager.new,
   ClassificationService? service,
+  GemmaService? gemma,
 }) {
   return ProviderScope(
     overrides: [
       classificationServiceProvider.overrideWithValue(
         service ?? FakeClassificationService(),
       ),
+      if (gemma != null) gemmaServiceProvider.overrideWithValue(gemma),
       historyServiceProvider.overrideWithValue(history ?? FakeHistoryService()),
       modelManagerProvider.overrideWith(modelManager),
       connectivityServiceProvider.overrideWithValue(
@@ -89,7 +93,7 @@ Future<void> expectAccessible(WidgetTester tester) async {
 Future<void> pumpChatWithCard(
   WidgetTester tester, {
   double textScale = 1,
-  AppTheme theme = AppTheme.poster,
+  AppTheme theme = AppTheme.black,
   ModelManager Function() modelManager = NoModelManager.new,
 }) async {
   await tester.pumpWidget(
@@ -125,6 +129,10 @@ void main() {
 
   for (final theme in AppTheme.values) {
     testWidgets('${theme.name}: Chat with a result card', (tester) async {
+      // Tall enough for the whole card: the contrast check misreads clipped text.
+      tester.view.physicalSize = const Size(1080, 3600);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       await pumpChatWithCard(tester, theme: theme);
       expect(find.text('Special care (hazardous)'), findsOneWidget);
       await expectAccessible(tester);
@@ -179,6 +187,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('What to do'), findsOneWidget);
       await expectAccessible(tester);
+    });
+
+    testWidgets('${theme.name}: Engine, also at 200% text', (tester) async {
+      tester.view.physicalSize = const Size(1080, 7200);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(const EngineScreen(), theme: theme));
+      await tester.pump();
+      await expectAccessible(tester);
+
+      await tester.pumpWidget(
+        app(const EngineScreen(), theme: theme, textScale: 2),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('${theme.name}: Settings', (tester) async {

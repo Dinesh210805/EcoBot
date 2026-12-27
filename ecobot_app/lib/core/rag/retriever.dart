@@ -111,7 +111,7 @@ List<double> _unit(List<double> vector) {
 /// - Change together: `GemmaService.embedTexts` and `bootstrapOnDeviceAi`
 ///   (providers.dart).
 class Retriever {
-  static const _topK = 3;
+  static const defaultTop = 3;
   static const _candidates = 10;
   static const _embedBatch = 16;
 
@@ -171,24 +171,28 @@ class Retriever {
     }
   }
 
-  /// Passages for [query] under [mode], best first, at most three.
+  /// Passages for [query] under [mode], best first, at most [top].
   Future<List<String>> retrieve(
     String query, {
     RetrievalMode mode = RetrievalMode.hybrid,
+    int top = defaultTop,
   }) async {
     final index = _index;
     final text = query.trim();
-    if (mode == RetrievalMode.off || index == null || text.isEmpty) {
+    if (mode == RetrievalMode.off ||
+        index == null ||
+        text.isEmpty ||
+        top == 0) {
       return const [];
     }
     final lexical = _lexicalRanking(index, text);
     if (effectiveMode(mode) == RetrievalMode.hybrid) {
       final dense = await _denseRanking(text);
       if (dense != null) {
-        return _passagesAt(rrfFuse([lexical, dense], top: _topK));
+        return _passagesAt(rrfFuse([lexical, dense], top: top));
       }
     }
-    return _passagesAt(lexical.take(_topK).toList(growable: false));
+    return _passagesAt(lexical.take(top).toList(growable: false));
   }
 
   /// BM25 candidates: the best [_candidates] passages with a score above zero.

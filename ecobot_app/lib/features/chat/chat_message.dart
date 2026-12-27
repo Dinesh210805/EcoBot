@@ -1,3 +1,4 @@
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/guides/guide.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
@@ -54,25 +55,37 @@ final class BotAnswer extends ChatMessage {
 /// - Contract: [text] is the model's checked answer; null shows the guide's
 ///   own summary and steps instead (no model, or no usable answer).
 final class BotGuide extends ChatMessage {
-  const BotGuide(this.guide, {this.text});
+  const BotGuide(this.guide, {this.text, this.run});
 
   final Guide guide;
   final String? text;
+
+  /// Set once the model has finished; null while it writes, or without it.
+  final InferenceRun? run;
 }
 
 /// What a [BotNote] is for; decides what its chips do.
-enum NoteKind { greeting, photoConfirm, photoUnknown, failed }
+enum NoteKind { greeting, smallTalk, photoConfirm, photoUnknown, failed }
 
-/// A line from EcoBot that is not an answer: the greeting, a photo check, or
-/// "something went wrong". [chips] are tap-able; [photoName] is the name read
+/// A line from EcoBot that is not an answer: the greeting, small talk, a photo
+/// check, or "something went wrong". [chips] are tap-able; [photoName] is the name read
 /// from a photo, for [NoteKind.photoConfirm].
 final class BotNote extends ChatMessage {
-  const BotNote(this.kind, this.text, {this.chips = const [], this.photoName});
+  const BotNote(
+    this.kind,
+    this.text, {
+    this.chips = const [],
+    this.photoName,
+    this.run,
+  });
 
   final NoteKind kind;
   final String text;
   final List<String> chips;
   final String? photoName;
+
+  /// The model's run behind [NoteKind.smallTalk].
+  final InferenceRun? run;
 }
 
 /// [reply] without [question] in it, so a bubble that shows the question on

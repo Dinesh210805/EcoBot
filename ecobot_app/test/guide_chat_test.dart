@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/guides/guide_chat.dart';
 
 import 'fakes.dart' show shippedGuides;
@@ -15,9 +16,12 @@ class _Writer extends GemmaService {
 
   @override
   Future<({String text, bool finished})?> explain({
+    required RunKind kind,
     required String systemPrompt,
     required String prompt,
+    int? maxOutputTokens,
     void Function(String soFar)? onText,
+    void Function(InferenceRun run)? onRun,
   }) async {
     this.prompt = prompt;
     var text = '';
@@ -51,6 +55,24 @@ void main() {
   test('a cut-off answer keeps its whole sentences only', () async {
     final model = _Writer(['Use a pot. Add dry le'], finished: false);
     expect(await GuideChat(model).answer('how', compost), 'Use a pot.');
+  });
+
+  test('every kind of list line becomes a step', () {
+    final text = checkedAnswer(
+      'how',
+      'Use a pot.\n* **Add** leaves\n2. Turn it\n- Wait',
+      compost,
+    )!;
+    final parts = answerParts(text);
+    expect(parts.lead, 'Use a pot.');
+    expect(parts.steps, ['Add leaves', 'Turn it', 'Wait']);
+    expect(answerParts('Just a sentence.').steps, isEmpty);
+  });
+
+  test('a cut-off list keeps its finished steps', () async {
+    final model = _Writer(['Use a pot.\n- Add leaves\n- Tur'], finished: false);
+    final text = await GuideChat(model).answer('how', compost);
+    expect(answerParts(text!).steps, ['Add leaves']);
   });
 
   test('no whole sentence, or no model, is no answer', () async {

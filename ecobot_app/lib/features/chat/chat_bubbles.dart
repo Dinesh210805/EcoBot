@@ -3,18 +3,22 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:ecobot_app/core/ai/model_manager.dart';
-import 'package:ecobot_app/core/ai/model_state.dart';
+import 'package:ecobot_app/core/ai/engine_status.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/guides/guide.dart';
+import 'package:ecobot_app/core/guides/guide_chat.dart';
 import 'package:ecobot_app/core/guides/guide_match.dart';
-import 'package:ecobot_app/core/ui/retro_card.dart';
+import 'package:ecobot_app/core/ui/glass_card.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
+import 'package:ecobot_app/core/ui/numbered_steps.dart';
+import 'package:ecobot_app/features/engine/run_line.dart';
 import 'package:ecobot_app/features/guides/guide_screen.dart';
-import 'package:ecobot_app/features/models/models_screen.dart';
+import 'package:ecobot_app/providers.dart';
 import 'package:ecobot_app/features/scan/result_card.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 /// One message of the thread: the person's on the right, EcoBot's on the
 /// left. [latest] shows the message's chips; older chips are history.
@@ -43,11 +47,14 @@ class MessageView extends StatelessWidget {
     final body = switch (message) {
       UserText(:final text) => _UserBubble(child: Text(text)),
       UserPhoto(:final path) => _UserBubble(child: _Photo(path: path)),
-      BotNote(:final text) => _BotBubble(child: Text(text)),
+      BotNote(:final text, :final run) => _BotBubble(
+        child: _WithRun(run: run, child: Text(text)),
+      ),
       BotAnswer() => _answer(context, message as BotAnswer),
-      BotGuide(:final guide, :final text) => _GuideAnswer(
+      BotGuide(:final guide, :final text, :final run) => _GuideAnswer(
         guide: guide,
         text: text,
+        run: run,
         onFindDropOff: onFindDropOff,
       ),
     };
@@ -82,56 +89,78 @@ class MessageView extends StatelessWidget {
     );
   }
 
-  /// The reply first; then the question if it asks, else the bin card.
+  /// One card with the bin first, or a bubble when EcoBot asks or can't tell.
   Widget _answer(BuildContext context, BotAnswer answer) {
     final classification = answer.result.classification;
     final question = classification.clarificationQuestion;
     final asks = question?.isNotEmpty ?? false;
-    final showCard =
-        !asks && classification.category != PromptContract.unknownCategory;
+    if (asks || classification.category == PromptContract.unknownCategory) {
+      return _words(context, answer, asks ? question : null);
+    }
     final drop = onFindDropOff;
-    final guide = showCard && !answer.provisional
-        ? guideForItem(classification.itemName, classification.category, guides)
-        : null;
-    final reply = asks
-        ? replyWithoutQuestion(classification.reply, question)
-        : classification.reply;
-    // The words in a bubble, the bin card under it: one outline each.
+    final guide = answer.provisional
+        ? null
+        : guideForItem(
+            classification.itemName,
+            classification.category,
+            guides,
+          );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Empty only while an early answer waits for its first words.
-        if (reply.isNotEmpty || asks)
-          _BotBubble(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (reply.isNotEmpty) Text(reply),
-                if (asks) ...[
-                  if (reply.isNotEmpty) const SizedBox(height: 8),
-                  Text(
-                    question!,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        if (showCard) ...[
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 24),
-            child: ResultCard(
-              result: answer.result,
-              compact: true,
-              onCorrect: onCorrect,
-              onFindDropOff: drop == null
-                  ? null
-                  : () => drop(classification.category),
-            ),
-          ),
-          if (guide != null)
-            GuideLink(guide: guide, onFindDropOff: onFindDropOff),
+        ResultCard(
+          result: answer.result,
+          provisional: answer.provisional,
+          onCorrect: onCorrect,
+          onFindDropOff: drop == null
+              ? null
+              : () => drop(classification.category),
+        ),
+        if (guide != null)
+          GuideLink(guide: guide, onFindDropOff: onFindDropOff),
+      ],
+    );
+  }
+
+  Widget _words(BuildContext context, BotAnswer answer, String? question) {
+    final reply = replyWithoutQuestion(
+      answer.result.classification.reply,
+      question,
+    );
+    return _BotBubble(
+      child: _WithRun(
+        run: answer.result.run,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            if (reply.isNotEmpty) Text(reply),
+            if (question != null)
+              Text(question, style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// [child] with the model's measurements under it, once there are any.
+class _WithRun extends StatelessWidget {
+  const _WithRun({required this.run, required this.child});
+
+  final InferenceRun? run;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final measured = run;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        child,
+        if (measured != null) ...[
+          const SizedBox(height: 10),
+          RunLine(measured),
         ],
       ],
     );
@@ -143,38 +172,40 @@ class _GuideAnswer extends StatelessWidget {
   const _GuideAnswer({
     required this.guide,
     required this.text,
+    required this.run,
     required this.onFindDropOff,
   });
 
   final Guide guide;
   final String? text;
+  final InferenceRun? run;
   final void Function(String category)? onFindDropOff;
 
   @override
   Widget build(BuildContext context) {
-    final answer = text;
+    final written = text;
+    final parts = written == null
+        ? (lead: guide.summary, steps: guide.steps)
+        : answerParts(written);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _BotBubble(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(answer ?? guide.summary),
-              if (answer == null)
-                for (final (index, step) in guide.steps.indexed)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text('${index + 1}. $step'),
-                  )
-              else ...[
-                const SizedBox(height: 6),
-                Text(
-                  AppLocalizations.of(context).guideFromModel,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+          child: _WithRun(
+            run: run,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 8,
+              children: [
+                if (parts.lead.isNotEmpty) Text(parts.lead),
+                if (parts.steps.isNotEmpty) NumberedSteps(parts.steps),
+                if (written != null)
+                  Text(
+                    AppLocalizations.of(context).guideFromModel,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
               ],
-            ],
+            ),
           ),
         ),
         GuideLink(guide: guide, onFindDropOff: onFindDropOff),
@@ -213,7 +244,7 @@ class _UserBubble extends StatelessWidget {
   }
 }
 
-/// EcoBot's side: the theme's card, full width so the bin card fits.
+/// EcoBot's side: a glass card, full width like the bin card.
 class _BotBubble extends StatelessWidget {
   const _BotBubble({required this.child});
 
@@ -221,12 +252,9 @@ class _BotBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 24),
-      child: RetroCard(
-        margin: EdgeInsets.zero,
-        child: Padding(padding: const EdgeInsets.all(12), child: child),
-      ),
+    return GlassCard(
+      margin: EdgeInsets.zero,
+      child: Padding(padding: const EdgeInsets.all(14), child: child),
     );
   }
 }
@@ -249,7 +277,7 @@ class _Photo extends StatelessWidget {
         semanticLabel: label,
         errorBuilder: (_, _, _) => SizedBox.square(
           dimension: 64,
-          child: Icon(Icons.photo_rounded, semanticLabel: label),
+          child: Icon(EcoIcons.photo, semanticLabel: label),
         ),
       ),
     );
@@ -257,21 +285,29 @@ class _Photo extends StatelessWidget {
 }
 
 /// Shown at the bottom of the thread while EcoBot works on an answer.
-class ThinkingBubble extends StatelessWidget {
+class ThinkingBubble extends ConsumerWidget {
   const ThinkingBubble({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
           const SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 3),
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: 12),
-          Flexible(child: Text(AppLocalizations.of(context).chatThinking)),
+          Flexible(
+            child: ValueListenableBuilder(
+              valueListenable: ref.watch(gemmaServiceProvider).status,
+              builder: (context, engine, _) => Text(
+                engine is EngineLoading ? l10n.loadingFirst : l10n.chatThinking,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -316,59 +352,15 @@ class InputBar extends StatelessWidget {
                 IconButton(
                   tooltip: l10n.takePhoto,
                   onPressed: enabled ? onPhoto : null,
-                  icon: const Icon(Icons.photo_camera_rounded),
+                  icon: const Icon(EcoIcons.camera),
                 ),
                 IconButton(
                   tooltip: l10n.send,
                   onPressed: enabled ? onSend : null,
-                  icon: const Icon(Icons.send_rounded),
+                  icon: const Icon(EcoIcons.send),
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Says when answers come from the built-in list only, with a way to fix it.
-class ModelBanner extends ConsumerWidget {
-  const ModelBanner({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final message = switch (ref.watch(modelManagerProvider)) {
-      ModelReady() => null,
-      ModelChecking() ||
-      ModelDownloading() ||
-      ModelVerifying() => l10n.modelBusyBanner,
-      ModelAbsent() ||
-      ModelNeedsToken() ||
-      ModelFailed() => l10n.modelMissingBanner,
-    };
-    if (message == null) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      child: RetroCard(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          // Message and button side by side keep the thread tall; at large
-          // text sizes they wrap instead of squeezing the message.
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.spaceBetween,
-            children: [
-              Text(message),
-              TextButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ModelsScreen()),
-                ),
-                child: Text(l10n.getModel),
-              ),
-            ],
           ),
         ),
       ),

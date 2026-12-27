@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:ecobot_app/core/ui/glass_card.dart';
+import 'package:ecobot_app/features/engine/engine_screen.dart';
 import 'package:ecobot_app/features/guides/guides_screen.dart';
 import 'package:ecobot_app/features/history/history_screen.dart';
 import 'package:ecobot_app/features/nearby/nearby_screen.dart';
@@ -8,8 +10,10 @@ import 'package:ecobot_app/features/chat/chat_screen.dart';
 import 'package:ecobot_app/features/settings/settings_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
-/// The app frame: four tabs (Ask, Guides, Nearby, History) and a settings gear.
+/// The app frame: four tabs (Ask, Guides, Nearby, History) and, on top,
+/// the engine and settings.
 ///
 /// - Contract: Ask is the first tab. "Find a drop-off point" on an answer or a
 ///   guide switches to Nearby, filtered by that kind of waste.
@@ -56,44 +60,55 @@ class _AppShellState extends ConsumerState<AppShell> {
         title: Text(titles[_tab]),
         actions: [
           IconButton(
+            tooltip: l10n.engine,
+            icon: const Icon(EcoIcons.engine),
+            onPressed: () => openEngine(context),
+          ),
+          IconButton(
             tooltip: l10n.settings,
-            icon: const Icon(Icons.settings_rounded),
+            icon: const Icon(EcoIcons.settings),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
             ),
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          ChatScreen(onFindDropOff: _findDropOff),
-          GuidesScreen(onFindDropOff: _findDropOff),
-          NearbyScreen(active: _tab == _nearbyTab),
-          HistoryScreen(key: ValueKey(_historyVisits)),
-        ],
+      // The lists scroll on under the glass bar.
+      extendBody: true,
+      body: Backdrop(
+        child: IndexedStack(
+          index: _tab,
+          children: [
+            ChatScreen(onFindDropOff: _findDropOff),
+            GuidesScreen(onFindDropOff: _findDropOff),
+            NearbyScreen(active: _tab == _nearbyTab),
+            HistoryScreen(key: ValueKey(_historyVisits)),
+          ],
+        ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _select,
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.chat_bubble_rounded),
-            label: l10n.tabAsk,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_rounded),
-            label: l10n.tabGuides,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.place_rounded),
-            label: l10n.tabNearby,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history_rounded),
-            label: l10n.tabHistory,
-          ),
-        ],
+      bottomNavigationBar: GlassBar(
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _select,
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(EcoIcons.ask),
+              label: l10n.tabAsk,
+            ),
+            NavigationDestination(
+              icon: const Icon(EcoIcons.guides),
+              label: l10n.tabGuides,
+            ),
+            NavigationDestination(
+              icon: const Icon(EcoIcons.place),
+              label: l10n.tabNearby,
+            ),
+            NavigationDestination(
+              icon: const Icon(EcoIcons.history),
+              label: l10n.tabHistory,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/app_shell.dart';
+import 'package:ecobot_app/core/ai/engine_settings.dart';
 import 'package:ecobot_app/core/ai/hf_token_store.dart';
 import 'package:ecobot_app/core/ai/model_catalog.dart';
 import 'package:ecobot_app/core/ai/model_manager.dart';
@@ -32,6 +33,7 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   await const HfTokenStore().migrateFromPrefs(prefs);
+  final engineSettings = await const EngineSettingsStore().read();
   final apiConfig = await ApiConfig.load();
   final catalog = ModelCatalog.parse(
     await rootBundle.loadString('assets/models.json'),
@@ -43,6 +45,9 @@ void main() async {
         contentPackProvider.overrideWith((ref) => pack),
         apiConfigProvider.overrideWithValue(apiConfig),
         modelCatalogProvider.overrideWithValue(catalog),
+        engineSettingsProvider.overrideWith(
+          () => EngineSettingsNotifier(engineSettings),
+        ),
         appThemeProvider.overrideWith(
           () => AppThemeNotifier(
             AppTheme.fromName(prefs.getString(AppThemeNotifier.prefsKey)),
@@ -54,14 +59,12 @@ void main() async {
   );
 }
 
-/// The bundled theme fonts and their SIL OFL licence files.
+/// The bundled fonts and their licence files.
 ///
-/// - Change together: `flutter: fonts:` and the OFL assets in `pubspec.yaml`.
+/// - Change together: `flutter: fonts:` and the licence assets in `pubspec.yaml`.
 const Map<String, String> bundledFontLicences = {
-  'Archivo Black': 'assets/fonts/OFL-ArchivoBlack.txt',
-  'VT323': 'assets/fonts/OFL-VT323.txt',
-  'Righteous': 'assets/fonts/OFL-Righteous.txt',
-  'Courier Prime': 'assets/fonts/OFL-CourierPrime.txt',
+  'JetBrains Mono': 'assets/fonts/OFL-JetBrainsMono.txt',
+  'Lucide icons': 'assets/fonts/LICENSE-Lucide.txt',
 };
 
 /// Ported code, models, data and fonts with their licences, for Settings →
@@ -111,30 +114,17 @@ class EcoBotApp extends ConsumerStatefulWidget {
 }
 
 class _EcoBotAppState extends ConsumerState<EcoBotApp> {
-  /// Passage index, engine and embedder. The model loads after it, so a
-  /// 2.6 GB load never runs alongside first-run embedding.
-  late final Future<bool> _bootstrap;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.apiConfig.applyTo(ref.read(cloudClassifierProvider));
-
-      // Bring up the engine, EmbeddingGemma and the RAG index in the
-      // background. Not awaited: first-run embedding takes a few seconds and
-      // the UI must stay interactive. A failure leaves the pack lookup working.
-      _bootstrap =
-          bootstrapOnDeviceAi(
-            gemma: ref.read(gemmaServiceProvider),
-            retriever: ref.read(retrieverProvider),
-            pack: ref.read(contentPackProvider),
-          ).catchError((Object error) {
-            debugPrint('[EcoBot] on-device bootstrap failed: $error');
-            return false;
-          });
-      unawaited(
-        _bootstrap.then((ready) => debugPrint('[EcoBot] retrieval: $ready')),
+      final gemma = ref.read(gemmaServiceProvider)
+        ..settings = ref.read(engineSettingsProvider);
+      loadPassages(
+        gemma: gemma,
+        retriever: ref.read(retrieverProvider),
+        pack: ref.read(contentPackProvider),
       );
 
       // The generative model follows ModelManager: load on Ready, unload when
@@ -144,26 +134,36 @@ class _EcoBotAppState extends ConsumerState<EcoBotApp> {
         _onModelState,
         fireImmediately: true,
       );
+      ref.listenManual(engineSettingsProvider, (before, now) {
+        final model = ref.read(modelManagerProvider);
+        if (model is ModelReady && (before?.reloadsFor(now) ?? false)) {
+          unawaited(_load(model));
+        }
+      });
     });
   }
 
   void _onModelState(ModelState? previous, ModelState next) {
-    final gemma = ref.read(gemmaServiceProvider);
     if (next is ModelReady) {
-      unawaited(_loadAfterBootstrap(next));
+      unawaited(_load(next));
     } else if (previous is ModelReady) {
-      unawaited(gemma.unload());
+      unawaited(ref.read(gemmaServiceProvider).unload());
     }
   }
 
-  Future<void> _loadAfterBootstrap(ModelReady ready) async {
-    await _bootstrap;
-    // The user may have deleted or replaced the model meanwhile.
-    if (!mounted || ref.read(modelManagerProvider) is! ModelReady) return;
-    final ok = await ref
-        .read(gemmaServiceProvider)
-        .loadFromFile(ready.path, modelId: ready.entry.id);
-    debugPrint('[EcoBot] ${ready.entry.id} loaded: $ok');
+  /// Loads the model, then the embedder, so nothing on the network comes
+  /// between the person and the model.
+  Future<void> _load(ModelReady ready) async {
+    final gemma = ref.read(gemmaServiceProvider)..expectLoad();
+    final retriever = ref.read(retrieverProvider);
+    final tokens = ref.read(hfTokenStoreProvider);
+    final ok = await const EngineSettingsStore().guarded(
+      gemma.settings,
+      () => gemma.loadFromFile(ready.path, modelId: ready.entry.id),
+    );
+    if (ok && !gemma.isEmbedderReady) {
+      await addVectorSearch(gemma: gemma, retriever: retriever, tokens: tokens);
+    }
   }
 
   @override

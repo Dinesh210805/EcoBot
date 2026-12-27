@@ -8,6 +8,7 @@ import 'package:ecobot_app/features/scan/result_card.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/models/waste_classification.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 /// Past answers on this phone: search, open, swipe to delete, clear all.
 ///
@@ -111,7 +112,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onChanged: (_) => _load(),
             decoration: InputDecoration(
               hintText: l10n.searchHistory,
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(EcoIcons.search),
             ),
           ),
         ),
@@ -120,7 +121,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               onPressed: _confirmClearAll,
-              icon: const Icon(Icons.delete_sweep_rounded),
+              icon: const Icon(EcoIcons.clearAll),
               label: Text(l10n.clearAll),
             ),
           ),
@@ -133,6 +134,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                 )
               : ListView.builder(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: _items.length,
                   itemBuilder: (context, index) => _HistoryRow(
                     item: _items[index],
@@ -146,7 +150,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   }
 }
 
-/// One past answer: bin icon, item, bin colour dot and name, date.
+/// One past answer: bin tile, item, bin name, date.
 class _HistoryRow extends StatelessWidget {
   const _HistoryRow({
     required this.item,
@@ -161,7 +165,6 @@ class _HistoryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final style = binStyleFor(item.category);
     final scheme = Theme.of(context).colorScheme;
     return Dismissible(
       key: ValueKey(item.id),
@@ -171,29 +174,14 @@ class _HistoryRow extends StatelessWidget {
         color: scheme.errorContainer,
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Icon(Icons.delete_rounded, color: scheme.onErrorContainer),
+        child: Icon(EcoIcons.trash, color: scheme.onErrorContainer),
       ),
       child: ListTile(
-        leading: Icon(style.icon, color: style.color),
+        leading: BinTile(item.category),
         title: Text(item.itemName),
-        subtitle: Row(
-          children: [
-            Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: style.color,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                '${l10n.binName(item.category)} · '
-                '${DateFormat.yMMMd().add_jm().format(item.timestamp)}',
-              ),
-            ),
-          ],
+        subtitle: Text(
+          '${l10n.binName(item.category)} · '
+          '${DateFormat.yMMMd().add_jm().format(item.timestamp)}',
         ),
         onTap: () => onOpen(item),
       ),

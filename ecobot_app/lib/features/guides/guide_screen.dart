@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:ecobot_app/core/guides/guide.dart';
-import 'package:ecobot_app/core/ui/retro_card.dart';
+import 'package:ecobot_app/core/ui/glass_card.dart';
+import 'package:ecobot_app/core/ui/numbered_steps.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
 /// Opens [guide] on top of the current screen.
 void openGuide(
@@ -32,7 +34,7 @@ class GuideLink extends StatelessWidget {
       child: TextButton.icon(
         onPressed: () =>
             openGuide(context, guide, onFindDropOff: onFindDropOff),
-        icon: const Icon(Icons.menu_book_rounded),
+        icon: const Icon(EcoIcons.guides),
         label: Text(AppLocalizations.of(context).guideReadMore(guide.title)),
       ),
     );
@@ -63,17 +65,14 @@ class GuideScreen extends StatelessWidget {
           ),
           _Section(
             title: l10n.guideSteps,
-            children: [
-              for (final (index, step) in guide.steps.indexed)
-                _Line(mark: Text('${index + 1}.'), text: step),
-            ],
+            children: [NumberedSteps(guide.steps)],
           ),
           if (guide.avoid.isNotEmpty)
             _Section(
               title: l10n.guideAvoid,
               children: [
                 for (final line in guide.avoid)
-                  _Line(mark: const Icon(Icons.close_rounded), text: line),
+                  _Line(mark: const Icon(EcoIcons.close), text: line),
               ],
             ),
           if (guide.questions.isNotEmpty)
@@ -93,7 +92,7 @@ class GuideScreen extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               child: FilledButton.icon(
                 onPressed: () => find(dropoff),
-                icon: const Icon(Icons.place_rounded),
+                icon: const Icon(EcoIcons.place),
                 label: Text(l10n.findDropOff),
               ),
             ),
@@ -106,7 +105,7 @@ class GuideScreen extends StatelessWidget {
                     source.url,
                     mode: LaunchMode.externalApplication,
                   ),
-                  icon: const Icon(Icons.open_in_new_rounded),
+                  icon: const Icon(EcoIcons.openLink),
                   label: Text(source.title),
                 ),
               Text(l10n.guideChecked(guide.checked), style: text.bodySmall),
@@ -126,7 +125,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RetroCard(
+    return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Padding(
         padding: const EdgeInsets.all(16),

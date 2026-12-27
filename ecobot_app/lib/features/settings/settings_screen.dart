@@ -4,17 +4,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:ecobot_app/app/theme.dart';
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
-import 'package:ecobot_app/core/ai/model_manager.dart';
-import 'package:ecobot_app/core/ai/model_state.dart';
 import 'package:ecobot_app/core/ai/provider_models.dart';
-import 'package:ecobot_app/features/evaluation/evaluation_screen.dart';
-import 'package:ecobot_app/features/models/models_screen.dart';
 import 'package:ecobot_app/core/data/content_updater.dart';
+import 'package:ecobot_app/features/engine/engine_screen.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
+import 'package:ecobot_app/core/ui/eco_icons.dart';
 
-/// Settings: the offline model, an optional cloud provider, diagnostics, and
-/// about with licences.
+/// Settings: the engine, the theme, an optional cloud provider, new content,
+/// and about with licences.
 ///
 /// - Contract: cloud stays off until a key is saved; with no key
 ///   `ApiConfig.applyTo` builds no client (F11).
@@ -30,22 +28,28 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          _Header(l10n.settingsModel),
-          const _ModelRow(),
-          _Header(l10n.settingsCloud),
-          const _CloudSection(),
+          ListTile(
+            leading: const Icon(EcoIcons.engine),
+            title: Text(l10n.engine),
+            subtitle: Text(l10n.engineExplain),
+            trailing: const Icon(EcoIcons.next),
+            onTap: () => openEngine(context),
+          ),
           _Header(l10n.themeSection),
           const _ThemeSection(),
-          _Header(l10n.diagnostics),
-          ListTile(
-            leading: const Icon(Icons.analytics_rounded),
-            title: Text(l10n.diagnostics),
-            subtitle: Text(l10n.diagnosticsExplain),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const EvaluationScreen()),
+          // Closed until opened: it is optional, and off without a key.
+          ExpansionTile(
+            leading: const Icon(EcoIcons.cloud),
+            title: Text(l10n.settingsCloud),
+            subtitle: Text(
+              ref.watch(cloudClassifierProvider).isAvailable
+                  ? l10n.cloudOn
+                  : l10n.cloudOff,
             ),
+            childrenPadding: const EdgeInsets.symmetric(vertical: 8),
+            children: const [_CloudSection()],
           ),
+          const _ContentRow(),
           _Header(l10n.about),
           const _AboutSection(),
         ],
@@ -80,7 +84,7 @@ class _ThemeSection extends ConsumerWidget {
   }
 }
 
-/// "Aa" in [theme]'s heading font, colours and outline: a tiny preview.
+/// "Aa" in [theme]'s colours: a tiny preview.
 class _ThemeSample extends StatelessWidget {
   const _ThemeSample(this.theme);
 
@@ -89,7 +93,6 @@ class _ThemeSample extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = themeFor(theme);
-    final retro = data.extension<RetroStyle>()!;
     return ExcludeSemantics(
       child: Container(
         width: 56,
@@ -97,8 +100,8 @@ class _ThemeSample extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
           color: data.scaffoldBackgroundColor,
-          border: Border.all(color: retro.ink, width: 1.5),
-          borderRadius: BorderRadius.circular(retro.radius.clamp(0, 10)),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: FittedBox(
           child: Text(
@@ -128,37 +131,6 @@ class _Header extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary,
         ),
       ),
-    );
-  }
-}
-
-/// The offline model's state in words; opens the Models screen.
-class _ModelRow extends ConsumerWidget {
-  const _ModelRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final (title, status) = switch (ref.watch(modelManagerProvider)) {
-      ModelChecking() => (l10n.settingsModel, l10n.modelChecking),
-      ModelAbsent(:final entry) => (entry.name, l10n.modelNotDownloaded),
-      ModelDownloading(:final entry, :final percent) => (
-        entry.name,
-        l10n.modelDownloading(percent),
-      ),
-      ModelNeedsToken(:final entry) => (entry.name, l10n.modelNeedsToken),
-      ModelVerifying(:final entry) => (entry.name, l10n.modelChecking),
-      ModelReady(:final entry) => (entry.name, l10n.modelReady),
-      ModelFailed(:final entry) => (entry.name, l10n.modelProblem),
-    };
-    return ListTile(
-      leading: const Icon(Icons.memory_rounded),
-      title: Text(title),
-      subtitle: Text(status),
-      trailing: const Icon(Icons.chevron_right_rounded),
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => const ModelsScreen())),
     );
   }
 }
@@ -248,13 +220,12 @@ class _CloudSectionState extends ConsumerState<_CloudSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cloudOn = ref.read(cloudClassifierProvider).isAvailable;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(cloudOn ? l10n.cloudExplain : l10n.cloudOff),
+          Text(l10n.cloudExplain),
           const SizedBox(height: 12),
           DropdownButtonFormField<CloudProviderType>(
             initialValue: _provider,
@@ -277,11 +248,7 @@ class _CloudSectionState extends ConsumerState<_CloudSection> {
               labelText: l10n.apiKey,
               suffixIcon: IconButton(
                 tooltip: l10n.showKey,
-                icon: Icon(
-                  _showKey
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                ),
+                icon: Icon(_showKey ? EcoIcons.hide : EcoIcons.show),
                 onPressed: () => setState(() => _showKey = !_showKey),
               ),
             ),
@@ -310,7 +277,7 @@ class _CloudSectionState extends ConsumerState<_CloudSection> {
   }
 }
 
-/// App, data and model versions, and the licences page.
+/// App and data versions, and the licences page.
 class _AboutSection extends ConsumerWidget {
   const _AboutSection();
 
@@ -318,7 +285,6 @@ class _AboutSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final packVersion = ref.watch(packVersionProvider).valueOrNull;
-    final modelId = ref.watch(gemmaServiceProvider).modelId;
     return FutureBuilder<PackageInfo>(
       future: PackageInfo.fromPlatform(),
       builder: (context, info) {
@@ -330,15 +296,10 @@ class _AboutSection extends ConsumerWidget {
               title: Text(l10n.dataVersion),
               subtitle: Text(packVersion?.toString() ?? l10n.none),
             ),
-            const _ContentRow(),
             ListTile(
-              title: Text(l10n.modelId),
-              subtitle: Text(modelId ?? l10n.none),
-            ),
-            ListTile(
-              leading: const Icon(Icons.description_rounded),
+              leading: const Icon(EcoIcons.document),
               title: Text(l10n.licences),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(EcoIcons.next),
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: l10n.appTitle,
@@ -382,7 +343,7 @@ class _ContentRowState extends ConsumerState<_ContentRow> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ListTile(
-      leading: const Icon(Icons.sync_rounded),
+      leading: const Icon(EcoIcons.refresh),
       title: Text(l10n.checkContent),
       subtitle: Text(_busy ? l10n.contentChecking : l10n.checkContentExplain),
       onTap: _busy ? null : _check,

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,11 @@ void main() {
       ProviderScope(
         overrides: [
           apiConfigProvider.overrideWithValue(config),
+          contentPackProvider.overrideWith(
+            (ref) =>
+                jsonDecode(File('assets/pack/pack.json').readAsStringSync())
+                    as Map<String, dynamic>,
+          ),
           modelCatalogProvider.overrideWithValue(
             ModelCatalog.parse(File('assets/models.json').readAsStringSync()),
           ),

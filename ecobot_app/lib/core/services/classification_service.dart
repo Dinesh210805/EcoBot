@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:ecobot_app/core/ai/cloud_classifier.dart';
 import 'package:ecobot_app/core/ai/gemma_service.dart';
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/partial_answer.dart';
 import 'package:ecobot_app/core/ai/photo_name.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
@@ -323,14 +324,23 @@ class ClassificationService {
     String? earlierItem,
     void Function(ClassificationResult early)? onEarly,
   }) async {
+    final stopwatch = Stopwatch()..start();
+    // A model still loading is worth the wait; one that isn't there is not.
+    await gemma.settled();
     if (!gemma.isReady) return null;
 
-    final stopwatch = Stopwatch()..start();
-    final notes = await retriever.retrieve(searchText(query, earlierItem));
+    final search = Stopwatch()..start();
+    final notes = await retriever.retrieve(
+      searchText(query, earlierItem),
+      top: gemma.settings.notes,
+    );
+    search.stop();
+    InferenceRun? run;
     final answer = await gemma.classify(
       query,
       context: notes,
       earlierItem: earlierItem,
+      onRun: (measured) => run = measured,
       onPartial: onEarly == null
           ? null
           : (partial) {
@@ -354,6 +364,8 @@ class ClassificationService {
       responseTimeMs: stopwatch.elapsedMilliseconds,
       retrievedNotes: notes,
       modelId: gemma.modelId,
+      searchMs: search.elapsedMilliseconds,
+      run: run,
     );
   }
 
@@ -405,6 +417,7 @@ class ClassificationService {
   ///   user to type it"; no bin is ever picked from the photo itself.
   /// - Reads: the image file; network only through the opt-in cloud provider.
   Future<String?> namePhoto(File image) async {
+    await gemma.settled();
     if (gemma.isReady) {
       final name = await gemma.describe(await image.readAsBytes());
       if (name != null) return name;
@@ -474,7 +487,15 @@ class ClassificationResult {
     this.retrievedNotes = const [],
     this.safetyOverride,
     this.modelId,
+    this.searchMs,
+    this.run,
   });
+
+  /// How long finding [retrievedNotes] took; null when nothing was searched.
+  final int? searchMs;
+
+  /// The model's measured run; null when no on-device model answered.
+  final InferenceRun? run;
 
   /// Which model answered (`GemmaService.modelId` on device, the
   /// provider name in the cloud); null for lookup and question answers.
@@ -500,6 +521,8 @@ class ClassificationResult {
       retrievedNotes: retrievedNotes ?? this.retrievedNotes,
       safetyOverride: safetyOverride ?? this.safetyOverride,
       modelId: modelId ?? this.modelId,
+      searchMs: searchMs,
+      run: run,
     );
   }
 

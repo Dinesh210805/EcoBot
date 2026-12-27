@@ -1,307 +1,259 @@
 import 'package:flutter/material.dart';
 
-/// The looks a user can pick in Settings → Theme.
+/// The two looks a user can pick in Settings → Theme.
 ///
 /// - Contract: [fromName] turns a stored name back into a theme; a missing or
-///   unknown name gives [poster], the first-run look.
-/// - Change together: the `themeName` select in `lib/l10n/app_en.arb`, and
-///   [_specFor].
+///   unknown name (also one of an older version) gives [black], the first-run
+///   look.
+/// - Change together: the `themeName` select in `lib/l10n/app_en.arb`.
 enum AppTheme {
-  poster,
-  pixel,
-  seventies,
-  typewriter,
-  modern,
-  night;
+  black,
+  white;
 
-  static AppTheme fromName(String? name) {
-    for (final theme in values) {
-      if (theme.name == name) return theme;
-    }
-    return poster;
-  }
+  static AppTheme fromName(String? name) => values.asNameMap()[name] ?? black;
 }
 
-/// Look values that `ThemeData` has no slot for, read by `RetroCard`.
-///
-/// - Contract: present in every theme built by [themeFor]; a zero
-///   [borderWidth] or [shadowOffset] means "draw none".
+/// The mono typeface for headings, labels and numbers.
+const monoFont = 'JetBrainsMono';
+
+/// The greys that `ThemeData` has no slot for, read by `GlassCard`, the bars
+/// and the backdrop.
 @immutable
-class RetroStyle extends ThemeExtension<RetroStyle> {
-  const RetroStyle({
-    required this.borderWidth,
-    required this.shadowOffset,
-    required this.radius,
-    required this.ink,
+class GlassStyle extends ThemeExtension<GlassStyle> {
+  const GlassStyle({
+    required this.fillTop,
+    required this.fillBottom,
+    required this.hairline,
+    required this.glow,
+    required this.bar,
+    required this.muted,
   });
 
-  final double borderWidth;
-  final double shadowOffset;
-  final double radius;
+  /// A card's fill runs from [fillTop] to [fillBottom], like light on glass.
+  final Color fillTop;
+  final Color fillBottom;
+  final Color hairline;
 
-  /// Colour of outlines and hard shadows.
-  final Color ink;
+  /// The soft light and the dots behind everything.
+  final Color glow;
 
-  /// The style of the nearest theme; a theme without one (not built by
-  /// [themeFor]) gets a flat look: no outline, no shadow.
-  static RetroStyle of(BuildContext context) {
+  /// The tint over the blur of a fixed bar.
+  final Color bar;
+
+  /// Secondary text; at least 4.5:1 on every surface.
+  final Color muted;
+
+  static GlassStyle of(BuildContext context) {
     final theme = Theme.of(context);
-    return theme.extension<RetroStyle>() ??
-        RetroStyle(
-          borderWidth: 0,
-          shadowOffset: 0,
-          radius: 12,
-          ink: theme.colorScheme.outline,
-        );
+    return theme.extension<GlassStyle>() ??
+        (theme.brightness == Brightness.dark ? _blackGlass : _whiteGlass);
   }
 
   @override
-  RetroStyle copyWith({
-    double? borderWidth,
-    double? shadowOffset,
-    double? radius,
-    Color? ink,
-  }) {
-    return RetroStyle(
-      borderWidth: borderWidth ?? this.borderWidth,
-      shadowOffset: shadowOffset ?? this.shadowOffset,
-      radius: radius ?? this.radius,
-      ink: ink ?? this.ink,
-    );
-  }
+  GlassStyle copyWith() => this;
 
   @override
-  RetroStyle lerp(RetroStyle? other, double t) {
-    if (other == null) return this;
-    return RetroStyle(
-      borderWidth: _lerp(borderWidth, other.borderWidth, t),
-      shadowOffset: _lerp(shadowOffset, other.shadowOffset, t),
-      radius: _lerp(radius, other.radius, t),
-      ink: Color.lerp(ink, other.ink, t) ?? ink,
-    );
-  }
-
-  static double _lerp(double a, double b, double t) => a + (b - a) * t;
+  GlassStyle lerp(GlassStyle? other, double t) =>
+      other == null || t < 0.5 ? this : other;
 }
 
-/// One theme's design values. The retro themes set every colour; Modern sets
-/// only its seed and keeps Material's defaults.
-class _ThemeSpec {
-  const _ThemeSpec({
-    required this.primary,
-    this.onPrimary,
-    this.background,
-    this.surface,
-    this.ink,
-    this.headingFont,
-    this.headingWeight = FontWeight.w400,
-    this.headingScale = 1,
-    this.brightness = Brightness.light,
-    required this.radius,
-    required this.borderWidth,
-    required this.shadowOffset,
-  });
+const _blackGlass = GlassStyle(
+  fillTop: Color(0x1FFFFFFF),
+  fillBottom: Color(0x0DFFFFFF),
+  hairline: Color(0x2EFFFFFF),
+  glow: Color(0x14FFFFFF),
+  bar: Color(0xB30A0A0A),
+  muted: Color(0xFFB0B0B0),
+);
 
-  final Color primary;
-  final Color? onPrimary;
-  final Color? background;
-  final Color? surface;
-  final Color? ink;
-  final String? headingFont;
-  final FontWeight headingWeight;
+const _whiteGlass = GlassStyle(
+  fillTop: Color(0xF2FFFFFF),
+  fillBottom: Color(0xB3FFFFFF),
+  hairline: Color(0x24000000),
+  glow: Color(0x0F000000),
+  bar: Color(0xCCFAFAFA),
+  muted: Color(0xFF565656),
+);
 
-  /// Pixel fonts read small at the same point size; this enlarges headings.
-  final double headingScale;
-  final Brightness brightness;
-  final double radius;
-  final double borderWidth;
-  final double shadowOffset;
-
-  bool get isRetro => ink != null;
-}
-
-/// The design values of [theme]. Every text pair passes 4.5:1 (see the table
-/// in `docs/specs/ui/feature-retro-themes.md`).
-_ThemeSpec _specFor(AppTheme theme) {
-  return switch (theme) {
-    AppTheme.poster => const _ThemeSpec(
-      primary: Color(0xFF1B5E20),
-      onPrimary: Color(0xFFFFFFFF),
-      background: Color(0xFFF4EBD0),
-      surface: Color(0xFFFFF8E7),
-      ink: Color(0xFF1B1B1B),
-      headingFont: 'ArchivoBlack',
-      radius: 0,
-      borderWidth: 2.5,
-      shadowOffset: 4,
-    ),
-    AppTheme.pixel => const _ThemeSpec(
-      primary: Color(0xFF000080),
-      onPrimary: Color(0xFFFFFFFF),
-      background: Color(0xFFD4D0C8),
-      surface: Color(0xFFFFFFFF),
-      ink: Color(0xFF000000),
-      headingFont: 'VT323',
-      headingScale: 1.3,
-      radius: 0,
-      borderWidth: 2,
-      shadowOffset: 3,
-    ),
-    AppTheme.seventies => const _ThemeSpec(
-      primary: Color(0xFF9C4416),
-      onPrimary: Color(0xFFFFFFFF),
-      background: Color(0xFFF3E3C3),
-      surface: Color(0xFFFBF1DC),
-      ink: Color(0xFF3B2314),
-      headingFont: 'Righteous',
-      radius: 18,
-      borderWidth: 2,
-      shadowOffset: 0,
-    ),
-    AppTheme.typewriter => const _ThemeSpec(
-      primary: Color(0xFF8B1A1A),
-      onPrimary: Color(0xFFFFFFFF),
-      background: Color(0xFFF7F4EC),
-      surface: Color(0xFFFFFFFF),
-      ink: Color(0xFF222222),
-      headingFont: 'CourierPrime',
-      headingWeight: FontWeight.w700,
-      radius: 2,
-      borderWidth: 1.5,
-      shadowOffset: 0,
-    ),
-    AppTheme.modern => const _ThemeSpec(
-      primary: Color(0xFF2E7D32),
-      radius: 12,
-      borderWidth: 0,
-      shadowOffset: 0,
-    ),
-    AppTheme.night => const _ThemeSpec(
-      primary: Color(0xFF7CE38B),
-      onPrimary: Color(0xFF0B0F0C),
-      background: Color(0xFF0B0F0C),
-      surface: Color(0xFF151C17),
-      ink: Color(0xFFD8F3DC),
-      headingFont: 'VT323',
-      headingScale: 1.3,
-      brightness: Brightness.dark,
-      radius: 0,
-      borderWidth: 1.5,
-      shadowOffset: 0,
-    ),
-  };
-}
-
-/// The `ThemeData` for [theme], with its [RetroStyle] registered.
+/// Black, white and greys. The only other colour is the danger note's red.
 ///
-/// - Contract: only headings change font; body and label text keep the
-///   default, so reading stays easy. Bin colours are not part of the theme
-///   (`bin_style.dart`).
+/// - Contract: bin colours are not part of the theme (`bin_style.dart`), so on
+///   screen a colour always means a bin or a danger.
+const _blackScheme = ColorScheme.dark(
+  primary: Color(0xFFF5F5F5),
+  onPrimary: Color(0xFF0A0A0A),
+  primaryContainer: Color(0xFFF5F5F5),
+  onPrimaryContainer: Color(0xFF0A0A0A),
+  secondary: Color(0xFFD4D4D4),
+  onSecondary: Color(0xFF0A0A0A),
+  secondaryContainer: Color(0xFF2E2E2E),
+  onSecondaryContainer: Color(0xFFF5F5F5),
+  tertiary: Color(0xFFD4D4D4),
+  onTertiary: Color(0xFF0A0A0A),
+  error: Color(0xFFFF8A80),
+  onError: Color(0xFF1A0504),
+  errorContainer: Color(0xFF2B1210),
+  onErrorContainer: Color(0xFFFFB4AB),
+  surface: Color(0xFF0A0A0A),
+  onSurface: Color(0xFFF5F5F5),
+  onSurfaceVariant: Color(0xFFB0B0B0),
+  surfaceContainerLowest: Color(0xFF050505),
+  surfaceContainerLow: Color(0xFF141414),
+  surfaceContainer: Color(0xFF181818),
+  surfaceContainerHigh: Color(0xFF1E1E1E),
+  surfaceContainerHighest: Color(0xFF262626),
+  outline: Color(0xFF6E6E6E),
+  outlineVariant: Color(0xFF333333),
+  inverseSurface: Color(0xFFF5F5F5),
+  onInverseSurface: Color(0xFF0A0A0A),
+  inversePrimary: Color(0xFF0A0A0A),
+);
+
+const _whiteScheme = ColorScheme.light(
+  primary: Color(0xFF0A0A0A),
+  onPrimary: Color(0xFFFFFFFF),
+  primaryContainer: Color(0xFF0A0A0A),
+  onPrimaryContainer: Color(0xFFFFFFFF),
+  secondary: Color(0xFF333333),
+  onSecondary: Color(0xFFFFFFFF),
+  secondaryContainer: Color(0xFFE4E4E4),
+  onSecondaryContainer: Color(0xFF0A0A0A),
+  tertiary: Color(0xFF333333),
+  onTertiary: Color(0xFFFFFFFF),
+  error: Color(0xFFB3261E),
+  onError: Color(0xFFFFFFFF),
+  errorContainer: Color(0xFFFDECEA),
+  onErrorContainer: Color(0xFF7A1B14),
+  surface: Color(0xFFF4F4F4),
+  onSurface: Color(0xFF0A0A0A),
+  onSurfaceVariant: Color(0xFF565656),
+  surfaceContainerLowest: Color(0xFFFFFFFF),
+  surfaceContainerLow: Color(0xFFFFFFFF),
+  surfaceContainer: Color(0xFFFAFAFA),
+  surfaceContainerHigh: Color(0xFFEFEFEF),
+  surfaceContainerHighest: Color(0xFFE6E6E6),
+  outline: Color(0xFF7A7A7A),
+  outlineVariant: Color(0xFFD6D6D6),
+  inverseSurface: Color(0xFF1E1E1E),
+  onInverseSurface: Color(0xFFF5F5F5),
+  inversePrimary: Color(0xFFF5F5F5),
+);
+
+/// The `ThemeData` for [theme], with its [GlassStyle] registered.
+///
+/// - Contract: headings and labels are mono; body text keeps the system font,
+///   so reading stays easy.
 ThemeData themeFor(AppTheme theme) {
-  final spec = _specFor(theme);
-  final scheme = _schemeFor(spec);
-  final ink = spec.ink ?? scheme.outline;
+  final black = theme == AppTheme.black;
+  final scheme = black ? _blackScheme : _whiteScheme;
+  final glass = black ? _blackGlass : _whiteGlass;
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: spec.background ?? scheme.surface,
+    scaffoldBackgroundColor: scheme.surface,
+    extensions: [glass],
+  );
+  final text = _monoHeadings(base.textTheme);
+  final field = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: glass.hairline),
+  );
+  final button = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(12),
+  );
+  final hairline = BorderSide(color: glass.hairline);
+  return base.copyWith(
+    textTheme: text,
+    dividerTheme: DividerThemeData(color: glass.hairline, thickness: 1),
+    // Expansion tiles draw their own lines; a card has its outline already.
+    dividerColor: Colors.transparent,
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
-    extensions: [
-      RetroStyle(
-        borderWidth: spec.borderWidth,
-        shadowOffset: spec.shadowOffset,
-        radius: spec.radius,
-        ink: ink,
-      ),
-    ],
-  );
-  final themed = base.copyWith(textTheme: _headings(base.textTheme, spec));
-  return spec.isRetro ? _retroComponents(themed, spec, ink) : themed;
-}
-
-/// Material's scheme from the seed, with the retro colours laid over it.
-ColorScheme _schemeFor(_ThemeSpec spec) {
-  final seeded = ColorScheme.fromSeed(
-    seedColor: spec.primary,
-    brightness: spec.brightness,
-  );
-  final surface = spec.surface;
-  final ink = spec.ink;
-  if (surface == null || ink == null) return seeded;
-  return seeded.copyWith(
-    primary: spec.primary,
-    onPrimary: spec.onPrimary,
-    surface: surface,
-    onSurface: ink,
-    surfaceContainerLowest: surface,
-    surfaceContainerLow: surface,
-    surfaceContainer: surface,
-    surfaceContainerHigh: surface,
-    surfaceContainerHighest: surface,
-    outline: ink,
-  );
-}
-
-/// [text] with the spec's heading font on display, headline and title sizes.
-TextTheme _headings(TextTheme text, _ThemeSpec spec) {
-  final font = spec.headingFont;
-  if (font == null) return text;
-  TextStyle? heading(TextStyle? style) => style?.copyWith(
-    fontFamily: font,
-    fontWeight: spec.headingWeight,
-    fontSize: (style.fontSize ?? 14) * spec.headingScale,
-  );
-  return text.copyWith(
-    displayLarge: heading(text.displayLarge),
-    displayMedium: heading(text.displayMedium),
-    displaySmall: heading(text.displaySmall),
-    headlineLarge: heading(text.headlineLarge),
-    headlineMedium: heading(text.headlineMedium),
-    headlineSmall: heading(text.headlineSmall),
-    titleLarge: heading(text.titleLarge),
-    titleMedium: heading(text.titleMedium),
-  );
-}
-
-/// Outlined cards, fields and buttons in the spec's ink, radius and width.
-ThemeData _retroComponents(ThemeData theme, _ThemeSpec spec, Color ink) {
-  final radius = BorderRadius.circular(spec.radius);
-  final side = BorderSide(color: ink, width: spec.borderWidth);
-  final shape = RoundedRectangleBorder(borderRadius: radius, side: side);
-  final fieldBorder = OutlineInputBorder(
-    borderRadius: radius,
-    borderSide: side,
-  );
-  return theme.copyWith(
-    cardTheme: CardThemeData(
-      color: theme.colorScheme.surface,
-      elevation: 0,
-      shape: shape,
+    appBarTheme: AppBarTheme(
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: theme.colorScheme.surface,
-      border: fieldBorder,
-      enabledBorder: fieldBorder,
-      focusedBorder: fieldBorder.copyWith(
-        borderSide: side.copyWith(
-          color: theme.colorScheme.primary,
-          width: spec.borderWidth + 1,
-        ),
+      fillColor: glass.fillTop,
+      hintStyle: TextStyle(color: glass.muted),
+      border: field,
+      enabledBorder: field,
+      focusedBorder: field.copyWith(
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: shape),
+      style: FilledButton.styleFrom(shape: button, textStyle: text.labelLarge),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(shape: shape, side: side),
+      style: OutlinedButton.styleFrom(
+        shape: button,
+        side: hairline,
+        textStyle: text.labelLarge,
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      side: hairline,
+      shape: button,
+      // Picked chips are filled, so the choice is plain without a tick.
+      color: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.primary
+            : scheme.surfaceContainerLow,
+      ),
+      showCheckmark: false,
+      labelStyle: text.labelLarge?.copyWith(
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.onSurface,
+        ),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      height: 68,
+      indicatorColor: scheme.primary,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: 22,
+          color: states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : glass.muted,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => text.labelSmall?.copyWith(
+          color: states.contains(WidgetState.selected)
+              ? scheme.onSurface
+              : glass.muted,
+        ),
+      ),
     ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: spec.background,
-      foregroundColor: ink,
-    ),
+  );
+}
+
+TextTheme _monoHeadings(TextTheme text) {
+  TextStyle? mono(TextStyle? style, FontWeight weight) =>
+      style?.copyWith(fontFamily: monoFont, fontWeight: weight);
+  const bold = FontWeight.w700;
+  const regular = FontWeight.w400;
+  return text.copyWith(
+    displayLarge: mono(text.displayLarge, bold),
+    displayMedium: mono(text.displayMedium, bold),
+    displaySmall: mono(text.displaySmall, bold),
+    headlineLarge: mono(text.headlineLarge, bold),
+    headlineMedium: mono(text.headlineMedium, bold),
+    headlineSmall: mono(text.headlineSmall, bold),
+    titleLarge: mono(text.titleLarge, bold)?.copyWith(fontSize: 19),
+    titleMedium: mono(text.titleMedium, bold)?.copyWith(fontSize: 15),
+    titleSmall: mono(text.titleSmall, bold)?.copyWith(fontSize: 13),
+    labelLarge: mono(text.labelLarge, regular)?.copyWith(fontSize: 13),
+    labelMedium: mono(text.labelMedium, regular)?.copyWith(letterSpacing: 0),
+    labelSmall: mono(text.labelSmall, regular)?.copyWith(letterSpacing: 0),
   );
 }

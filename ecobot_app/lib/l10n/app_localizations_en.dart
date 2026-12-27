@@ -27,7 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get scanHint => 'e.g. old charger, or how to compost';
+  String get scanHint => 'Item, or a question';
 
   @override
   String get send => 'Get answer';
@@ -42,6 +42,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatGreeting =>
       'Hi! I\'m EcoBot. Tell me what you\'re throwing away and I\'ll tell you which bin it goes in. You can also ask me things like \"how do I start composting?\"';
+
+  @override
+  String get smallTalkFallback =>
+      'Hi! Tell me what you\'re throwing away, or ask me something like \"how do I start composting?\"';
 
   @override
   String get chatThinking => 'EcoBot is thinking…';
@@ -65,21 +69,207 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourPhoto => 'Your photo';
 
   @override
-  String get more => 'More';
-
-  @override
   String get classifyFailed => 'Something went wrong. Please try again.';
 
   @override
-  String get modelMissingBanner =>
-      'Offline model not downloaded. Answers come from the built-in list.';
+  String get loadingFirst => 'Loading the model first…';
 
   @override
-  String get modelBusyBanner =>
-      'The offline model is getting ready. Answers come from the built-in list until then.';
+  String get engine => 'Engine';
 
   @override
-  String get getModel => 'Get it';
+  String get engineExplain =>
+      'Speed, memory and settings of the offline model.';
+
+  @override
+  String get engineChecking => 'CHECKING';
+
+  @override
+  String get engineDownloading => 'DOWNLOADING';
+
+  @override
+  String get engineNoModel => 'NO MODEL';
+
+  @override
+  String get engineNoModelDetail => 'built-in list only · tap to get it';
+
+  @override
+  String get engineOff => 'OFF';
+
+  @override
+  String get engineLoading => 'LOADING';
+
+  @override
+  String get engineReady => 'READY';
+
+  @override
+  String engineLoadedIn(String time) {
+    return 'loaded in $time';
+  }
+
+  @override
+  String get engineFailed => 'FAILED TO LOAD';
+
+  @override
+  String get engineReading => 'READING';
+
+  @override
+  String get engineWriting => 'WRITING';
+
+  @override
+  String get engineRuns => 'Last runs';
+
+  @override
+  String get engineNoRuns => 'Ask something, or run the speed test.';
+
+  @override
+  String get engineSpeedTest => 'Run speed test';
+
+  @override
+  String get engineModelFiles => 'Model files';
+
+  @override
+  String get factLoad => 'Load time';
+
+  @override
+  String get factFirstWord => 'First word';
+
+  @override
+  String get factMemory => 'App memory';
+
+  @override
+  String get factChip => 'Runs on';
+
+  @override
+  String get factModelSize => 'Model size';
+
+  @override
+  String get factContext => 'Context';
+
+  @override
+  String runFirstWord(String time) {
+    return 'first word $time';
+  }
+
+  @override
+  String get runCutOff => 'stopped at the time limit';
+
+  @override
+  String runRead(String count) {
+    return '$count tok read';
+  }
+
+  @override
+  String runKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'bin': 'Bin answer',
+      'guide': 'How-to answer',
+      'chat': 'Small talk',
+      'photo': 'Photo',
+      'speedTest': 'Speed test',
+      'other': 'Run',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get tune => 'Tune';
+
+  @override
+  String get tuneReset => 'Reset';
+
+  @override
+  String get tuneBinsNote =>
+      'Bin answers always take the likeliest word, so the same item gets the same bin.';
+
+  @override
+  String get tuneAuto => 'Auto';
+
+  @override
+  String get tuneOn => 'On';
+
+  @override
+  String get tuneOff => 'Off';
+
+  @override
+  String get tuneChip => 'Chip';
+
+  @override
+  String get tuneReloads => 'Loads the model again.';
+
+  @override
+  String get tuneSpeculative => 'Speculative decoding';
+
+  @override
+  String get tuneSpeculativeNote =>
+      'Guesses several words at once and checks them. Loads the model again.';
+
+  @override
+  String get tuneContext => 'Context (tokens)';
+
+  @override
+  String get tuneContextNote =>
+      'Room for the question, notes and answer. More uses more memory. Loads the model again.';
+
+  @override
+  String get tuneNotes => 'Notes to read';
+
+  @override
+  String get tuneNotesNote =>
+      'Facts given to the model per item. Fewer is faster, more is safer.';
+
+  @override
+  String get tuneTemperature => 'Temperature';
+
+  @override
+  String get tuneTemperatureNote =>
+      'For how-to answers and small talk. 0 is the same answer every time.';
+
+  @override
+  String get tuneTopKNote => 'Picks from this many likeliest words.';
+
+  @override
+  String get tuneTopPNote =>
+      'Picks from the words that make up this share of the chance.';
+
+  @override
+  String get trace => 'Trace';
+
+  @override
+  String get traceSource => 'Answered by';
+
+  @override
+  String get traceSearch => 'Search';
+
+  @override
+  String traceSearchDetail(int count, String time) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+      zero: 'no notes',
+    );
+    return '$_temp0 · $time';
+  }
+
+  @override
+  String get traceRead => 'Read';
+
+  @override
+  String get traceWrite => 'Write';
+
+  @override
+  String get traceGuard => 'Safety check';
+
+  @override
+  String get traceGuardPassed => 'passed';
+
+  @override
+  String get traceGuardMoved => 'moved to a safer bin';
+
+  @override
+  String get traceTotal => 'Total';
 
   @override
   String binName(String category) {
@@ -147,15 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get findDropOff => 'Find a drop-off point';
 
   @override
-  String get why => 'Why?';
-
-  @override
   String get wrong => 'Wrong?';
-
-  @override
-  String answeredBy(String source) {
-    return 'Answered by: $source';
-  }
 
   @override
   String get safetyChanged =>
@@ -308,6 +490,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cloudOff => 'Off. Nothing leaves your phone.';
 
   @override
+  String get cloudOn =>
+      'On. Item names go to your provider when the offline answer is missing.';
+
+  @override
   String get cloudExplain =>
       'Optional. With a key, EcoBot asks this provider when the offline answer is missing. Your item name is sent to it.';
 
@@ -364,12 +550,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String themeName(String theme) {
     String _temp0 = intl.Intl.selectLogic(theme, {
-      'poster': 'Poster',
-      'pixel': 'Pixel',
-      'seventies': '70s',
-      'typewriter': 'Typewriter',
-      'modern': 'Modern',
-      'night': 'Night',
+      'black': 'Black',
+      'white': 'White',
       'other': 'Theme',
     });
     return '$_temp0';
@@ -386,9 +568,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataVersion => 'Data version';
-
-  @override
-  String get modelId => 'Model';
 
   @override
   String get none => 'None';

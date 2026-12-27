@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:ecobot_app/core/ai/inference_run.dart';
 import 'package:ecobot_app/core/ai/prompt_contract.dart';
+import 'package:ecobot_app/core/ai/small_talk.dart';
 import 'package:ecobot_app/core/data/correction_store.dart';
 import 'package:ecobot_app/core/guides/guide.dart';
 import 'package:ecobot_app/core/guides/guide_match.dart';
 import 'package:ecobot_app/core/services/classification_service.dart';
 import 'package:ecobot_app/features/chat/chat_bubbles.dart';
 import 'package:ecobot_app/features/chat/chat_message.dart';
+import 'package:ecobot_app/features/engine/engine_strip.dart';
 import 'package:ecobot_app/l10n/app_localizations.dart';
 import 'package:ecobot_app/providers.dart';
 
@@ -104,7 +107,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _send(String text, {String inputKind = 'text'}) async {
     final message = text.trim();
     if (message.isEmpty || _busy) return;
-    final guide = awaitsReply(_thread)
+    final replying = awaitsReply(_thread);
+    final talk = !replying && isSmallTalk(message);
+    final guide = replying || talk
         ? null
         : guideForQuestion(
             message,
@@ -116,6 +121,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // An open keyboard leaves room for the steps but hides the bin above them.
     FocusManager.instance.primaryFocus?.unfocus();
     _add(UserText(message));
+    if (talk) return _chat(message);
     if (guide != null) return _explain(message, guide);
     await _answer(
       (onEarly) => ref
@@ -139,21 +145,48 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   Future<void> _explain(String question, Guide guide) async {
     setState(() => _busy = true);
     BotGuide? shown;
+    InferenceRun? run;
     void show(String? text) {
-      final next = BotGuide(guide, text: text);
+      final next = BotGuide(guide, text: text, run: run);
       _replace(shown, next);
       shown = next;
     }
 
     try {
-      show(
-        await ref
-            .read(guideChatProvider)
-            .answer(question, guide, onText: mounted ? show : null),
-      );
+      final text = await ref
+          .read(guideChatProvider)
+          .answer(question, guide, onText: show, onRun: (r) => run = r);
+      show(text);
     } on Exception catch (error) {
       debugPrint('[ChatScreen] guide answer failed: $error');
       show(null);
+    } finally {
+      _finish();
+    }
+  }
+
+  /// Answers a greeting or a question about EcoBot in the model's words.
+  ///
+  /// - Fails: without a usable model answer, a fixed line.
+  Future<void> _chat(String message) async {
+    final fallback = AppLocalizations.of(context).smallTalkFallback;
+    setState(() => _busy = true);
+    BotNote? shown;
+    InferenceRun? run;
+    void show(String text) {
+      final next = BotNote(NoteKind.smallTalk, text, run: run);
+      _replace(shown, next);
+      shown = next;
+    }
+
+    try {
+      final text = await ref
+          .read(smallTalkProvider)
+          .answer(message, onText: show, onRun: (r) => run = r);
+      show(text ?? fallback);
+    } on Exception catch (error) {
+      debugPrint('[ChatScreen] small talk failed: $error');
+      show(fallback);
     } finally {
       _finish();
     }
@@ -290,7 +323,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final newestFirst = _thread.reversed.toList();
     return Column(
       children: [
-        const ModelBanner(),
+        const EngineStrip(),
         Expanded(
           // Reversed, so the newest message sits at the bottom and the list
           // follows it as the chat grows.
